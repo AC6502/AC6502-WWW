@@ -10,6 +10,9 @@
                                hardware: every plate's hardware placed piece by piece against its mounting drawing's
                                counts, in all seven builds; cables: each modelled cable fitted against its build, no
                                overlap allowed. Both with no name. Exit 1 on any fault.
+  build.py assemble [BUILD ...]
+                               work/assembly/<BUILD>/<BUILD>.glb: the build as one 3D model, every part a named node, with
+                               work/assembly/studio.hdr, the renders' light (tools/assemble.py); the ACE only, so far
   build.py list                what there is to build
 
 Every folder it writes gets a sources.json: what it made and the commit of each KiCad repository it was made from.
@@ -70,6 +73,18 @@ def previews(names, out):
         print(m)
 
 
+def assemble(names):
+    import assemble as asm
+    for name in names or list(asm.BUILDS):
+        if name not in asm.BUILDS:
+            raise SystemExit(f'No build {name!r} to assemble: {", ".join(asm.BUILDS)}')
+        t = time.time()
+        out, log = asm.assemble(name)
+        for group, label in log:
+            print(f'  {group}: {label}')
+        print(f'{out}: {os.path.getsize(out) / 1e6:.1f} MB ({time.time() - t:.0f} s)')
+
+
 def check(what):
     bad = 0
     if what in (None, 'hardware'):
@@ -101,6 +116,8 @@ def main(args):
         print('hardware: every piece hardware.json describes')
         print('cables:', ', '.join(c['id'] for c in cb.cables() if c.get('model')))
         print('previews:', ', '.join(b[3] for b in BUILDS))
+        import assemble as asm
+        print('assemble:', ', '.join(asm.BUILDS))
         return True
     cmd, rest = args[0], args[1:]
     if cmd == 'hardware':
@@ -113,6 +130,8 @@ def main(args):
             i = rest.index('--out')
             out, rest = rest[i + 1], rest[:i] + rest[i + 2:]
         previews(rest, out)
+    elif cmd == 'assemble':
+        assemble(rest)
     elif cmd == 'check':
         return check(rest[0] if rest else None)
     else:

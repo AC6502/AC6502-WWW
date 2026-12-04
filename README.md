@@ -42,6 +42,7 @@ python3 tools/build.py hardware              # the nylon hardware and rubber fee
 python3 tools/build.py cables                # every modelled cable, into work/cables/
 python3 tools/build.py previews --out DIR    # a 3/4 view and a top view of each build that has cables
 python3 tools/build.py check                 # the hardware against the mounting drawings, and the cables' fit
+python3 tools/build.py assemble ACE          # the ACE as one 3D model, work/assembly/ACE/ACE.glb
 ```
 
 `build.py previews COB` and `build.py cables "COB bus ribbon"` make one build's
@@ -73,6 +74,28 @@ KiCad repository and of this one, with whether its working tree had changes.
 | `scene.py`, `scene.json` | One build assembled in its plate's frame: its boards, the plate, the tops, the printed parts, the hardware, and what the plate's data doesn't place, from `scene.json` (the four-board KIM's breadboards and its Breadboard Helper, the GPIO Card in the COB's slot, the keyboard and joysticks in their enclosures on the table). The cables are fitted against it, and the previews show it. |
 | `preview.py` | A quick picture of one build, rendered by KiCad, to check that the pieces land. It isn't the landing page's look. |
 | `stepfile.py` | Writes a STEP file in which a shape used many times is stored once. |
+| `assemble.py` | One build as one 3D model, a GLB, every part a named node: the boards as KiCad exports them (with their parts, pads, black mask and white silkscreen), the plate's layers, the tops, the printed parts, the video adapter, the hardware and the cables, all placed as `scene.py` places them. Beside it, `cameras.json` (the shots framed on it) and, for every build, `studio.hdr` (the light). The ACE only, so far. |
+| `look.json` | How the renders look: the materials of the parts that aren't from KiCad (the opaque and clear acrylic, nylon, rubber, printed parts), how KiCad's part colours are made into metal or plastic, the studio's softboxes, and the shots. |
+| `render_blender.py`, `render_mitsuba.py`, `render_three.mjs` with `render_three_page.js`, `composite.py` | The renderers on trial (C10c), each rendering a build's GLB with the same light and cameras: Blender's Cycles, Mitsuba 3, and three.js with three-gpu-pathtracer in headless Chromium. `composite.py` puts the shadow under the machine for the two with no shadow catcher. Their setup is below. |
+
+## The renders on trial
+
+Three renderers are on trial for the stills (C10c). Each renders a build's GLB, as `build.py assemble` leaves it, with
+the same light (`work/assembly/studio.hdr`) and the same cameras (`work/assembly/<BUILD>/cameras.json`), into
+`work/renders/<BUILD>/` or `--out DIR`, as RGBA PNGs of the machine and its shadow on transparent:
+
+```sh
+/Applications/Blender.app/Contents/MacOS/Blender -b -P tools/render_blender.py -- ACE --samples 512
+work/render-venv/bin/python tools/render_mitsuba.py ACE --spp 512
+node tools/render_three.mjs ACE --spp 512 --denoise yes
+```
+
+`--shots hero,top` names the shots (`look.json`), `--scale 0.4` renders smaller for a quick look. What they need, none of
+it tracked: Blender in `/Applications`; for Mitsuba a Python environment, `work/render-venv`
+(`python3.12 -m venv work/render-venv && work/render-venv/bin/pip install mitsuba numpy pillow`), which `render_three.mjs`
+uses for its last step too; for three.js the packages in `work/render-node`
+(`npm install three three-gpu-pathtracer three-mesh-bvh playwright esbuild oidn-webgpu oidn-weights` there) and a
+Chromium that Playwright has downloaded.
 
 ## The cables
 

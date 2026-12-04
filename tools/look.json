@@ -1,0 +1,54 @@
+{
+ "_about": "How the renders look, read by tools/assemble.py (the materials it writes into each build's GLB) and by the three trial renderers (tools/render_mitsuba.py, tools/render_three.mjs, tools/render_blender.py), so they all light and frame a build the same way. Colours are linear RGB, as glTF's baseColorFactor is. C10c's trial, 2026-12-04: every value here is the agent's first proposal for the owner to judge, not measured.",
+
+ "materials": {
+  "_about": "The named materials assemble.py gives the parts that aren't from KiCad. roughness and metallic as glTF's; transmission, ior, thickness (mm), attenuation (colour and distance in mm) and clearcoat as glTF's KHR_materials_* extensions.",
+  "Acrylic, white": {"colour": [0.82, 0.82, 0.80], "roughness": 0.12, "clearcoat": 0.6, "clearcoat_roughness": 0.05,
+   "_about": "The plate's outer layers: opaque white cast acrylic, slightly glossy (owner, 2026-12-03: white, black, white from the bottom)."},
+  "Acrylic, black": {"colour": [0.006, 0.006, 0.006], "roughness": 0.12, "clearcoat": 0.6, "clearcoat_roughness": 0.05,
+   "_about": "The plate's middle layer: opaque black acrylic."},
+  "Acrylic, clear": {"colour": [1.0, 1.0, 1.0], "roughness": 0.02, "transmission": 1.0, "ior": 1.49, "thickness": 3.0,
+   "attenuation": [0.80, 0.93, 0.90], "attenuation_distance": 150.0,
+   "_about": "The top: clear cast acrylic, n 1.49. The attenuation gives the faint blue-green of an acrylic sheet's edge, where light travels its length; through its 3 mm face it's all but colourless."},
+  "Nylon, black": {"colour": [0.018, 0.018, 0.018], "roughness": 0.5,
+   "_about": "The standoffs, screws, nuts and washers (the made machines' are black nylon)."},
+  "Rubber, black": {"colour": [0.012, 0.012, 0.012], "roughness": 0.9},
+  "Printed, black": {"colour": [0.02, 0.02, 0.022], "roughness": 0.6,
+   "_about": "The printed parts (the Corners, the VGA Adapter holder, the Reset Button): black, as the made ACE's Corners are in its photo. A guess for the others."}
+ },
+
+ "kicad": {
+  "_about": "How assemble.py treats the materials in KiCad's GLB of a board. The board's own layers are recognised by KiCad's signature for them; a part model's material, which KiCad gives only a colour, is called metal when its colour is a neutral grey or a gold, or any node using it is named as a pin, else plastic (a resistor's tan body, hue 28, is not a gold).",
+  "mask": {"name": "PCB solder mask, black", "colour": [0.005, 0.005, 0.005], "roughness": 0.32,
+   "_about": "Black mask, as the board images' stackup (Tools/board-images/render.py); made opaque and satin."},
+  "silk": {"name": "PCB silkscreen, white", "colour": [0.80, 0.80, 0.80], "roughness": 0.75},
+  "copper": {"name": "PCB pads, HASL", "colour": [0.80, 0.80, 0.78], "roughness": 0.3, "metallic": 1.0},
+  "body": {"name": "PCB FR4", "roughness": 0.7},
+  "metal": {"roughness": 0.35, "metallic": 1.0, "grey_saturation": 0.25, "grey_min": 0.12, "grey_max": 0.85, "gold_hue": [33, 46], "gold_saturation": 0.5, "gold_min": 0.6,
+   "names": ["pin", "PIN", "Pin", "lead", "shell", "Shell"]},
+  "plastic": {"roughness": 0.55}
+ },
+
+ "light": {
+  "_about": "A soft studio: large softboxes in an environment around the machine, the same for every renderer (tools/assemble.py writes it as work/assembly/studio.hdr). azimuth in degrees from the machine's front, positive towards its right; elevation above the table; size in degrees, width by height; radiance in linear units. ambient lights the rest of the sky, ground everything below the horizon. The room is kept dark and no box sits where a shot's camera sees it mirrored in the top (the hero's mirror direction is azimuth 142, elevation 30; the top view's is straight up): a bright sky mirrored in the acrylic's two faces veils the black board under it, which reads as frosted acrylic.",
+  "ambient": 0.035,
+  "ground": 0.02,
+  "softboxes": [
+   {"name": "key", "azimuth": -45, "elevation": 50, "size": [60, 45], "radiance": 8.0},
+   {"name": "fill", "azimuth": 75, "elevation": 30, "size": [50, 40], "radiance": 2.0},
+   {"name": "rim", "azimuth": -150, "elevation": 22, "size": [70, 22], "radiance": 7.0},
+   {"name": "back", "azimuth": 180, "elevation": 62, "size": [60, 22], "radiance": 2.5}
+  ],
+  "size": [2048, 1024],
+  "exposure": 0.0,
+  "tone": "agx"
+ },
+
+ "ground": {"_about": "The table: an infinite plane at the feet, which only catches the machine's shadow.", "shadow_strength": 0.85},
+
+ "shots": {
+  "_about": "Each still: its size in pixels; a perspective camera's azimuth and elevation (as the light's), its field of view in degrees and the share of the frame the build fills; or a straight-down orthographic view, the machine's back at the top.",
+  "hero": {"size": [2400, 1600], "camera": "perspective", "azimuth": -38, "elevation": 30, "fov": 24, "fill": 0.86},
+  "top": {"size": [2400, 1840], "camera": "orthographic", "fill": 0.94}
+ }
+}
