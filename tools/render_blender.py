@@ -1,14 +1,29 @@
 """A trial renderer for C10c: Blender's Cycles, in the background, on a build's GLB (tools/assemble.py).
 
   /Applications/Blender.app/Contents/MacOS/Blender -b -P tools/render_blender.py -- BUILD [--shots hero,top]
-      [--samples N] [--scale S] [--out DIR]
+      [--samples N] [--scale S] [--out DIR] [--name blender] [--acrylic thin|gltf] [--tone port|blender]
+      [--guides albedo-normal|albedo|none|off]
 
 It imports work/assembly/BUILD/BUILD.glb as it is (Blender's glTF importer reads its clear acrylic's transmission,
 volume and IOR, and the opaque acrylic's clearcoat), lights it with work/assembly/studio.hdr (tools/look.json's
 softboxes), frames each shot by work/assembly/BUILD/cameras.json, and renders on the Mac's GPU (Metal) with film
-transparency and a shadow catcher at the table, so a still is the machine and its shadow on transparent. Its tone is
-AgX, as tools/look.json says. Each still is OUT/blender-<shot>.png (RGBA), OUT the scratch folder it's given or
-work/renders/BUILD. No .blend file is kept: this script is the scene.
+transparency and a shadow catcher at the table, so a still is the machine and its shadow on transparent. Each still
+is OUT/<name>-<shot>.png (RGBA), OUT the scratch folder it's given or work/renders/BUILD. No .blend file is kept:
+this script is the scene.
+
+The clear top (--acrylic thin, the default). As imported, the top is refractive glass, and Cycles with its caustics
+off treats refractive glass as opaque to shadow rays: the board under a 3 mm sheet is then lit only indirectly and
+reads dark and washed out, where Mitsuba and three.js show it bright. So the top becomes a thin sheet: shadow rays go
+straight through (a transparent BSDF), and every other ray sees a Fresnel mix (n 1.49) of a sharp glossy reflection
+over transparent, with the importer's volume absorption kept inside for the faint tint along an edge. A 3 mm flat sheet
+barely shifts what's under it, so the missing refraction doesn't show. --acrylic gltf keeps the importer's glass.
+
+The denoiser is Open Image Denoise with albedo and normal guides, prefiltered (--guides). With the thin sheet the
+guides see through the top to the board, as they can't through refractive glass.
+
+The tone (--tone port, the default) is the one the Mitsuba and three.js stills have: Cycles writes the linear render
+as EXR, and tools/composite.py's AgX (three.js's) makes the PNG, so the black mask and the silkscreen read as they do
+there. --tone blender keeps Blender's own AgX, which shows the darks darker.
 """
 import json, math, os, sys, time
 import bpy
@@ -21,7 +36,8 @@ LOOK = json.load(open(os.path.join(HERE, 'look.json')))
 
 def args():
     a = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
-    o = {'build': a[0] if a else 'ACE', 'shots': 'hero,top', 'samples': 512, 'scale': 1.0, 'out': None}
+    o = {'build': a[0] if a else 'ACE', 'shots': 'hero,top', 'samples': 512, 'scale': 1.0, 'out': None,
+         'name': 'blender', 'acrylic': 'thin', 'tone': 'port', 'guides': 'albedo-normal'}
     i = 1
     while i < len(a):
         o[a[i].lstrip('-')] = a[i + 1]
@@ -36,12 +52,64 @@ def bl(p):
     return Vector((p[0], -p[2], p[1]))
 
 
+def thin_acrylic(mat, volume_kept=False):
+    """The clear top as a thin sheet: shadow rays through, everything else a Fresnel mix of glossy over transparent,
+    the transparent faintly tinted as 3 mm of the sheet tints (tools/look.json's attenuation). The importer's volume
+    absorption is dropped unless volume_kept: under a transparent surface Cycles' volume stack loses track of inside
+    and outside through the top's many window walls, and the board under it goes black, in layered ghosts."""
+    m = LOOK['materials']['Acrylic, clear']
+    nt = mat.node_tree
+    out = next(n for n in nt.nodes if n.type == 'OUTPUT_MATERIAL' and n.is_active_output)
+    volume = out.inputs['Volume'].links[0].from_socket if out.inputs['Volume'].links else None
+    if not volume_kept:
+        volume = None
+    keep = {out.name} | ({volume.node.name} if volume is not None else set())
+    for n in [n for n in nt.nodes if n.name not in keep]:      # bpy wrappers aren't identical objects: by name
+        nt.nodes.remove(n)
+    out = nt.nodes[out.name]
+    N = nt.nodes.new
+    path = N('ShaderNodeLightPath')
+    fres = N('ShaderNodeFresnel')
+    # Cycles' Fresnel takes 1 / IOR on a back face, which a thin sheet's ray (unbent, so still at its first angle)
+    # meets past the critical angle: total internal reflection, rays bouncing between the faces until they die, and
+    # the board under it black, in layered ghosts. Feeding it 1 / IOR there gives both faces the outside's n.
+    ior = N('ShaderNodeMath')
+    ior.operation = 'MULTIPLY_ADD'
+    ior.inputs[1].default_value = 1 / m['ior'] - m['ior']
+    ior.inputs[2].default_value = m['ior']
+    nt.links.new(N('ShaderNodeNewGeometry').outputs['Backfacing'], ior.inputs[0])
+    nt.links.new(ior.outputs[0], fres.inputs['IOR'])
+    gloss = N('ShaderNodeBsdfGlossy')
+    gloss.distribution = 'GGX'
+    gloss.inputs['Roughness'].default_value = m['roughness']
+    clear = N('ShaderNodeBsdfTransparent')
+    # one pass through the sheet: two faces, so twice its thickness through the attenuation at a slant of about 60°
+    import math as _m
+    d = 2 * m['thickness'] / m['attenuation_distance']
+    clear.inputs['Color'].default_value = [c ** d for c in m['attenuation']] + [1.0]
+    sheet = N('ShaderNodeMixShader')
+    nt.links.new(fres.outputs[0], sheet.inputs[0])
+    nt.links.new(clear.outputs[0], sheet.inputs[1])
+    nt.links.new(gloss.outputs[0], sheet.inputs[2])
+    shadow = N('ShaderNodeMixShader')
+    nt.links.new(path.outputs['Is Shadow Ray'], shadow.inputs[0])
+    nt.links.new(sheet.outputs[0], shadow.inputs[1])
+    nt.links.new(N('ShaderNodeBsdfTransparent').outputs[0], shadow.inputs[2])
+    nt.links.new(shadow.outputs[0], out.inputs['Surface'])
+    if volume is not None:
+        nt.links.new(nt.nodes[volume.node.name].outputs[0], out.inputs['Volume'])
+
+
 def setup(o):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     sc = bpy.context.scene
     t = time.time()
     bpy.ops.import_scene.gltf(filepath=os.path.join(WORK, 'assembly', o['build'], f"{o['build']}.glb"))
     print(f'imported in {time.time() - t:.1f} s')
+    if o['acrylic'] == 'thin':
+        for mat in bpy.data.materials:
+            if mat.name.startswith('Acrylic, clear'):
+                thin_acrylic(mat)
     cams = json.load(open(os.path.join(WORK, 'assembly', o['build'], 'cameras.json')))
 
     # the light: the studio's environment, as tools/assemble.py writes it in three.js's mapping, which is Blender's
@@ -71,18 +139,30 @@ def setup(o):
     sc.cycles.device = 'GPU'
     sc.cycles.samples = o['samples']
     sc.cycles.use_adaptive_sampling = True
-    sc.cycles.use_denoising = True
-    sc.cycles.max_bounces = 16
-    sc.cycles.transmission_bounces = 16
+    sc.cycles.use_denoising = o['guides'] != 'off'
+    sc.cycles.denoiser = 'OPENIMAGEDENOISE'
+    sc.cycles.denoising_input_passes = {'albedo-normal': 'RGB_ALBEDO_NORMAL', 'albedo': 'RGB_ALBEDO', 'none': 'RGB',
+                                        'off': 'RGB'}[o['guides']]
+    sc.cycles.denoising_prefilter = 'ACCURATE'
+    # the light's path to the board: through the top (2 faces), and to the plate's edges through the top and its window
+    # edges, ample at these
+    sc.cycles.max_bounces = 24
+    sc.cycles.diffuse_bounces = 6
     sc.cycles.glossy_bounces = 8
-    sc.cycles.transparent_max_bounces = 16
+    sc.cycles.transmission_bounces = 16
+    sc.cycles.transparent_max_bounces = 32
     sc.cycles.sample_clamp_indirect = 10.0
     sc.cycles.caustics_reflective = False
     sc.cycles.caustics_refractive = False
     sc.render.film_transparent = True
-    sc.render.image_settings.file_format = 'PNG'
-    sc.render.image_settings.color_mode = 'RGBA'
-    sc.render.image_settings.color_depth = '8'
+    if o['tone'] == 'port':
+        sc.render.image_settings.file_format = 'OPEN_EXR'
+        sc.render.image_settings.color_mode = 'RGBA'
+        sc.render.image_settings.color_depth = '32'
+    else:
+        sc.render.image_settings.file_format = 'PNG'
+        sc.render.image_settings.color_mode = 'RGBA'
+        sc.render.image_settings.color_depth = '8'
     sc.view_settings.view_transform = 'AgX' if LOOK['light']['tone'] == 'agx' else 'Standard'
     sc.view_settings.look = 'None'
     sc.view_settings.exposure = LOOK['light']['exposure']
@@ -114,6 +194,40 @@ def camera(sc, s, scale):
     return cam
 
 
+def write_png(path, rgba8):
+    """An RGBA PNG from an H x W x 4 uint8 array, rows from the top."""
+    import struct, zlib
+    import numpy as np
+    H, W = rgba8.shape[:2]
+    raw = b''.join(b'\x00' + rgba8[y].tobytes() for y in range(H))
+
+    def chunk(k, d):
+        return struct.pack('>I', len(d)) + k + d + struct.pack('>I', zlib.crc32(k + d) & 0xffffffff)
+    with open(path, 'wb') as f:
+        f.write(b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', W, H, 8, 6, 0, 0, 0))
+                + chunk(b'IDAT', zlib.compress(raw, 6)) + chunk(b'IEND', b''))
+
+
+def tone_port(exr, png):
+    """The linear EXR (premultiplied, as Cycles writes it) toned by tools/composite.py's AgX, as the Mitsuba and
+    three.js stills are, into a straight-alpha PNG."""
+    import numpy as np
+    sys.path.insert(0, HERE)
+    import composite
+    img = bpy.data.images.load(exr)
+    img.colorspace_settings.name = 'Non-Color'
+    W, H = img.size
+    px = np.empty(W * H * 4, np.float32)
+    img.pixels.foreach_get(px)
+    px = px.reshape(H, W, 4)[::-1].astype(np.float64)
+    bpy.data.images.remove(img)
+    a = np.clip(px[..., 3], 0, 1)
+    c = composite.agx(px[..., :3] / np.maximum(a, 1e-6)[..., None], LOOK['light']['exposure'])
+    # the shadow catcher's pixels hold the shadow as alpha over black
+    c = np.where(a[..., None] > 1e-6, c, 0)
+    write_png(png, (np.clip(np.dstack([c, a]), 0, 1) * 255 + 0.5).astype(np.uint8))
+
+
 def main():
     o = args()
     os.makedirs(o['out'], exist_ok=True)
@@ -123,13 +237,18 @@ def main():
         if sc.camera:
             bpy.data.objects.remove(sc.camera)
         camera(sc, cams['shots'][shot], o['scale'])
-        sc.render.filepath = os.path.join(o['out'], f'blender-{shot}.png')
+        png = os.path.join(o['out'], f"{o['name']}-{shot}.png")
+        sc.render.filepath = png[:-4] + '.exr' if o['tone'] == 'port' else png
         t = time.time()
         bpy.ops.render.render(write_still=True)
         times[shot] = round(time.time() - t, 1)
-        print(f"{shot}: {sc.render.filepath} in {times[shot]} s, {o['samples']} samples")
-    json.dump({'renderer': 'blender', 'version': bpy.app.version_string, 'samples': o['samples'], 'seconds': times},
-              open(os.path.join(o['out'], 'blender-times.json'), 'w'), indent=1)
+        if o['tone'] == 'port':
+            tone_port(sc.render.filepath, png)
+            os.remove(sc.render.filepath)
+        print(f"{shot}: {png} in {times[shot]} s, {o['samples']} samples")
+    json.dump({'renderer': 'blender', 'version': bpy.app.version_string, 'samples': o['samples'], 'seconds': times,
+               'acrylic': o['acrylic'], 'tone': o['tone'], 'guides': o['guides']},
+              open(os.path.join(o['out'], f"{o['name']}-times.json"), 'w'), indent=1)
 
 
 main()
