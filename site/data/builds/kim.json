@@ -1,0 +1,165 @@
+{
+  "_about": "One build. Every line here is shown on the page; an empty value hides what uses it (no Tindie listing, no emulator, no carts). Pictures: an entry with a `file` is a WebP in public/img made by `npm run images`; one without shows its `placeholder` text in a striped box, and a `placeholder` on an entry with a `file` is shown under the picture to mark it as a stand-in. A program whose `params` is null is listed but can't be loaded yet, and its `unavailable` line says so. Tour stops are placed by `x` and `y`, percent across and down the tour picture.",
+  "id": "kim",
+  "name": "KIM",
+  "line": "A keypad, a display and a monitor in ROM.",
+  "blurb": "Learn the 65C02 from the ground up: key in machine code on a 24-key keypad, run it, and wire your own circuits on the breadboards beside it. When you outgrow the keypad, set it aside, add a backplane, and the KIM becomes an ACE, a COB or a VCS.",
+  "links": {
+    "repo": "https://github.com/acwright/6502-KIM",
+    "docs": "https://acwright.github.io/6502-DOCS/addons/kim",
+    "buildGuide": "https://github.com/acwright/6502-KIM/blob/main/Docs/Build%20Guide/Rev%201.1/KIM%20Build%20Guide.pdf",
+    "boardFiles": "https://github.com/acwright/6502-KIM",
+    "tindie": "https://www.tindie.com/stores/acwrightdesign/"
+  },
+  "photo": {
+    "file": "placeholder/kim-photo",
+    "widths": [
+      640,
+      1280
+    ],
+    "width": 1280,
+    "height": 1024,
+    "alt": "The KIM, with its keypad and two-line display",
+    "placeholder": "Placeholder for the owner's new top-down photo, all five on the same desk."
+  },
+  "tour": {
+    "image": {
+      "file": "",
+      "alt": "The KIM from above",
+      "placeholder": "The KIM from above: a render, so every point lands exactly on its part"
+    },
+    "stops": [
+      {
+        "title": "Processor and memory",
+        "text": "[One or two sentences about the processor and memory on the KIM, for a builder: to be written from the tour data.]",
+        "x": 30,
+        "y": 40,
+        "closeup": {
+          "file": "",
+          "alt": "A close-up of the processor and memory on the KIM",
+          "placeholder": "Close-up render of this stop"
+        }
+      },
+      {
+        "title": "Video",
+        "text": "[One or two sentences about the video on the KIM, for a builder: to be written from the tour data.]",
+        "x": 55,
+        "y": 25,
+        "closeup": {
+          "file": "",
+          "alt": "A close-up of the video on the KIM",
+          "placeholder": "Close-up render of this stop"
+        }
+      },
+      {
+        "title": "Sound",
+        "text": "[One or two sentences about the sound on the KIM, for a builder: to be written from the tour data.]",
+        "x": 72,
+        "y": 55,
+        "closeup": {
+          "file": "",
+          "alt": "A close-up of the sound on the KIM",
+          "placeholder": "Close-up render of this stop"
+        }
+      },
+      {
+        "title": "Storage",
+        "text": "[One or two sentences about the storage on the KIM, for a builder: to be written from the tour data.]",
+        "x": 20,
+        "y": 70,
+        "closeup": {
+          "file": "",
+          "alt": "A close-up of the storage on the KIM",
+          "placeholder": "Close-up render of this stop"
+        }
+      },
+      {
+        "title": "Ports",
+        "text": "[One or two sentences about the ports on the KIM, for a builder: to be written from the tour data.]",
+        "x": 85,
+        "y": 20,
+        "closeup": {
+          "file": "",
+          "alt": "A close-up of the ports on the KIM",
+          "placeholder": "Close-up render of this stop"
+        }
+      },
+      {
+        "title": "Expansion",
+        "text": "[One or two sentences about the expansion on the KIM, for a builder: to be written from the tour data.]",
+        "x": 48,
+        "y": 78,
+        "closeup": {
+          "file": "",
+          "alt": "A close-up of the expansion on the KIM",
+          "placeholder": "Close-up render of this stop"
+        }
+      }
+    ]
+  },
+  "ports": {
+    "items": [
+      {
+        "name": "Keypad",
+        "text": "Built in."
+      },
+      {
+        "name": "Display",
+        "text": "A 16 × 2 LCD."
+      },
+      {
+        "name": "Breadboards",
+        "text": "Two, with the bus on a header."
+      },
+      {
+        "name": "Serial",
+        "text": "[To be written.]"
+      }
+    ],
+    "diagram": {
+      "file": "",
+      "alt": "What plugs into the KIM",
+      "placeholder": "Line drawing from data: the machine in the middle, joined to its keyboard, joystick, monitor and power"
+    }
+  },
+  "assembly": {
+    "image": {
+      "file": "",
+      "alt": "The KIM taken apart: plate, boards, top and printed parts",
+      "placeholder": "Exploded render: plate, boards, top and printed parts pulled apart. Later, a sequence that follows the scroll."
+    }
+  },
+  "emulation": {
+    "emulator": "kimulator",
+    "params": {},
+    "caption": "The KIMulator: the keypad and display, running right here on the page.",
+    "note": "",
+    "software": [
+      {
+        "id": "kim-monitor",
+        "params": {
+          "keys": "ESC"
+        }
+      },
+      {
+        "id": "bit-rally",
+        "params": {
+          "bin": "$0800=https://raw.githubusercontent.com/acwright/6502-ASM/main/BitRally/BitRally.bin",
+          "breadboard": "led-latch",
+          "keys": "ESC,UP",
+          "panels": "lcd,keys,breadboard"
+        }
+      },
+      {
+        "id": "countdown",
+        "params": {
+          "bin": "$0800=https://raw.githubusercontent.com/acwright/6502-ASM/main/Countdown/Countdown.bin",
+          "breadboard": "led-latch",
+          "keys": "ESC,UP",
+          "panels": "lcd,keys,breadboard"
+        }
+      }
+    ]
+  },
+  "carts": ""
+}

@@ -1,0 +1,13 @@
+{
+  "_about": "The site as a whole: its name and address, the builds in menu order, the build `/` opens on, and the footer. {year} is the year the site is built.",
+  "name": "AC6502",
+  "url": "https://ac6502.org",
+  "title": "AC6502: build a 65C02 computer",
+  "description": "Five machines, from a keypad trainer to a full keyboard computer. Every schematic, board file and line of code is open, so you can build one, change it, and make it your own.",
+  "order": ["ace", "cob", "dev", "kim", "vcs"],
+  "home": "ace",
+  "footer": {
+    "credit": "Open-source hardware and software. Designed by A.C. Wright.",
+    "copyright": "© {year} A.C. Wright Design"
+  }
+}

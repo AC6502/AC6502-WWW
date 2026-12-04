@@ -1,0 +1,17 @@
+{
+  "_about": "The two emulators. `embed` is the page loaded into the frame after Power on; `params` are added to every frame of that emulator (a build's and a program's own parameters come after and win). `repo` is where scripts/releases.mjs looks for the latest release. The parameters are the ones in each emulator's docs/EMBEDDING.md.",
+  "emulator": {
+    "name": "Emulator",
+    "repo": "acwright/6502-EMULATOR",
+    "web": "https://acwright.github.io/6502-EMULATOR/",
+    "embed": "https://acwright.github.io/6502-EMULATOR/embed.html",
+    "params": { "muted": "0" }
+  },
+  "kimulator": {
+    "name": "KIMulator",
+    "repo": "acwright/6502-KIMULATOR",
+    "web": "https://acwright.github.io/6502-KIMULATOR/",
+    "embed": "https://acwright.github.io/6502-KIMULATOR/embed.html",
+    "params": {}
+  }
+}

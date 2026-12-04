@@ -1,0 +1,129 @@
+{
+  "_about": "Every heading, label and line of the page that isn't about one build. {name} is the chosen build's name, {app} an emulator's name, {version} its release, {n} and {total} the tour stop's number and count. Lines in [square brackets] are still to be written.",
+  "header": {
+    "home": "AC6502",
+    "navLabel": "Sections",
+    "nav": [
+      {
+        "label": "Tour",
+        "href": "#tour"
+      },
+      {
+        "label": "Ports",
+        "href": "#ports"
+      },
+      {
+        "label": "Assembly",
+        "href": "#assembly"
+      },
+      {
+        "label": "Emulate",
+        "href": "#emulate"
+      },
+      {
+        "label": "Carts",
+        "href": "#carts",
+        "needs": "carts"
+      },
+      {
+        "label": "Family",
+        "href": "#family"
+      },
+      {
+        "label": "Docs",
+        "link": "docs"
+      },
+      {
+        "label": "GitHub",
+        "link": "github"
+      }
+    ],
+    "discord": "Discord"
+  },
+  "opening": {
+    "eyebrow": "Open-source 8-bit computers",
+    "title": "Build a 65C02 computer.",
+    "lede": "Five machines, from a keypad trainer to a full keyboard computer. Every schematic, board file and line of code is open, so you can build one, change it, and make it your own."
+  },
+  "menu": {
+    "label": "Choose a build"
+  },
+  "hero": {
+    "buildIt": "Build it",
+    "docs": "Docs",
+    "emulate": "Emulate it",
+    "tindieLead": "Rather not order boards yourself?",
+    "tindie": "Boards on Tindie"
+  },
+  "tour": {
+    "title": "Take the tour",
+    "intro": "Press a point to see what each part of the {name} does.",
+    "stopsLabel": "Tour stops on the {name}",
+    "stopOf": "Stop {n} of {total}",
+    "note": "The points are worked out from the board files, never placed by hand."
+  },
+  "ports": {
+    "title": "Ports, and what plugs in",
+    "intro": "What you connect to the {name}, and where it goes."
+  },
+  "assembly": {
+    "title": "Assembly",
+    "text": "A white, black and white acrylic plate, the boards on nylon standoffs, a clear top, and a few printed parts. Every piece is drawn to size, with a build guide for each board.",
+    "buildGuide": "Build guide",
+    "boardFiles": "Board files"
+  },
+  "emulation": {
+    "title": "Emulation",
+    "intro": "Try a machine before you build it. The emulators run the same BIOS, BASIC and cartridges as the real hardware, in your browser or as a desktop app for macOS, Windows and Linux. Write a program on your laptop tonight and it runs on the board you solder this weekend.",
+    "menuTitle": "Load on the {name}",
+    "menuLabel": "Software to load on the {name}",
+    "emptyScreen": "The {name}",
+    "powerOn": "Power on",
+    "powerNote": "The emulator loads only when pressed, so the page stays fast.",
+    "powerOff": "Power off",
+    "frameTitle": "{software} on the AC6502 {app}",
+    "download": "Download the {app}",
+    "downloadIntro": "Free and open source, for macOS, Windows and Linux, or straight from your browser.",
+    "buttons": {
+      "mac": "macOS",
+      "windows": "Windows",
+      "linux": "Linux",
+      "web": "Open in browser"
+    },
+    "downloadNote": "macOS for Apple silicon; Linux as an AppImage or a {deb}.",
+    "deb": ".deb",
+    "version": "Version {version}."
+  },
+  "carts": {
+    "title": "Games and cartridges",
+    "gamesTitle": "Games and demos",
+    "play": "Play"
+  },
+  "family": {
+    "title": "The family",
+    "intro": "The same 65C02 and the same software, built five ways."
+  },
+  "start": {
+    "title": "Start building",
+    "lede": "Pick a build, read its guide, and order the boards yourself or buy them on Tindie.",
+    "discord": "Questions along the way? Ask in the Discord.",
+    "buttons": [
+      {
+        "label": "GitHub",
+        "link": "github"
+      },
+      {
+        "label": "Docs",
+        "link": "docs"
+      },
+      {
+        "label": "Tindie",
+        "link": "tindie"
+      },
+      {
+        "label": "Discord",
+        "link": "discord"
+      }
+    ]
+  }
+}

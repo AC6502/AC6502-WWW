@@ -1,0 +1,37 @@
+{
+  "_about": "The games and demos cards. `software` names the item in software.json that Play selects in the emulator; Play shows only on a build whose menu has that item. Willis Blackburn's Invaders joins the list once its repository is public.",
+  "games": [
+    {
+      "name": "Wizards Lab",
+      "kind": "Game",
+      "line": "A falling-block match-three, the same game on the AC6502, the VIC-20 and the Commodore 64.",
+      "software": "wizards-lab",
+      "link": { "label": "Get the cart", "url": "https://github.com/acwright/WIZARDSLAB" },
+      "art": { "file": "", "alt": "The Wizards Lab cart label", "placeholder": "Cart label art" }
+    },
+    {
+      "name": "Banked Demo",
+      "kind": "Demo",
+      "line": "Eight full-screen pictures, one per bank of a Flash Cart: banking, shown.",
+      "software": "banked-demo",
+      "link": { "label": "Source", "url": "https://github.com/acwright/6502-ASM/tree/main/BankedDemo" },
+      "art": { "file": "", "alt": "The Banked Demo cart label", "placeholder": "Cart label art" }
+    },
+    {
+      "name": "VDP Tiles",
+      "kind": "Demo",
+      "line": "A screen of tiles scrolling diagonally while one palette colour cycles.",
+      "software": "vdp-tiles",
+      "link": { "label": "Source", "url": "https://github.com/acwright/6502-ASM/tree/main/VdpTiles" },
+      "art": { "file": "", "alt": "The VDP Tiles cart label", "placeholder": "Cart label art" }
+    },
+    {
+      "name": "Your game",
+      "kind": "Make your own",
+      "line": "Start from the cartridge template in assembly or C, then flash it to a cart.",
+      "software": "",
+      "link": { "label": "Cart template", "url": "https://github.com/acwright/6502-CRT" },
+      "art": { "file": "", "alt": "A blank cart label", "placeholder": "Cart label art" }
+    }
+  ]
+}

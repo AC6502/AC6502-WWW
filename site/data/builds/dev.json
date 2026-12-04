@@ -1,0 +1,140 @@
+{
+  "_about": "One build. Every line here is shown on the page; an empty value hides what uses it (no Tindie listing, no emulator, no carts). Pictures: an entry with a `file` is a WebP in public/img made by `npm run images`; one without shows its `placeholder` text in a striped box, and a `placeholder` on an entry with a `file` is shown under the picture to mark it as a stand-in. A program whose `params` is null is listed but can't be loaded yet, and its `unavailable` line says so. Tour stops are placed by `x` and `y`, percent across and down the tour picture.",
+  "id": "dev",
+  "name": "DEV",
+  "line": "Stop the 65C02, step it, and see what it is doing.",
+  "blurb": "Built for developing. Run, stop and single-step the processor from buttons on the board, change its clock speed, and load programs and cartridges from an SD card. Add cards on a backplane as your project grows.",
+  "links": {
+    "repo": "https://github.com/acwright/6502-DEV",
+    "docs": "https://acwright.github.io/6502-DOCS/family/dev",
+    "buildGuide": "https://github.com/acwright/6502-DEV/blob/main/Docs/Build%20Guide/Rev%201.1/DEV%20Build%20Guide.pdf",
+    "boardFiles": "https://github.com/acwright/6502-DEV",
+    "tindie": ""
+  },
+  "photo": {
+    "file": "placeholder/dev-photo",
+    "widths": [
+      640,
+      1280
+    ],
+    "width": 1280,
+    "height": 960,
+    "alt": "The DEV board with a backplane of cards",
+    "placeholder": "Placeholder for the owner's new top-down photo, all five on the same desk."
+  },
+  "tour": {
+    "image": {
+      "file": "",
+      "alt": "The DEV from above",
+      "placeholder": "The DEV from above: a render, so every point lands exactly on its part"
+    },
+    "stops": [
+      {
+        "title": "Processor and memory",
+        "text": "[One or two sentences about the processor and memory on the DEV, for a builder: to be written from the tour data.]",
+        "x": 30,
+        "y": 40,
+        "closeup": {
+          "file": "",
+          "alt": "A close-up of the processor and memory on the DEV",
+          "placeholder": "Close-up render of this stop"
+        }
+      },
+      {
+        "title": "Video",
+        "text": "[One or two sentences about the video on the DEV, for a builder: to be written from the tour data.]",
+        "x": 55,
+        "y": 25,
+        "closeup": {
+          "file": "",
+          "alt": "A close-up of the video on the DEV",
+          "placeholder": "Close-up render of this stop"
+        }
+      },
+      {
+        "title": "Sound",
+        "text": "[One or two sentences about the sound on the DEV, for a builder: to be written from the tour data.]",
+        "x": 72,
+        "y": 55,
+        "closeup": {
+          "file": "",
+          "alt": "A close-up of the sound on the DEV",
+          "placeholder": "Close-up render of this stop"
+        }
+      },
+      {
+        "title": "Storage",
+        "text": "[One or two sentences about the storage on the DEV, for a builder: to be written from the tour data.]",
+        "x": 20,
+        "y": 70,
+        "closeup": {
+          "file": "",
+          "alt": "A close-up of the storage on the DEV",
+          "placeholder": "Close-up render of this stop"
+        }
+      },
+      {
+        "title": "Ports",
+        "text": "[One or two sentences about the ports on the DEV, for a builder: to be written from the tour data.]",
+        "x": 85,
+        "y": 20,
+        "closeup": {
+          "file": "",
+          "alt": "A close-up of the ports on the DEV",
+          "placeholder": "Close-up render of this stop"
+        }
+      },
+      {
+        "title": "Expansion",
+        "text": "[One or two sentences about the expansion on the DEV, for a builder: to be written from the tour data.]",
+        "x": 48,
+        "y": 78,
+        "closeup": {
+          "file": "",
+          "alt": "A close-up of the expansion on the DEV",
+          "placeholder": "Close-up render of this stop"
+        }
+      }
+    ]
+  },
+  "ports": {
+    "items": [
+      {
+        "name": "Keyboard",
+        "text": "USB."
+      },
+      {
+        "name": "Joysticks",
+        "text": "USB."
+      },
+      {
+        "name": "Monitor",
+        "text": "[To be written.]"
+      },
+      {
+        "name": "Expansion",
+        "text": "Cards on the backplane."
+      }
+    ],
+    "diagram": {
+      "file": "",
+      "alt": "What plugs into the DEV",
+      "placeholder": "Line drawing from data: the machine in the middle, joined to its keyboard, joystick, monitor and power"
+    }
+  },
+  "assembly": {
+    "image": {
+      "file": "",
+      "alt": "The DEV taken apart: plate, boards, top and printed parts",
+      "placeholder": "Exploded render: plate, boards, top and printed parts pulled apart. Later, a sequence that follows the scroll."
+    }
+  },
+  "emulation": {
+    "emulator": "",
+    "params": {},
+    "caption": "[How the DEV fits with the emulators, in a sentence: to be written.]",
+    "note": "[What the DEV offers here: to be written.]",
+    "software": []
+  },
+  "carts": "No slot needed: the DEV loads cartridge images from its SD card, so you can test a game without flashing a chip."
+}

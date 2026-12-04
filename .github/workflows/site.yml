@@ -1,0 +1,77 @@
+name: Site
+
+# Builds the landing page in site/ on every push and pull request, so a broken
+# build shows before it is merged. Deploying to GitHub Pages is by hand only
+# (Actions → Site → Run workflow) until the repository goes public at launch;
+# then add `push: branches: [main]` to the deploy's condition.
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: site
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      # Reads the emulators' latest releases for the download buttons; the
+      # token only raises the GitHub API's rate limit.
+      - name: Generate
+        run: npm run generate
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Check the output
+        run: |
+          for page in index ace cob dev kim vcs 404; do
+            test -s ".output/public/$page.html" || { echo "missing $page.html"; exit 1; }
+          done
+          test -s .output/public/sitemap.xml
+          test -s .output/public/robots.txt
+          grep -q '<link rel="canonical" href="https://ac6502.org/kim">' .output/public/kim.html
+
+      - name: Upload the Pages artifact
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: site/.output/public
+
+  deploy:
+    if: github.event_name == 'workflow_dispatch'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

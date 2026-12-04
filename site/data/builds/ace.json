@@ -1,0 +1,171 @@
+{
+  "_about": "One build. Every line here is shown on the page; an empty value hides what uses it (no Tindie listing, no emulator, no carts). Pictures: an entry with a `file` is a WebP in public/img made by `npm run images`; one without shows its `placeholder` text in a striped box, and a `placeholder` on an entry with a `file` is shown under the picture to mark it as a stand-in. A program whose `params` is null is listed but can't be loaded yet, and its `unavailable` line says so. Tour stops are placed by `x` and `y`, percent across and down the tour picture.",
+  "id": "ace",
+  "name": "ACE",
+  "line": "The whole computer on one board, keyboard and all.",
+  "blurb": "An 8-bit home computer you build yourself. Switch it on and it starts in BASIC: write programs, save them to a CompactFlash card, plug in a cartridge and two joysticks and play.",
+  "links": {
+    "repo": "https://github.com/acwright/6502-ACE",
+    "docs": "https://acwright.github.io/6502-DOCS/the-ace",
+    "buildGuide": "https://github.com/acwright/6502-ACE/blob/main/Docs/Build%20Guide/Rev%201.1/ACE%20Build%20Guide.pdf",
+    "boardFiles": "https://github.com/acwright/6502-ACE",
+    "tindie": ""
+  },
+  "photo": {
+    "file": "placeholder/ace-photo",
+    "widths": [
+      640,
+      1280
+    ],
+    "width": 1280,
+    "height": 997,
+    "alt": "The ACE, a single-board computer with a built-in keyboard",
+    "placeholder": "Placeholder for the owner's new top-down photo, all five on the same desk."
+  },
+  "tour": {
+    "image": {
+      "file": "",
+      "alt": "The ACE from above",
+      "placeholder": "The ACE from above: a render, so every point lands exactly on its part"
+    },
+    "stops": [
+      {
+        "title": "Processor and memory",
+        "text": "[One or two sentences about the processor and memory on the ACE, for a builder: to be written from the tour data.]",
+        "x": 30,
+        "y": 40,
+        "closeup": {
+          "file": "",
+          "alt": "A close-up of the processor and memory on the ACE",
+          "placeholder": "Close-up render of this stop"
+        }
+      },
+      {
+        "title": "Video",
+        "text": "[One or two sentences about the video on the ACE, for a builder: to be written from the tour data.]",
+        "x": 55,
+        "y": 25,
+        "closeup": {
+          "file": "",
+          "alt": "A close-up of the video on the ACE",
+          "placeholder": "Close-up render of this stop"
+        }
+      },
+      {
+        "title": "Sound",
+        "text": "[One or two sentences about the sound on the ACE, for a builder: to be written from the tour data.]",
+        "x": 72,
+        "y": 55,
+        "closeup": {
+          "file": "",
+          "alt": "A close-up of the sound on the ACE",
+          "placeholder": "Close-up render of this stop"
+        }
+      },
+      {
+        "title": "Storage",
+        "text": "[One or two sentences about the storage on the ACE, for a builder: to be written from the tour data.]",
+        "x": 20,
+        "y": 70,
+        "closeup": {
+          "file": "",
+          "alt": "A close-up of the storage on the ACE",
+          "placeholder": "Close-up render of this stop"
+        }
+      },
+      {
+        "title": "Ports",
+        "text": "[One or two sentences about the ports on the ACE, for a builder: to be written from the tour data.]",
+        "x": 85,
+        "y": 20,
+        "closeup": {
+          "file": "",
+          "alt": "A close-up of the ports on the ACE",
+          "placeholder": "Close-up render of this stop"
+        }
+      },
+      {
+        "title": "Expansion",
+        "text": "[One or two sentences about the expansion on the ACE, for a builder: to be written from the tour data.]",
+        "x": 48,
+        "y": 78,
+        "closeup": {
+          "file": "",
+          "alt": "A close-up of the expansion on the ACE",
+          "placeholder": "Close-up render of this stop"
+        }
+      }
+    ]
+  },
+  "ports": {
+    "items": [
+      {
+        "name": "Keyboard",
+        "text": "Built in, with a PS/2 socket too."
+      },
+      {
+        "name": "Joysticks",
+        "text": "Two DB-9 ports."
+      },
+      {
+        "name": "Monitor",
+        "text": "VGA, or HDMI or SCART with the other adapters."
+      },
+      {
+        "name": "Sound",
+        "text": "Stereo RCA jacks."
+      }
+    ],
+    "diagram": {
+      "file": "",
+      "alt": "What plugs into the ACE",
+      "placeholder": "Line drawing from data: the machine in the middle, joined to its keyboard, joystick, monitor and power"
+    }
+  },
+  "assembly": {
+    "image": {
+      "file": "",
+      "alt": "The ACE taken apart: plate, boards, top and printed parts",
+      "placeholder": "Exploded render: plate, boards, top and printed parts pulled apart. Later, a sequence that follows the scroll."
+    }
+  },
+  "emulation": {
+    "emulator": "emulator",
+    "params": {
+      "vdp": "picovdp"
+    },
+    "caption": "The ACE in your browser: it starts in BASIC, just like the real one.",
+    "note": "",
+    "software": [
+      {
+        "id": "basic",
+        "params": {}
+      },
+      {
+        "id": "wizards-lab",
+        "params": {
+          "cart": "https://raw.githubusercontent.com/acwright/WIZARDSLAB/main/AC6502/WizardsLab.crt"
+        }
+      },
+      {
+        "id": "banked-demo",
+        "params": null,
+        "unavailable": "[Banked Demo in the browser: to come, once its Flash Cart image is published.]"
+      },
+      {
+        "id": "vdp-tiles",
+        "params": {
+          "prg": "https://raw.githubusercontent.com/acwright/6502-ASM/main/VdpTiles/VdpTiles.prg",
+          "autotype": "RUN\\r"
+        }
+      },
+      {
+        "id": "hello-world",
+        "params": {
+          "cart": "https://raw.githubusercontent.com/acwright/6502-ASM/main/HelloWorldCart/HelloWorldCart-VDP.crt"
+        }
+      }
+    ]
+  },
+  "carts": "Plug a cartridge into the ACE and switch on: games and programs, or your own, written in assembly or C and flashed to a cart."
+}
