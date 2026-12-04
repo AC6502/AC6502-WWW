@@ -1,5 +1,6 @@
 .DS_Store
 node_modules/
+__pycache__/
 
 # Assembled models and other in-between files: rebuilt when needed, never committed
 work/

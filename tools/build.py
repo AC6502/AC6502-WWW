@@ -1,0 +1,124 @@
+#!/usr/bin/env python3
+"""Builds the renders' pieces from the five KiCad repositories, into work/, and checks them.
+
+  build.py hardware            work/hardware/: a STEP of every piece of nylon hardware and every rubber foot
+  build.py cables [ID ...]     work/cables/: each modelled cable (or those named), gzipped STEP in its build's frame
+  build.py previews [BUILD ...] [--out DIR]
+                               a 3/4 view and a top view of each build with cables (or those named), rendered by KiCad,
+                               into work/previews/ or DIR
+  build.py check [hardware|cables]
+                               hardware: every plate's hardware placed piece by piece against its mounting drawing's
+                               counts, in all seven builds; cables: each modelled cable fitted against its build, no
+                               overlap allowed. Both with no name. Exit 1 on any fault.
+  build.py list                what there is to build
+
+Every folder it writes gets a sources.json: what it made and the commit of each KiCad repository it was made from.
+It runs under 6502-ACE's Python environment, which has build123d (tools/repos.py says where).
+"""
+import os, sys, time
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import repos
+
+# the builds a preview shows: (repository, plate, build, the name the pictures go by)
+BUILDS = [('ACE', 'ACE Single-Board Plate', 'ACE', 'ACE'), ('COB', 'COB Multi-Board Plate', 'COB', 'COB'),
+          ('DEV', 'DEV Multi-Board Plate', 'DEV', 'DEV'), ('KIM', 'KIM Multi-Board Plate', 'Four-board build', 'KIM four-board'),
+          ('VCS', 'VCS Multi-Board Plate', 'VCS', 'VCS three-board'), ('VCS', 'VCS Single-Board Plate', 'VCS Board', 'VCS Board')]
+
+
+def hardware():
+    import hardware as hw
+    folder = os.path.join(repos.WORK, 'hardware')
+    made = hw.write_models(folder)
+    repos.record(folder, made)
+    print(f'{len(made)} hardware models in {folder}')
+
+
+def cables(ids):
+    import cables as cb
+    folder = os.path.join(repos.WORK, 'cables')
+    made = []
+    for c in cb.cables():
+        if not c.get('model') or (ids and c['id'] not in ids):
+            continue
+        t = time.time()
+        path, n = cb.make(c, folder)
+        rt = cb.route(c)
+        made.append(os.path.basename(path))
+        print(f"{c['id']}: {rt.length():.1f} mm, {n / 1024:.1f} KB ({time.time() - t:.0f} s)")
+        for note in getattr(rt, 'notes', []):
+            print(f'  NOTE {note}')
+    repos.record(folder, made)
+
+
+def previews(names, out):
+    import cables as cb, preview, scene
+    folder = out or os.path.join(repos.WORK, 'previews')
+    cdir = os.path.join(repos.WORK, 'cables')
+    made = []
+    for repo, plate, build, name in BUILDS:
+        if names and name not in names:
+            continue
+        ids = [c['id'] for c in cb.cables() if c.get('model') and c['repo'] == repo and c['model']['build'] == build]
+        missing = [i for i in ids if not os.path.exists(os.path.join(cdir, f'{i}.stpZ'))]
+        if missing:
+            cables(missing)
+        t = time.time()
+        made += preview.render(scene.load(repo, plate, build), folder, cdir, ids, name=name)
+        print(f'{name}: {time.time() - t:.0f} s')
+    repos.record(folder, [os.path.basename(m) for m in made])
+    for m in made:
+        print(m)
+
+
+def check(what):
+    bad = 0
+    if what in (None, 'hardware'):
+        import hardware as hw
+        f = hw.check()
+        for x in f:
+            print('FAULT', x)
+        bad += len(f)
+        print(f'hardware: {len(hw.plates())} plates, {len(f)} faults')
+    if what in (None, 'cables'):
+        import cables as cb
+        modelled = [c for c in cb.cables() if c.get('model')]
+        n = 0
+        for c in modelled:
+            others = [o for o in modelled if o is not c and o['repo'] == c['repo'] and o['model']['build'] == c['model']['build']]
+            f = {k: v for k, v in cb.fit(c, others).items() if not k.startswith('in its socket')}
+            for k, v in f.items():
+                print(f"FAULT {c['id']}: {v:.3f} mm³, {k}")
+            n += len(f)
+        bad += n
+        print(f'cables: {len(modelled)} modelled, {n} overlaps')
+    return bad == 0
+
+
+def main(args):
+    repos.use_venv()
+    if not args or args[0] == 'list':
+        import cables as cb
+        print('hardware: every piece hardware.json describes')
+        print('cables:', ', '.join(c['id'] for c in cb.cables() if c.get('model')))
+        print('previews:', ', '.join(b[3] for b in BUILDS))
+        return True
+    cmd, rest = args[0], args[1:]
+    if cmd == 'hardware':
+        hardware()
+    elif cmd == 'cables':
+        cables(rest)
+    elif cmd == 'previews':
+        out = None
+        if '--out' in rest:
+            i = rest.index('--out')
+            out, rest = rest[i + 1], rest[:i] + rest[i + 2:]
+        previews(rest, out)
+    elif cmd == 'check':
+        return check(rest[0] if rest else None)
+    else:
+        sys.exit(__doc__)
+    return True
+
+
+if __name__ == '__main__':
+    sys.exit(0 if main(sys.argv[1:]) else 1)

@@ -27,9 +27,91 @@ KiCad repository, because the board's own images and STEP file show it.
 Anything that only makes a picture lives here: the hardware's and the cables'
 models, and where each piece sits for the camera.
 
-**Only what the site serves is tracked:** web-sized stills, small models and
-the tours' data. The assembled models in between go in `work/`, are rebuilt
-when needed, and are never committed.
+**What is tracked:** the tools in `tools/` and the data they read, and, once
+the page is made, what the site serves (web-sized stills, small models, the
+tours' data). Everything the tools make goes in `work/`, is made again when
+needed, and is never committed.
+
+## The tools
+
+One command, run from this folder:
+
+```sh
+python3 tools/build.py list                  # what there is to build
+python3 tools/build.py hardware              # the nylon hardware and rubber feet, one STEP each, into work/hardware/
+python3 tools/build.py cables                # every modelled cable, into work/cables/
+python3 tools/build.py previews --out DIR    # a 3/4 view and a top view of each build that has cables
+python3 tools/build.py check                 # the hardware against the mounting drawings, and the cables' fit
+```
+
+`build.py previews COB` and `build.py cables "COB bus ribbon"` make one build's
+or one cable's only. `check` exits with 1 on any fault, and `check hardware` or
+`check cables` runs one half.
+
+**It borrows the KiCad repositories' own tools.** The plates, the boards'
+measured data, the printed parts and the tops are all read by the tools in the
+KiCad repositories' `Tools/cad/`, so this repository imports those, from
+6502-ACE (`Tools/` is the same in all five), rather than keep a second copy that
+could drift. It runs under 6502-ACE's Python environment, which has build123d
+for the 3D models: `build.py` starts itself again under that Python when it is
+run with another. Build the environment once, in 6502-ACE, with
+`zsh Tools/forge/setup.sh`. `tools/repos.py` is the one place that says where
+the KiCad repositories and that environment are.
+
+**Every folder of results says what it was made from.** Each folder `build.py`
+writes into gets a `sources.json`: the files it made, and the commit of each
+KiCad repository and of this one, with whether its working tree had changes.
+
+**What's in `tools/`:**
+
+| File | What it does |
+|---|---|
+| `build.py` | The command above. |
+| `repos.py` | Where the KiCad repositories and their Python environment are, and the record of their commits. |
+| `hardware.py`, `hardware.json` | The nylon standoffs, screws, nuts and washers and the rubber feet, as 3D models, and where every piece of a plate's builds goes. A piece goes where its hole's stack puts it, the same stack the plate's mounting drawing counts its hardware from (the KiCad repositories' `Tools/cad/drawing.py` and `standards.json`), so the model and the drawing can't disagree; the check compares the two piece by piece, in all seven builds. `hardware.json` holds each piece's shape, under the name the drawings give it, and where each printed part's frame sits. |
+| `cables.py`, `cables.json` | The cables inside each computer: the survey (every cable of each build, its two ends, where each fact comes from, what has been ruled and what no document says) and a 3D model of each cable the pictures show, made from its ends' measured places and a few steps, so a moved connector moves the cable. |
+| `scene.py`, `scene.json` | One build assembled in its plate's frame: its boards, the plate, the tops, the printed parts, the hardware, and what the plate's data doesn't place, from `scene.json` (the four-board KIM's breadboards and its Breadboard Helper, the GPIO Card in the COB's slot, the keyboard and joysticks in their enclosures on the table). The cables are fitted against it, and the previews show it. |
+| `preview.py` | A quick picture of one build, rendered by KiCad, to check that the pieces land. It isn't the landing page's look. |
+| `stepfile.py` | Writes a STEP file in which a shape used many times is stored once. |
+
+## The cables
+
+**A ribbon is made from steps.** `cables.json` gives each modelled ribbon its
+plugs in order along the cable, and between them where it goes: straight on to
+a coordinate, or a flat fold, the way a ribbon turns a corner, at 45° with the
+rest of the ribbon laid over itself. At each plug the ribbon lies folded back
+over the plug's top and leaves it one way, which the step names: down past the
+header's shroud and round the board's edge to the plate; out level until it is
+past a line, then down; up out of the top's opening and over the acrylic; or
+only along the plug's top, for a header standing on a card. A plug between the
+two ends is crimped through: the ribbon comes in by one layer and goes out by
+the other. Every corner that isn't a fold is a bend round the ribbon's width,
+and a bend round a board's edge has the edge at its centre, so the ribbon
+clears it. The docstring of `cables.py` says the same in more detail.
+
+**Wire 1 is checked against pin 1.** Each wire's colour comes from the ribbon's
+colour scheme in order from wire 1, which is crimped onto pin 1 at the first
+plug. At every other plug `cables.py` checks that wire 1 arrives at pin 1's end
+of the header, and says so when the route as drawn would bring it to the far
+end: a fold turns the ribbon over, so it changes which side wire 1 is on.
+
+**Every cable is fitted.** `build.py check cables` builds each cable as one
+strip its full width, with its plugs, and everything near it in its build as
+solids: the plate, the boards, their parts' measured shapes, the tops, the
+hardware, the printed parts, the breadboards, the enclosures and the build's
+other cables. Any overlap of more than 0.01 mm³ is a fault. A plug isn't fitted
+against the header it sits in, nor a DB-25 hood against the connector it fits
+over.
+
+**Why a ribbon's file is the size it is.** A ribbon's wires are the same shape
+moved across the ribbon, so `stepfile.py` stores a wire's shape once and places
+it once for each wire. But a STEP file's colour belongs to a stored shape:
+OpenCASCADE, which writes these files, writes a colour for a stored shape and
+none for one placement of it, and KiCad shows nothing else. So a rainbow ribbon
+stores its wire ten times, once in each colour, and places each copy four times
+for 40 ways. Each copy is one solid, its straight pieces and bends fused, and
+its cross-section is an ellipse the pitch wide and the ribbon's thickness, which
+looks like a ribbon's ridges and keeps the file small.
 
 ## Author
 

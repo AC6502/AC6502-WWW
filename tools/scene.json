@@ -1,0 +1,40 @@
+{
+ "_about": "What a build's pictures show that its plate's data doesn't place (tools/scene.py reads it): breadboards on a plate, a card standing in a slot, and a board lying on the table in its enclosure. Positions are the plate's plan, as the plate's data has it: millimetres, x to the right and y towards the front from the plate's back-left corner. Keyed 'REPO|build', as the plate's data names the build. Every number here is a proposal or a reading of a photo, and each says which.",
+
+ "builds": {
+  "KIM|Four-board build": {
+   "_breadboards": "The two BusBoard BB830s, in the space the KIM Multi-Board Plate's data marks for them ([10, 118.5], 165 x 108, its 'space'), centred on it, back to back, as the owner ruled (2026-12-04): each 165 x 54, row A towards the back and column 1 at the right, as on the KIM Board. z is the plate's top, where the tape that holds them sits.",
+   "breadboards": [
+    {"name": "back", "repo": "KIM", "model": "Breadboard 830 White", "centre": [92.5, 145.5], "z": 9.0, "angle": 0},
+    {"name": "front", "repo": "KIM", "model": "Breadboard 830 White", "centre": [92.5, 199.5], "z": 9.0, "angle": 0}
+   ],
+   "boards": [
+    {"board": "Breadboard Helper", "repo": "COB", "rev": "1.1",
+     "place": {"how": "breadboard", "breadboard": "back", "ref": "J2", "row": "D", "first": 9, "last": 28, "lift": 2.54},
+     "_place": "On the back breadboard across its centre channel, J1 to the right (owner, 2026-12-04: the README photo's placement is right). Its two pin rows, J2 and J3, are 12.7 apart on its PCB, so they sit in rows D and G. The columns are read from the owner's top-down photo (6502-ASSEMBLY 01-KIM/Assets/kim-topdown.jpg): its pins run from column 28 to column 9, J2's pin 1 (beside J1) in column 9, so J1's pins fall in columns 3 and 4. The photo shows a Rev 1.0; Rev 1.1, the newest, has the same pins and J1 in the same place, and its J1 is the box header the photo shows. lift: the board stands on its pin headers' plastic, 2.54 above the breadboard (a typical header's, not measured)."}
+   ]
+  },
+
+  "COB|COB": {
+   "boards": [
+    {"board": "GPIO Card", "repo": "COB", "rev": "1.1",
+     "place": {"how": "slot", "board": "Backplane Helper", "ref": "J1", "edge": "J1", "seat": 8.0, "face": "east"},
+     "_place": "In the farthest right slot, nearest the Keyboard Encoder Helper (owner, 2026-12-04): the Backplane Helper's J1. Its parts face east, towards the helper, as cob.jpg shows the cards. seat: its edge goes 8.0 into the slot's 15.59, a typical card edge connector's, not measured. The page COB's other nine cards aren't placed here: only this one has cables."},
+    {"board": "Keyboard Helper", "repo": "COB", "rev": "1.1", "enclosure": true,
+     "place": {"how": "table", "at": [5.5, 190.0]},
+     "_place": "A proposal, not ruled: in its enclosure on the table in front of the plate, as it's used, centred on the plate left to right (the enclosure is 339 wide, the plate 350), its back 70 mm in front of the plate's front edge, room for the DB-25 cable's two hoods and its turns between them."}
+   ]
+  },
+
+  "VCS|VCS Board": {
+   "boards": [
+    {"board": "GPIO Helper", "repo": "COB", "rev": "1.1", "enclosure": true, "label": "GPIO Helper, player 1",
+     "place": {"how": "table", "at": [6.0, 180.0]},
+     "_place": "A proposal, not ruled: the two GPIO Helpers, the VCS's joysticks (one for each player, owner), in their enclosures on the table in front of the plate, side by side with 10 mm between them and centred on the plate, their backs 60 mm in front of it. Player 1 on PORT A, on the left."},
+    {"board": "GPIO Helper", "repo": "COB", "rev": "1.1", "enclosure": true, "label": "GPIO Helper, player 2",
+     "place": {"how": "table", "at": [120.0, 180.0]},
+     "_place": "As player 1's; player 2 on PORT B, on the right."}
+   ]
+  }
+ }
+}
