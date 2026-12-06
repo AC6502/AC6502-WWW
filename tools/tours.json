@@ -126,7 +126,7 @@
     {"title": "Run, stop and step",
      "parts": [{"board": "DEV Board", "refs": ["SW1", "SW2", "SW3", "SW4"]}],
      "text": "Four buttons stop the processor mid-program, step it one instruction at a time, change its clock speed and reset it, so you can watch exactly what a program does.",
-     "closeup": {"alt": "Close-up of four small buttons along the front edge of the board, labelled Run/Stop, Step, Clock and Reset, the Reset button with a tall black cap, and a pin header behind them"}},
+     "closeup": {"alt": "Close-up of four white buttons in a row along the front edge of the board, labelled Reset, Clock, Step and Run/Stop, each standing on a small switch and rising through the clear top, with a pin header behind them"}},
     {"title": "In your browser",
      "parts": [{"board": "DEV Board", "refs": ["J8"]}],
      "text": "Plug it into your network and run it from a web page at 6502.local. With its USB on your laptop, its screen and sound play in Chrome or Edge as it runs.",
@@ -187,7 +187,7 @@
      "parts": [{"board": "VCS Board", "refs": ["U1", "U4", "U5"]}],
      "anchor": {"board": "VCS Board", "refs": ["U1"]},
      "text": "The 65C02, its 32 KB of memory and the BIOS ROM: the same core as the ACE, so a cartridge written for one plays on the other.",
-     "closeup": {"alt": "The processor and memory chips behind the ROM in its green lever socket, with the cartridge standing in its slot beyond them and the joysticks' ribbon cables at the right"}},
+     "closeup": {"alt": "The processor and memory chips behind the ROM in its green lever socket, with the cartridge standing in its slot beyond them, the joysticks' ribbon cables at the right and the white Reset Button at the front left"}},
     {"title": "Cartridges",
      "parts": [{"board": "ROM Cart"}],
      "text": "Games come on cartridges that stand in the slot: push one in, switch on, and it plays. You can write your own in assembly or C and flash it to a cart.",
@@ -206,12 +206,12 @@
      "anchor": {"board": "GPIO Helper, player 1", "refs": ["SW1..SW8"]},
      "text": "Each player has a joystick in its own case, a D-pad and four buttons, on a ribbon cable to a port at the front of the board.",
      "closeup": {"parts": [{"board": "GPIO Helper, player 1", "refs": ["SW1..SW8"]}],
-                 "alt": "Close-up of one joystick board in its case: four small buttons in a diamond for the D-pad at the left, four more at the right, a row of eight red LEDs, and the ribbon cable in its port"}},
+                 "alt": "Close-up of one joystick board in its case under a clear top: a white cross-shaped D-pad at the left, four round white buttons in a row at the right, red LEDs behind them, and the ribbon cable in its port at the back"}},
     {"title": "Your own experiments",
      "parts": [{"board": "GPIO Helper, player 2", "refs": ["D1..D8", "J2"]}],
      "anchor": {"board": "GPIO Helper, player 2", "refs": ["D1..D8"]},
      "text": "The other half of each joystick board, eight LEDs and a second port, is for your own experiments with the 65C22 chip that reads the sticks.",
-     "closeup": {"alt": "Close-up of the joystick board's row of eight red LEDs, each with its resistor, the second port behind them, and the joystick's buttons in front"}}
+     "closeup": {"alt": "Close-up of the joystick board's row of eight red LEDs, the second port behind them in its opening in the clear top, and the joystick's round white buttons in front"}}
    ]
   }
  }

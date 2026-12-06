@@ -111,27 +111,27 @@
   ],
   "_sources": {
    "6502-ACE": {
-    "commit": "8aa76d69022032754a4d9d5ab1c01cf8218a9ab9",
+    "commit": "f7dbb814295b12a728a5d94ff29a8130843350a7",
     "changed": false
    },
    "6502-COB": {
-    "commit": "dd8322d1334c5930d455865293f98b323b8a9cb1",
+    "commit": "6f7a58a95ecd6a2dd4fb9212992b67dcae8e98a8",
     "changed": false
    },
    "6502-DEV": {
-    "commit": "f8ddc38cdf86f89961d3aabab4777db392be55e2",
+    "commit": "0293c636cee3798b599e75f43b0159832c7ad2d2",
     "changed": false
    },
    "6502-KIM": {
-    "commit": "88bfee0467edce394b74f4ff0a29dedc0c17ca01",
+    "commit": "1f0b9fff279fa5557f7e343c883158c1760e922c",
     "changed": false
    },
    "6502-VCS": {
-    "commit": "32a9eeff8dc62e29ad65bcf8710e53cb15bbffa9",
+    "commit": "ee089edf2e1ba3d0339e652e288a07bd4d880879",
     "changed": false
    },
    "6502-WWW": {
-    "commit": "8a64bf0baa99bff42e6b756c072f4b5afb4aa03b",
+    "commit": "57c554c6c7253eefda8fe54b37dd2227287613d4",
     "changed": true
    }
   }
@@ -161,7 +161,7 @@
      ],
      "width": 1200,
      "height": 900,
-     "alt": "The cards standing in the right-hand Backplane, seen from the front right with their names printed at their front ends: the CPU, Memory and RAM Cards, then the Storage and RTC Cards nearest, each card's chips mostly hidden by the next, and the Clock Card beyond"
+     "alt": "Close-up of the CPU Card raised out of its slot: its name and the 65C02 processor in its socket, with a header of expansion pins beside it; the Memory Card and the other cards of the right-hand Backplane stand in front of it, and the Clock, Video and Sound Cards behind"
     }
    },
    {
@@ -177,7 +177,7 @@
      ],
      "width": 1200,
      "height": 900,
-     "alt": "Close-up of the top of the Video Card, between the Clock Card in front and the Sound Card behind: a memory chip in its socket and the yellow VIDEO jack, with the Sound Card's red jack beyond; the video chip lower down is hidden by the Clock Card"
+     "alt": "Close-up of the Video Card raised out of its slot above the Clock Card in front of it: its name, the long video chip with its memory chip above it, a header of address pins and the yellow VIDEO jack, with the Sound Card and the Serial Card Pro standing behind it"
     }
    },
    {
@@ -193,7 +193,7 @@
      ],
      "width": 1200,
      "height": 900,
-     "alt": "Close-up of the top of the Sound Card, behind the Video Card and the Clock Card: its SID VDD connector and its red and white audio jacks, beyond the Video Card's yellow jack; the sound module lower down is hidden by the cards in front"
+     "alt": "Close-up of the Sound Card raised out of its slot above the Video Card and the Clock Card in front of it: its name, the sound module marked ARMSID in its socket, a header of address pins, the SID VDD connector and the red and white audio jacks, with the Serial Card Pro standing behind it"
     }
    },
    {
@@ -209,7 +209,7 @@
      ],
      "width": 1200,
      "height": 900,
-     "alt": "Close-up of the front end of the Storage Card behind the RTC Card: its name, its address header with a jumper and its LED connector; the CompactFlash socket lower down is hidden by the RTC Card"
+     "alt": "Close-up of the Storage Card raised out of its slot above the RTC Card in front of it: its name, a CompactFlash card in its socket, a header of address pins with a jumper and its LED connector, with the RAM, Memory and CPU Cards standing behind it"
     }
    },
    {
@@ -247,27 +247,27 @@
   ],
   "_sources": {
    "6502-ACE": {
-    "commit": "8aa76d69022032754a4d9d5ab1c01cf8218a9ab9",
+    "commit": "f7dbb814295b12a728a5d94ff29a8130843350a7",
     "changed": false
    },
    "6502-COB": {
-    "commit": "dd8322d1334c5930d455865293f98b323b8a9cb1",
+    "commit": "6f7a58a95ecd6a2dd4fb9212992b67dcae8e98a8",
     "changed": false
    },
    "6502-DEV": {
-    "commit": "f8ddc38cdf86f89961d3aabab4777db392be55e2",
+    "commit": "0293c636cee3798b599e75f43b0159832c7ad2d2",
     "changed": false
    },
    "6502-KIM": {
-    "commit": "88bfee0467edce394b74f4ff0a29dedc0c17ca01",
+    "commit": "1f0b9fff279fa5557f7e343c883158c1760e922c",
     "changed": false
    },
    "6502-VCS": {
-    "commit": "32a9eeff8dc62e29ad65bcf8710e53cb15bbffa9",
+    "commit": "ee089edf2e1ba3d0339e652e288a07bd4d880879",
     "changed": false
    },
    "6502-WWW": {
-    "commit": "8a64bf0baa99bff42e6b756c072f4b5afb4aa03b",
+    "commit": "57c554c6c7253eefda8fe54b37dd2227287613d4",
     "changed": true
    }
   }
@@ -313,7 +313,7 @@
      ],
      "width": 1200,
      "height": 900,
-     "alt": "Close-up of four small buttons along the front edge of the board, labelled Run/Stop, Step, Clock and Reset, the Reset button with a tall black cap, and a pin header behind them"
+     "alt": "Close-up of four white buttons in a row along the front edge of the board, labelled Reset, Clock, Step and Run/Stop, each standing on a small switch and rising through the clear top, with a pin header behind them"
     }
    },
    {
@@ -367,27 +367,27 @@
   ],
   "_sources": {
    "6502-ACE": {
-    "commit": "8aa76d69022032754a4d9d5ab1c01cf8218a9ab9",
+    "commit": "f7dbb814295b12a728a5d94ff29a8130843350a7",
     "changed": false
    },
    "6502-COB": {
-    "commit": "dd8322d1334c5930d455865293f98b323b8a9cb1",
+    "commit": "6f7a58a95ecd6a2dd4fb9212992b67dcae8e98a8",
     "changed": false
    },
    "6502-DEV": {
-    "commit": "f8ddc38cdf86f89961d3aabab4777db392be55e2",
+    "commit": "0293c636cee3798b599e75f43b0159832c7ad2d2",
     "changed": false
    },
    "6502-KIM": {
-    "commit": "88bfee0467edce394b74f4ff0a29dedc0c17ca01",
+    "commit": "1f0b9fff279fa5557f7e343c883158c1760e922c",
     "changed": false
    },
    "6502-VCS": {
-    "commit": "32a9eeff8dc62e29ad65bcf8710e53cb15bbffa9",
+    "commit": "ee089edf2e1ba3d0339e652e288a07bd4d880879",
     "changed": false
    },
    "6502-WWW": {
-    "commit": "8a64bf0baa99bff42e6b756c072f4b5afb4aa03b",
+    "commit": "57c554c6c7253eefda8fe54b37dd2227287613d4",
     "changed": true
    }
   }
@@ -503,27 +503,27 @@
   ],
   "_sources": {
    "6502-ACE": {
-    "commit": "8aa76d69022032754a4d9d5ab1c01cf8218a9ab9",
+    "commit": "f7dbb814295b12a728a5d94ff29a8130843350a7",
     "changed": false
    },
    "6502-COB": {
-    "commit": "dd8322d1334c5930d455865293f98b323b8a9cb1",
+    "commit": "6f7a58a95ecd6a2dd4fb9212992b67dcae8e98a8",
     "changed": false
    },
    "6502-DEV": {
-    "commit": "f8ddc38cdf86f89961d3aabab4777db392be55e2",
+    "commit": "0293c636cee3798b599e75f43b0159832c7ad2d2",
     "changed": false
    },
    "6502-KIM": {
-    "commit": "88bfee0467edce394b74f4ff0a29dedc0c17ca01",
+    "commit": "1f0b9fff279fa5557f7e343c883158c1760e922c",
     "changed": false
    },
    "6502-VCS": {
-    "commit": "32a9eeff8dc62e29ad65bcf8710e53cb15bbffa9",
+    "commit": "ee089edf2e1ba3d0339e652e288a07bd4d880879",
     "changed": false
    },
    "6502-WWW": {
-    "commit": "8a64bf0baa99bff42e6b756c072f4b5afb4aa03b",
+    "commit": "57c554c6c7253eefda8fe54b37dd2227287613d4",
     "changed": true
    }
   }
@@ -553,7 +553,7 @@
      ],
      "width": 1200,
      "height": 900,
-     "alt": "The processor and memory chips behind the ROM in its green lever socket, with the cartridge standing in its slot beyond them and the joysticks' ribbon cables at the right"
+     "alt": "The processor and memory chips behind the ROM in its green lever socket, with the cartridge standing in its slot beyond them, the joysticks' ribbon cables at the right and the white Reset Button at the front left"
     }
    },
    {
@@ -617,7 +617,7 @@
      ],
      "width": 1200,
      "height": 900,
-     "alt": "Close-up of one joystick board in its case: four small buttons in a diamond for the D-pad at the left, four more at the right, a row of eight red LEDs, and the ribbon cable in its port"
+     "alt": "Close-up of one joystick board in its case under a clear top: a white cross-shaped D-pad at the left, four round white buttons in a row at the right, red LEDs behind them, and the ribbon cable in its port at the back"
     }
    },
    {
@@ -633,33 +633,33 @@
      ],
      "width": 1200,
      "height": 900,
-     "alt": "Close-up of the joystick board's row of eight red LEDs, each with its resistor, the second port behind them, and the joystick's buttons in front"
+     "alt": "Close-up of the joystick board's row of eight red LEDs, the second port behind them in its opening in the clear top, and the joystick's round white buttons in front"
     }
    }
   ],
   "_sources": {
    "6502-ACE": {
-    "commit": "8aa76d69022032754a4d9d5ab1c01cf8218a9ab9",
+    "commit": "f7dbb814295b12a728a5d94ff29a8130843350a7",
     "changed": false
    },
    "6502-COB": {
-    "commit": "dd8322d1334c5930d455865293f98b323b8a9cb1",
+    "commit": "6f7a58a95ecd6a2dd4fb9212992b67dcae8e98a8",
     "changed": false
    },
    "6502-DEV": {
-    "commit": "f8ddc38cdf86f89961d3aabab4777db392be55e2",
+    "commit": "0293c636cee3798b599e75f43b0159832c7ad2d2",
     "changed": false
    },
    "6502-KIM": {
-    "commit": "88bfee0467edce394b74f4ff0a29dedc0c17ca01",
+    "commit": "1f0b9fff279fa5557f7e343c883158c1760e922c",
     "changed": false
    },
    "6502-VCS": {
-    "commit": "32a9eeff8dc62e29ad65bcf8710e53cb15bbffa9",
+    "commit": "ee089edf2e1ba3d0339e652e288a07bd4d880879",
     "changed": false
    },
    "6502-WWW": {
-    "commit": "8a64bf0baa99bff42e6b756c072f4b5afb4aa03b",
+    "commit": "57c554c6c7253eefda8fe54b37dd2227287613d4",
     "changed": true
    }
   }
