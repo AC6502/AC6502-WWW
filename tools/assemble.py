@@ -16,7 +16,8 @@ What goes in, each a named node under the build's root, placed as tools/scene.py
                     in its top's hole over the reset switch, an enclosure's base on the table, and a cart's shell
   Video adapters    the pico9918's adapter (the KiCad repository's model) in its holder
   Hardware          every nylon piece and rubber foot tools/hardware.py places, a mesh for each kind used many times
-  Enclosure hardware  what holds an enclosure's top over its board (tools/scene.py's enclosure_hardware)
+  Enclosure hardware  what holds each enclosure together, as its base's drawing counts it (tools/scene.py's
+                    enclosure_hardware)
   Cables            the build's cables (tools/cables.py), as work/cables/ holds them
 
 glTF's frame is y up, in metres: the model's x is the plate's x (to the right), its y is up from the plate's underside,
@@ -582,7 +583,7 @@ def assemble(name):
         solid('Printed parts', label, s, 'Printed, black', 'small')
 
     # the hardware: one mesh a kind, placed at every piece; the plate's, which its mounting drawing counts, apart from
-    # what holds an enclosure's top
+    # what holds each enclosure together, which its base's drawing counts
     handles = {}
     for group, placed in (('Hardware', sc.hardware), ('Enclosure hardware', sc.enclosure_hardware())):
         if not placed:

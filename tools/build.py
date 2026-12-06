@@ -8,8 +8,9 @@
                                into work/previews/ or DIR
   build.py check [hardware|cables]
                                hardware: every plate's hardware placed piece by piece against its mounting drawing's
-                               counts, in all seven builds; cables: each modelled cable fitted against its build, no
-                               overlap allowed. Both with no name. Exit 1 on any fault.
+                               counts, in all seven builds, and each enclosure's in the builds against its base's
+                               drawing's count; cables: each modelled cable fitted against its build, no overlap
+                               allowed. Both with no name. Exit 1 on any fault.
   build.py assemble [BUILD ...]
                                work/assembly/<BUILD>/<BUILD>.glb: the build as one 3D model, every part a named node, with
                                work/assembly/studio.hdr, the renders' light (tools/assemble.py): ACE, COB, DEV, KIM, VCS
@@ -95,6 +96,17 @@ def check(what):
             print('FAULT', x)
         bad += len(f)
         print(f'hardware: {len(hw.plates())} plates, {len(f)} faults')
+        import scene
+        n, f = 0, []
+        for repo, plate, build, name in BUILDS:
+            if any(b.get('enclosure') for b in scene.DATA['builds'].get(f'{repo}|{build}', {}).get('boards', [])):
+                sc = scene.load(repo, plate, build)
+                n += len(sc.enclosures)
+                f += sc.enclosure_faults()
+        for x in f:
+            print('FAULT', x)
+        bad += len(f)
+        print(f'enclosures: {n} in the builds, {len(f)} faults')
     if what in (None, 'cables'):
         import cables as cb
         modelled = [c for c in cb.cables() if c.get('model')]

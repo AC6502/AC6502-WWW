@@ -18,7 +18,7 @@ table in its enclosure.
 Measured boards (CAD/Boards/ in their repository) bring their parts' measured shapes; a board that isn't measured (the
 GPIO Card, the Breadboard Helper) is read from its PCB file, its board and its box headers only.
 """
-import json, math, os, re, sys
+import collections, json, math, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import repos
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -324,16 +324,24 @@ class Scene:
             g = self._base(e)
             ox, oy = how['at']                     # the enclosure's back-left corner on the plate's plan
             wall = (g['W'] - g['board_W']) / 2 if g else 0
-            z = self.z_table + (g['floor'] + g['boss_height'] if g else 0) + d['thickness']
+            z_base = self.z_table + (self._base_lift() if g else 0)
+            z = z_base + (g['floor'] + g['boss_height'] if g else 0) + d['thickness']
 
             def to(x, y, zb):
                 return (ox + wall + (x - x0), -(oy + wall + (y - y0)), z + zb)
             board = Board(e['repo'], e['board'], e['rev'], d, to, z, e.get('label'))
             board.wall = wall
             if g:
-                self.enclosures.append(dict(e=e, g=g, at=(ox, oy), board=board))
+                self.enclosures.append(dict(e=e, g=g, at=(ox, oy), board=board, z=z_base))
             return board
         raise SystemExit(f"scene.json: {e['board']}: place how {how['how']!r}?")
+
+    def _base_lift(self):
+        """How far an enclosure's base stands off the table: on the heads of the screws that come up through its floor
+        (standards.json's enclosure stack), which stand proud, as the base has no countersink and no feet."""
+        import hardware
+        below = [hardware.piece(n) for n, _ in self.std['stacks']['enclosure']['below']]
+        return max((p['head'][1] for p in below if p['shape'] == 'pan'), default=0)
 
     def _base(self, e):
         if not e.get('enclosure'):
@@ -364,13 +372,13 @@ class Scene:
             extrude(amount=fl.thick)
         return part.part
 
-    def _top(self, q, path, z):
-        """A top or an enclosure's top over a board, placed by matching its holes to the board's."""
-        from build123d import Pos
+    def _top_fit(self, q, path):
+        """Where a top or an enclosure's top goes over a board, by matching its holes to the board's: (its data, its
+        flat shape, whether it's turned a half turn, its offset on the plan), or None if it has no data file. Sets
+        q.top_holes, the board's holes it's screwed over, on the plan (y to the front)."""
         import topdata
         if not os.path.exists(path):
             return None
-        from build123d import Rot
         t = json.load(open(path))
         board_holes = [q.to(h['x'], h['y'], 0)[:2] for h in q.data['holes']]
         board_holes = [(x, -y) for x, y in board_holes]                 # the plan, y to the front
@@ -395,10 +403,20 @@ class Scene:
         # the board's holes the top is screwed over, on the plan (y to the front)
         q.top_holes = [(px, py) for px, py in board_holes
                        if any(math.hypot(hx + best[1] - px, hy + best[2] - py) < 0.05 for hx, hy in at)]
+        return t, fl, half, best[1], best[2]
+
+    def _top(self, q, path, z):
+        """A top or an enclosure's top over a board, placed by matching its holes to the board's."""
+        from build123d import Pos, Rot
+        fit = self._top_fit(q, path)
+        if fit is None:
+            return None
+        t, fl, half, ox, oy = fit
+        W = t['size'][0]
         s = self._flat_solid(fl)                       # y up, from the top's front-left corner
         if half:
             s = Pos(W, fl.h, 0) * Rot(0, 0, 180) * s
-        return Pos(best[1], -(fl.h + best[2]), z) * s
+        return Pos(ox, -(fl.h + oy), z) * s
 
     def tops(self):
         """[(label, solid)]: each board's top, and each enclosure's top."""
@@ -411,8 +429,7 @@ class Scene:
                     out.append((f'{q.label} top', s))
         for en in self.enclosures:
             q = en['board']
-            p = os.path.join(repos.repo_dir(q.repo), 'CAD', 'Enclosures', q.name, f'Rev {q.rev}', 'Top.json')
-            s = self._top(q, p, q.z_top + self.std['standoff'])
+            s = self._top(q, self._enclosure_top(q), q.z_top + self.std['standoff'])
             if s is not None:
                 out.append((f'{q.label} enclosure top', s))
         return out
@@ -455,21 +472,74 @@ class Scene:
                 out.append((name, at * printed.solid(d)))
         return out
 
+    def _enclosure_top(self, q):
+        return os.path.join(repos.repo_dir(q.repo), 'CAD', 'Enclosures', q.name, f'Rev {q.rev}', 'Top.json')
+
+    def _enclosure_pieces(self, en):
+        """([Piece], [fault]) of one enclosure: what holds it together, as its base's drawing counts it (the KiCad
+        repositories' Tools/cad/bases.py hardware(), from standards.json's enclosure stack), at each boss that stack
+        counts. From the bottom up: the stack's 'below', the screw up through the base's floor and boss and the board,
+        its head against the base's underside; then its 'above', the standoff on the board, the enclosure top, and the
+        screw on it. A counted boss with no hole in the enclosure's top over it is a fault, and so is a hole in the top
+        with no counted boss under it."""
+        import bases, hardware
+        q, g = en['board'], en['g']
+        hw = bases.hardware(g, self.std)
+        if self._top_fit(q, self._enclosure_top(q)) is None:
+            q.top_holes = []
+        ox, oy = en['at']
+        out, faults, used = [], [], set()
+        for i in hw['counted']:
+            ref, bx, by = g['bosses'][i - 1][:3]
+            x, y = round(ox + bx, 4), round(oy + by, 4)
+            put = lambda name, z, up, why: out.append(hardware.Piece(name, hardware.piece(name)['model'], x, y, round(z, 4), up, f'{q.label} enclosure: {why}'))
+            for name, n in hw['below']:
+                if hardware.piece(name)['shape'] != 'pan':
+                    raise SystemExit(f"standards.json: the enclosure stack's {name} can't be placed under the base")
+                for _ in range(n):
+                    put(name, en['z'], False, 'up through the base')
+            z = q.z_top
+            for name, n in hw['above']:
+                if hardware.piece(name)['shape'] == 'standoff':
+                    for _ in range(n):
+                        put(name, z, True, 'on the board')
+                        z += hardware.piece(name)['length']
+            over = [k for k, (px, py) in enumerate(q.top_holes) if math.hypot(px - x, py - y) < hardware.NEAR]
+            if over:
+                used.update(over)
+                z += self.std['sheet']
+            else:
+                faults.append(f"{q.label}: the base's hole {i} ({ref}) takes the enclosure stack, but the enclosure's top has no hole over it")
+            for name, n in hw['above']:
+                p = hardware.piece(name)
+                if p['shape'] == 'standoff':
+                    continue
+                if p['shape'] != 'pan':
+                    raise SystemExit(f"standards.json: the enclosure stack's {name} can't be placed on the top")
+                for _ in range(n):
+                    put(name, z, True, 'on top')
+        for k, (px, py) in enumerate(q.top_holes):
+            if k not in used:
+                faults.append(f"{q.label}: the enclosure's top has a hole at ({px:g}, {py:g}) with no counted boss under it")
+        return out, faults
+
     def enclosure_hardware(self):
-        """[Piece]: what holds each enclosure's top over its board, which no mounting drawing counts (a proposal, read
-        from the enclosures' Fusion views): an M3 x 10 female-female standoff on the board under each of the top's
-        holes, and an M3 x 6 pan head on the top. The screws under the board, into the base's bosses, aren't shown."""
-        import hardware
+        """[Piece]: what holds each enclosure together, its base's drawing's hardware (_enclosure_pieces)."""
+        return [p for en in self.enclosures for p in self._enclosure_pieces(en)[0]]
+
+    def enclosure_faults(self):
+        """[str]: each enclosure's pieces against its base's drawing's count, and its counted bosses against its top's
+        holes; none when they agree."""
+        import bases
         out = []
         for en in self.enclosures:
-            q = en['board']
-            if not hasattr(q, 'top_holes'):
-                self.tops()
-            so, sc = 'M3 × 10 nylon standoff, female-female', 'M3 × 6 nylon pan head'
-            for x, y in getattr(q, 'top_holes', []):
-                out.append(hardware.Piece(so, hardware.piece(so)['model'], x, y, q.z_top, True, f'{q.label} enclosure: on the board'))
-                z = q.z_top + hardware.piece(so)['length'] + self.std['sheet']
-                out.append(hardware.Piece(sc, hardware.piece(sc)['model'], x, y, z, True, f'{q.label} enclosure: on top'))
+            pieces, faults = self._enclosure_pieces(en)
+            out += faults
+            want = collections.Counter(dict(bases.hardware(en['g'], self.std)['rows']))
+            have = collections.Counter(p.name for p in pieces)
+            for name in sorted(set(want) | set(have)):
+                if want[name] != have[name]:
+                    out.append(f"{en['board'].label} enclosure: the base's drawing counts {want[name]} × {name}, {have[name]} placed")
         return out
 
     def cart_shells(self):
@@ -511,7 +581,7 @@ class Scene:
         for en in self.enclosures:
             g = en['g']
             ox, oy = en['at']
-            out.append((f"{en['board'].label} enclosure base", Pos(ox, -(oy + g['H']), self.z_table) * bases.solid(g)))
+            out.append((f"{en['board'].label} enclosure base", Pos(ox, -(oy + g['H']), en['z']) * bases.solid(g)))
         return out
 
     def video_adapters(self):
