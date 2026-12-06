@@ -19,7 +19,7 @@
     {"title": "Processor and memory",
      "parts": [{"board": "ACE Board", "refs": ["U1", "U7", "U8", "U15"]}],
      "anchor": {"board": "ACE Board", "refs": ["U1"]},
-     "text": "The 65C02 processor runs BASIC from the ROM in the ZIF socket beside it, with 32 KB of memory for your programs and another 512 KB for when they outgrow it."},
+     "text": "The 65C02 processor runs BASIC from the ROM in the ZIF socket beside it, with 32 KB of memory for your programs and room for another 512 KB when they outgrow it."},
     {"title": "Video",
      "parts": [{"board": "ACE Board", "refs": ["U3"]}],
      "text": "The video chip drives a VGA monitor: a colour text screen, and graphics with sprites and scrolling layers for games. Programs written for the TMS9918A, the graphics chip of the ColecoVision and the MSX, run on it too."},

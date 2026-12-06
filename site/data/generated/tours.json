@@ -14,7 +14,7 @@
   "stops": [
    {
     "title": "Processor and memory",
-    "text": "The 65C02 processor runs BASIC from the ROM in the ZIF socket beside it, with 32 KB of memory for your programs and another 512 KB for when they outgrow it.",
+    "text": "The 65C02 processor runs BASIC from the ROM in the ZIF socket beside it, with 32 KB of memory for your programs and room for another 512 KB when they outgrow it.",
     "x": 36.59,
     "y": 32.77,
     "closeup": {
@@ -101,7 +101,7 @@
     "changed": false
    },
    "6502-WWW": {
-    "commit": "b342b5f78b0daaefbba92c49d7b49c2902320534",
+    "commit": "cd1c9fb5e1db7358116ec4efc89c33d4acdf5b0e",
     "changed": true
    }
   }
