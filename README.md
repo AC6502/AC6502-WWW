@@ -43,7 +43,12 @@ python3 tools/build.py cables                # every modelled cable, into work/c
 python3 tools/build.py previews --out DIR    # a 3/4 view and a top view of each build that has cables
 python3 tools/build.py check                 # the hardware against the mounting drawings, and the cables' fit
 python3 tools/build.py assemble ACE          # the ACE as one 3D model, work/assembly/ACE/ACE.glb
+python3 tools/build.py cameras ACE           # its cameras again, after tools/cameras.json changes
 ```
+
+`assemble` takes ACE, COB, DEV, KIM and VCS, the one build each machine's page shows (the ACE Board 1.1; the COB on
+plain Backplanes with its ten cards and the Keyboard Helper; the DEV Board with a Backplane; the KIM Board 1.1; the
+VCS Board with its two GPIO Helpers and a cart), or all five with no name.
 
 `build.py previews COB` and `build.py cables "COB bus ribbon"` make one build's
 or one cable's only. `check` exits with 1 on any fault, and `check hardware` or
@@ -71,16 +76,17 @@ KiCad repository and of this one, with whether its working tree had changes.
 | `repos.py` | Where the KiCad repositories and their Python environment are, and the record of their commits. |
 | `hardware.py`, `hardware.json` | The nylon standoffs, screws, nuts and washers and the rubber feet, as 3D models, and where every piece of a plate's builds goes. A piece goes where its hole's stack puts it, the same stack the plate's mounting drawing counts its hardware from (the KiCad repositories' `Tools/cad/drawing.py` and `standards.json`), so the model and the drawing can't disagree; the check compares the two piece by piece, in all seven builds. `hardware.json` holds each piece's shape, under the name the drawings give it, and where each printed part's frame sits. |
 | `cables.py`, `cables.json` | The cables inside each computer: the survey (every cable of each build, its two ends, where each fact comes from, what has been ruled and what no document says) and a 3D model of each cable the pictures show, made from its ends' measured places and a few steps, so a moved connector moves the cable. |
-| `scene.py`, `scene.json` | One build assembled in its plate's frame: its boards, the plate, the tops, the printed parts, the hardware, and what the plate's data doesn't place, from `scene.json` (the four-board KIM's breadboards and its Breadboard Helper, the GPIO Card in the COB's slot, the keyboard and joysticks in their enclosures on the table). The cables are fitted against it, and the previews show it. |
+| `scene.py`, `scene.json` | One build assembled in its plate's frame: its boards, the plate, the tops, the printed parts, the hardware, and what the plate's data doesn't place, from `scene.json` (the four-board KIM's breadboards and its Breadboard Helper, the COB's ten cards in their slots, the keyboard and joysticks in their enclosures on the table with what holds their tops, the VCS Board's cart in its shell, and a newer revision of a board than the plate's data names, the KIM Board 1.1). A card stands in its slot the way the pins turn it: its front, where pin 1 of its edge is, to the slot's row of odd pins. The cables are fitted against it, and the previews show it. |
 | `preview.py` | A quick picture of one build, rendered by KiCad, to check that the pieces land. It isn't the landing page's look. |
 | `stepfile.py` | Writes a STEP file in which a shape used many times is stored once. |
-| `assemble.py` | One build as one 3D model, a GLB, every part a named node: the boards as KiCad exports them (with their parts, pads, black mask and white silkscreen), the plate's layers, the tops, the printed parts, the video adapter, the hardware and the cables, all placed as `scene.py` places them. Beside it, `cameras.json` (the shots framed on it) and, for every build, `studio.hdr` (the light). The ACE only, so far. |
-| `look.json` | How the renders look: the materials of the parts that aren't from KiCad (the opaque and clear acrylic, nylon, rubber, printed parts), how KiCad's part colours are made into metal or plastic, the studio's softboxes, and the shots. |
-| `render_blender.py`, `render_mitsuba.py`, `render_three.mjs` with `render_three_page.js`, `composite.py` | The renderers on trial (C10c), each rendering a build's GLB with the same light and cameras: Blender's Cycles, Mitsuba 3, and three.js with three-gpu-pathtracer in headless Chromium. `composite.py` puts the shadow under the machine for the two with no shadow catcher. Their setup is below. |
+| `assemble.py` | One build as one 3D model, a GLB, every part a named node: the boards as KiCad exports them (with their parts, pads, black mask and white silkscreen), the plate's layers, the tops, the printed parts, the enclosures, the cart's shell, the video adapter, the hardware and the cables, all placed as `scene.py` places them. Beside it, `cameras.json` (the shots framed on it) and, for every build, `studio.hdr` (the light). All five machines. |
+| `cameras.json` | The camera set every build is shot with: top (orthographic, straight down, the tour's base), three-quarter (front left, a little above, the product shot) and back (level, from behind, the ports). Each shot gives only its size, its direction and lens, and the share of the frame the build fills; `assemble.py` frames it on each build's own bounds, so the five sit alike, each centred with the same margins. |
+| `look.json` | How the renders look: the materials of the parts that aren't from KiCad (the opaque and clear acrylic, nylon, rubber, printed parts), how KiCad's part colours are made into metal or plastic, and the studio's softboxes. |
+| `render_blender.py`, `render_mitsuba.py`, `render_three.mjs` with `render_three_page.js`, `composite.py` | The renderers, each rendering a build's GLB with the same light and cameras: Blender's Cycles (the one the stills are made with), Mitsuba 3, and three.js with three-gpu-pathtracer in headless Chromium. `composite.py` puts the shadow under the machine for the two with no shadow catcher. Their setup is below. |
 
-## The renders on trial
+## The renderers
 
-Three renderers are on trial for the stills (C10c). Each renders a build's GLB, as `build.py assemble` leaves it, with
+Three renderers were tried for the stills, and Blender's was chosen; the other two are kept for comparison. Each renders a build's GLB, as `build.py assemble` leaves it, with
 the same light (`work/assembly/studio.hdr`) and the same cameras (`work/assembly/<BUILD>/cameras.json`), into
 `work/renders/<BUILD>/` or `--out DIR`, as RGBA PNGs of the machine and its shadow on transparent:
 
@@ -90,7 +96,11 @@ work/render-venv/bin/python tools/render_mitsuba.py ACE --spp 512
 node tools/render_three.mjs ACE --spp 512 --denoise yes
 ```
 
-`--shots hero,top` names the shots (`look.json`), `--scale 0.4` renders smaller for a quick look. What they need, none of
+The stills for the page and Tindie are Blender's, made into `work/stills/BUILD/`:
+`Blender -b -P tools/render_blender.py -- BUILD --samples 512 --out work/stills/BUILD --name BUILD`, about seven minutes a
+build on this Mac. The shadow fades out at each still's edge (`composite.py`'s `edge_fade`), so none ends in a line.
+
+`--shots top,three-quarter,back` names the shots (`cameras.json`), `--scale 0.4` renders smaller for a quick look. What they need, none of
 it tracked: Blender in `/Applications`; for Mitsuba a Python environment, `work/render-venv`
 (`python3.12 -m venv work/render-venv && work/render-venv/bin/pip install mitsuba numpy pillow`), which `render_three.mjs`
 uses for its last step too; for three.js the packages in `work/render-node`

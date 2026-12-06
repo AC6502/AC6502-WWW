@@ -10,6 +10,12 @@ alone on transparent, over its shadow, toned, as an RGBA PNG. Needs numpy and Pi
       shadow_strength. The machine's colour is toned by tools/look.json's light tone (AgX, as three.js does it).
 
   agx(c, exposure)   three.js's AgX: linear sRGB in, display sRGB out
+  edge_fade(alpha)   the alpha faded to nothing over the frame's outer margin (tools/look.json's ground edge_fade, a
+                     share of the frame's shorter side), so the shadow's faint tail, which runs to the frame's edge,
+                     doesn't end there in a hard line on the page. The machine is never there: every shot leaves it at
+                     least 4 % of the frame clear on each side (tools/cameras.json's fill)
+
+  composite.py --fade PNG ...   the same fade on finished RGBA stills, in place
 """
 import json, os
 import numpy as np
@@ -23,6 +29,15 @@ def blur(img, sigma):
     k /= k.sum()
     img = np.apply_along_axis(lambda v: np.convolve(np.pad(v, r, mode='edge'), k, 'valid'), 0, img)
     return np.apply_along_axis(lambda v: np.convolve(np.pad(v, r, mode='edge'), k, 'valid'), 1, img)
+
+
+def edge_fade(alpha):
+    H, W = alpha.shape
+    m = LOOK['ground']['edge_fade'] * min(H, W)
+    ry = np.clip(np.minimum(np.arange(H) + 0.5, H - np.arange(H) - 0.5) / m, 0, 1)
+    rx = np.clip(np.minimum(np.arange(W) + 0.5, W - np.arange(W) - 0.5) / m, 0, 1)
+    s = lambda r: r * r * (3 - 2 * r)
+    return alpha * s(ry)[:, None] * s(rx)[None, :]
 
 
 def agx(c, exposure=0.0):
@@ -58,7 +73,7 @@ def still(machine, with_table, table, path):
     alpha = np.clip(machine[..., 3], 0, 1)
     colour = agx(machine[..., :3] / np.maximum(alpha, 1e-6)[..., None], LOOK['light']['exposure'])
     # the machine over its shadow (black, alpha shade), then straight alpha out
-    out_a = alpha + shade * (1 - alpha)
+    out_a = edge_fade(alpha + shade * (1 - alpha))
     out_c = colour * alpha[..., None] / np.maximum(out_a, 1e-6)[..., None]
     img = np.dstack([out_c, out_a])
     Image.fromarray((np.clip(img, 0, 1) * 255 + 0.5).astype(np.uint8), 'RGBA').save(path)
@@ -68,6 +83,14 @@ if __name__ == '__main__':
     # composite.py MACHINE.f32 W H WITH_TABLE.f32 w h TABLE.f32 OUT.png: raw RGBA float32 renders, rows from the top
     import sys
     a = sys.argv[1:]
+    if a and a[0] == '--fade':
+        from PIL import Image
+        for p in a[1:]:
+            px = np.array(Image.open(p).convert('RGBA'), float) / 255
+            px[..., 3] = edge_fade(px[..., 3])
+            Image.fromarray((px * 255 + 0.5).astype(np.uint8)).save(p)
+            print(p)
+        sys.exit(0)
 
     def raw(p, w, h):
         return np.fromfile(p, np.float32).reshape(int(h), int(w), 4).astype(np.float64)

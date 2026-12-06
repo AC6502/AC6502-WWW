@@ -13,7 +13,8 @@ here), z up from the plate's underside. The table, where the plate's rubber feet
 
 A Board maps its PCB file's frame (x, y as KiCad draws them, z up from the board's top face) into this one. A board on
 the plate is placed as the plate's data places it (Tools/cad/assembly.py). A board the plate's data doesn't place is
-scene.json's: on a breadboard by two of its pins, standing in a card slot, or lying on the table in its enclosure.
+scene.json's: on a breadboard by two of its pins, standing in a card slot (a cart in its shell too), or lying on the
+table in its enclosure.
 Measured boards (CAD/Boards/ in their repository) bring their parts' measured shapes; a board that isn't measured (the
 GPIO Card, the Breadboard Helper) is read from its PCB file, its board and its box headers only.
 """
@@ -148,10 +149,11 @@ def _from_pcb(repo, name, rev):
         ref = re.search(r'"Reference" "([^"]*)"', body).group(1)
         a = [float(v) for v in re.search(r'\n\t\t\(at ([-\d. ]+)\)', body).group(1).split()]
         th = math.radians(a[2] if len(a) > 2 else 0)
-        pads = {}
+        pads, every = {}, []
         for p in re.finditer(r'\(pad "([^"]*)" (\w+) \w+\s*\(at ([-\d.]+) ([-\d.]+)', body):
             x, y = float(p.group(3)), float(p.group(4))
             pads[p.group(1)] = (a[0] + x * math.cos(th) + y * math.sin(th), a[1] - x * math.sin(th) + y * math.cos(th))
+            every.append(pads[p.group(1)])     # a card edge names its pads by signal, GND and VCC twice each
         side = 'B' if re.search(r'\n\t\t\(layer "B\.', body) else 'F'
         if ref.startswith('H') and 'MountingHole' in m.group(1):
             d = re.search(r'\(drill ([\d.]+)', body)
@@ -167,9 +169,10 @@ def _from_pcb(repo, name, rev):
             parts.append({'ref': ref, 'value': re.search(r'"Value" "([^"]*)"', body).group(1), 'side': 'F',
                           'x': pads['1'][0], 'y': pads['1'][1], 'pads': [min(xs), min(ys), max(xs), max(ys)],
                           'body': body_, 'height': h, 'profile': [[0, body_]] + [[z, body_] for z in range(1, math.ceil(h))],
-                          'rot': a[2] if len(a) > 2 else 0, 'models': [], 'pins': pads})
+                          'rot': a[2] if len(a) > 2 else 0, 'models': [], 'pins': pads, 'pad_places': every})
         else:
-            parts.append({'ref': ref, 'side': side, 'pins': pads, 'profile': [], 'height': 0, 'body': None, 'models': []})
+            parts.append({'ref': ref, 'side': side, 'pins': pads, 'pad_places': every, 'profile': [], 'height': 0,
+                          'body': None, 'models': []})
     xs, ys = zip(*loop)
     th = float(re.search(r'\(general\s*\(thickness ([\d.]+)', t).group(1))
     return {'outlines': [loop], 'holes': holes, 'parts': parts, 'thickness': th,
@@ -186,7 +189,8 @@ def _board_data(repo, name, rev):
     b['parts']                                       # read only when asked for
     d = dict(b, measured=True)
     for p in d['parts']:                             # the pins of every part, which the measured data doesn't keep
-        p['pins'] = next((q['pins'] for q in pcb['parts'] if q['ref'] == p['ref']), {})
+        q = next((q for q in pcb['parts'] if q['ref'] == p['ref']), {})
+        p['pins'], p['pad_places'] = q.get('pins', {}), q.get('pad_places', [])
     return d
 
 
@@ -197,14 +201,22 @@ class Scene:
     def __init__(self, repo, plate, build):
         import assembly, hardware
         self.repo, self.plate_name, self.build_name = repo, plate, build
+        self.spec = DATA['builds'].get(f'{repo}|{build}', {})
         self.a = assembly.load(repo, f'CAD/Parts/{plate}/{plate}.json')
+        # a newer revision of a board, on the same holes, than the plate's data places (scene.json's revs)
+        revs = self.spec.get('revs', {})
+        if revs:
+            for b in self.a['builds']:
+                for e in b['boards'] if b['name'] == build else []:
+                    if e['board'] in revs:
+                        e['rev'] = revs[e['board']]
+            assembly.arrange(repo, self.a)
         self.b = next(b for b in self.a['builds'] if b['name'] == build)
         self.W, self.H = assembly.plate_size(self.a)
         self.std = self.a['_std']
         self.hardware = hardware.placed(self.a)[build]
         feet = [p for p in self.hardware if 'foot' in hardware.piece(p.name)['shape']]
         self.z_table = min(p.z for p in feet) - max(hardware.piece(p.name)['height'] for p in feet)
-        self.spec = DATA['builds'].get(f'{repo}|{build}', {})
         self.boards = []
         for q in self.b['_placed']:
             lv = hardware._levels(self.a, q)
@@ -221,6 +233,21 @@ class Scene:
         self.enclosures = []
         for e in self.spec.get('boards', []):
             self.boards.append(self._extra(e))
+        # a cart in its shell, standing in a card slot: the card is a board, the shell's two halves printed parts
+        self.carts = []
+        for e in self.spec.get('carts', []):
+            import shells
+            shell = json.load(open(os.path.join(repos.repo_dir(e['repo']), 'CAD', 'Parts', e['shell'], f"{e['shell']}.json")))
+            g = shells.geometry(e['repo'], shell)
+            if g['faults']:
+                raise SystemExit(f"{e['shell']}: {'; '.join(g['faults'])}")
+            d = _board_data(e['repo'], e['board'], e['rev'])
+            x0, y0, x1, y1 = d['edge_box']
+            # the shell's end wall rests on the slot's top (shells.py): the card's edge goes in by the rest of its length
+            seat = (y1 - y0) - g['box'][3]
+            q = self._extra(dict(e, place=dict(e['place'], how='slot', seat=round(seat, 4))))
+            self.boards.append(q)
+            self.carts.append(dict(e=e, g=g, board=q, seat=seat))
 
     def board(self, name, n=1):
         hits = [q for q in self.boards if q.name == name]
@@ -260,21 +287,37 @@ class Scene:
                 return (Ax + u * c - v * s, Ay + u * s + v * c, z + zb)
             return Board(e['repo'], e['board'], e['rev'], d, to, z, e.get('label'))
         if how['how'] == 'slot':
-            host = self.board(how['board'])
+            # standing in a card slot, by the pins: the card's front (its parts' side) faces the slot's row of odd
+            # pins, as pin 1 of its edge is on its front, and its edge's pin 1 end is at the slot's pin 1; its edge
+            # goes seat into the slot, centred in it
+            host = self.board(how['board'], how.get('n', 1))
             slot = host.parts[how['ref']]
-            sx0, sy0, sx1, sy1 = slot['pads']
-            centre = host.to((sx0 + sx1) / 2, (sy0 + sy1) / 2, 0)
-            top = host.to((sx0 + sx1) / 2, (sy0 + sy1) / 2, slot['height'])[2]
-            fingers = next(p for p in d['parts'] if p['ref'] == how['edge'])['pins'].values()
-            fx = sum(x for x, _ in fingers) / len(fingers)
+            P = {k: host.to(*slot['pins'][k], 0) for k in ('1', '2', '39')}
+            sub = lambda a, b: tuple(x - y for x, y in zip(a, b))
+            unit = lambda v: tuple(x / math.hypot(*v) for x in v)
+            axis, nrm = unit(sub(P['39'], P['1'])), unit(sub(P['1'], P['2']))
+            # the card's x along the slot, up out of it, and its front: right-handed (axis x up = front), or the
+            # card would have to be mirrored to fit
+            if abs(axis[2]) > 1e-6 or math.dist((axis[1], -axis[0], 0), nrm) > 1e-6:
+                raise SystemExit(f"scene.json: {e['board']} in {how['board']} {how['ref']}: the slot isn't flat, "
+                                 "or its pins don't turn the card's front to its odd row")
+            faces = {'east': (1, 0), 'west': (-1, 0), 'back': (0, 1), 'front': (0, -1)}
+            if 'face' in how and math.dist(faces[how['face']], nrm[:2]) > 1e-6:
+                raise SystemExit(f"scene.json: {e['board']}: faces {how['face']}, but the slot's pins turn it to {nrm[:2]}")
+            mid = tuple((a + b) / 2 for a, b in zip(P['1'], P['2']))
+            span = math.dist(P['1'], P['39'])
+            top = host.to(*slot['pins']['1'], slot['height'])[2]
+            fingers = next(p for p in d['parts'] if p['ref'] == how['edge'])['pad_places']
+            fxs, fys = [x for x, _ in fingers], [y for _, y in fingers]
+            fx = (min(fxs) + max(fxs)) / 2
             y_edge = d['edge_box'][3]
-            th = d['thickness']
-            if how['face'] != 'east':
-                raise SystemExit('scene.json: a card faces east, as the COB\'s do')
+            if not 0 < y_edge - max(fys) < 8:
+                raise SystemExit(f"{e['board']}: its edge's fingers aren't at its bottom edge")
+            th, seat = d['thickness'], how['seat']
 
             def to(x, y, zb):
-                # its face to +x, the PCB's x to +y here (towards the back), the PCB's y down
-                return (centre[0] + th / 2 + zb, centre[1] + (x - fx), top - how['seat'] + (y_edge - y))
+                a, n, h = x - fx + span / 2, zb + th / 2, top - seat + (y_edge - y)
+                return (mid[0] + axis[0] * a + nrm[0] * n, mid[1] + axis[1] * a + nrm[1] * n, h)
             return Board(e['repo'], e['board'], e['rev'], d, to, None, e.get('label'))
         if how['how'] == 'table':
             x0, y0, x1, y1 = d['edge_box']
@@ -349,6 +392,9 @@ class Scene:
                 best = (n, ox, oy)
         if best[0] < min(3, len(t['holes'])):
             raise SystemExit(f'{path}: lines up with its board on {best[0]} holes, not 3')
+        # the board's holes the top is screwed over, on the plan (y to the front)
+        q.top_holes = [(px, py) for px, py in board_holes
+                       if any(math.hypot(hx + best[1] - px, hy + best[2] - py) < 0.05 for hx, hy in at)]
         s = self._flat_solid(fl)                       # y up, from the top's front-left corner
         if half:
             s = Pos(W, fl.h, 0) * Rot(0, 0, 180) * s
@@ -409,11 +455,41 @@ class Scene:
                 out.append((name, at * printed.solid(d)))
         return out
 
+    def enclosure_hardware(self):
+        """[Piece]: what holds each enclosure's top over its board, which no mounting drawing counts (a proposal, read
+        from the enclosures' Fusion views): an M3 x 10 female-female standoff on the board under each of the top's
+        holes, and an M3 x 6 pan head on the top. The screws under the board, into the base's bosses, aren't shown."""
+        import hardware
+        out = []
+        for en in self.enclosures:
+            q = en['board']
+            if not hasattr(q, 'top_holes'):
+                self.tops()
+            so, sc = 'M3 × 10 nylon standoff, female-female', 'M3 × 6 nylon pan head'
+            for x, y in getattr(q, 'top_holes', []):
+                out.append(hardware.Piece(so, hardware.piece(so)['model'], x, y, q.z_top, True, f'{q.label} enclosure: on the board'))
+                z = q.z_top + hardware.piece(so)['length'] + self.std['sheet']
+                out.append(hardware.Piece(sc, hardware.piece(sc)['model'], x, y, z, True, f'{q.label} enclosure: on top'))
+        return out
+
+    def cart_shells(self):
+        """[(label, solid)]: each cart's shell, its two halves round the card (shells.py's frame: x right and y up from
+        the card's top-left corner, z out of its front, 0 in the card's middle), stood with the card in its slot."""
+        import shells
+        from build123d import Pos
+        out = []
+        for c in self.carts:
+            q, g = c['board'], c['g']
+            x0, y0 = q.data['edge_box'][:2]
+            for half, s in shells.solids(g).items():
+                out.append((f"{c['e']['shell']} {half}", q.place(Pos(x0, -y0, -g['b2']) * s)))
+        return out
+
     def hardware_solids(self):
         import hardware
         from build123d import Pos, Rot
         out = []
-        for p in self.hardware:
+        for p in self.hardware + self.enclosure_hardware():
             s = Rot(0, 0, p.angle) * hardware._solid(hardware.piece(p.name))
             if not p.up:
                 s = Rot(180, 0, 0) * s
@@ -460,7 +536,7 @@ class Scene:
     def solids(self, near=None, skip=()):
         """[(label, solid)] of everything a cable must clear; only what is within 3 mm of near (a bounding box)."""
         out = self.plate_layers() + self.printed_parts() + self.hardware_solids() + self.tops() + \
-            self.breadboard_solids() + self.enclosure_bases()
+            self.breadboard_solids() + self.enclosure_bases() + self.cart_shells()
         for q in self.boards:
             out.append((q.label, q.solid()))
             for p in q.data['parts']:

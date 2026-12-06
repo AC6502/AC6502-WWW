@@ -1,8 +1,8 @@
 """One build as one 3D model, a GLB: what its stills, its tour, its exploded view and any model a visitor turns are all
-made from (CAD.md C10c). Needs build123d (repos.use_venv) and KiCad 10.
+made from. Needs build123d (repos.use_venv) and KiCad 10.
 
   assemble(name)    work/assembly/<name>/<name>.glb and its sources.json, from tools/scene.py's Scene of the build;
-                    work/assembly/<name>/cameras.json, tools/look.json's shots framed on it, and the table's height;
+                    work/assembly/<name>/cameras.json, tools/cameras.json's shots framed on it, and the table's height;
                     work/assembly/studio.hdr, the light tools/look.json describes, which every renderer uses
 
 What goes in, each a named node under the build's root, placed as tools/scene.py places it:
@@ -12,10 +12,11 @@ What goes in, each a named node under the build's root, placed as tools/scene.py
                     ACE SD Adapter Top on its Bottom) by STACKED below
   Plate             the plate's layers, from its data (Tools/cad/plate.py), in their colours
   Tops              each board's clear acrylic top, from its data
-  Printed parts     the Corners and the parts the plate's data outlines, the video adapter's holder, and the Reset Button
-                    in its top's hole over the reset switch
+  Printed parts     the Corners and the parts the plate's data outlines, the video adapter's holder, the Reset Button
+                    in its top's hole over the reset switch, an enclosure's base on the table, and a cart's shell
   Video adapters    the pico9918's adapter (the KiCad repository's model) in its holder
   Hardware          every nylon piece and rubber foot tools/hardware.py places, a mesh for each kind used many times
+  Enclosure hardware  what holds an enclosure's top over its board (tools/scene.py's enclosure_hardware)
   Cables            the build's cables (tools/cables.py), as work/cables/ holds them
 
 glTF's frame is y up, in metres: the model's x is the plate's x (to the right), its y is up from the plate's underside,
@@ -28,8 +29,12 @@ import repos
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 LOOK = json.load(open(os.path.join(HERE, 'look.json')))
-# the builds there are to assemble: name -> (repository, plate, build), as build.py's previews name them
-BUILDS = {'ACE': ('ACE', 'ACE Single-Board Plate', 'ACE')}
+CAMERAS = json.load(open(os.path.join(HERE, 'cameras.json')))
+# the builds there are to assemble, one for each machine, the one its page shows:
+# name -> (repository, plate, build)
+BUILDS = {'ACE': ('ACE', 'ACE Single-Board Plate', 'ACE'), 'COB': ('COB', 'COB Multi-Board Plate', 'COB'),
+          'DEV': ('DEV', 'DEV Multi-Board Plate', 'DEV'), 'KIM': ('KIM', 'KIM Single-Board Plate', 'KIM Board'),
+          'VCS': ('VCS', 'VCS Single-Board Plate', 'VCS Board')}
 # a board stacked on another, which the plate's data counts only as a cap on its hardware: name -> (on, rev, gap mm
 # between the lower board's top face and the upper board's underside: the M3 x 11 standoff)
 STACKED = {('ACE', 'ACE SD Adapter Bottom'): ('ACE SD Adapter Top', '1.1', 11.0)}
@@ -510,12 +515,22 @@ def assemble(name):
         M.place(M.load(p, fixed(mat)), label, M.group(group), _mat())
         log.append((group, label))
 
-    # the boards, and any board stacked on one
+    # the boards, and any board stacked on one; a name used twice (the COB's two Backplanes) is told apart by its place,
+    # from the left
+    labels = [q.label for q in sc.boards]
+    nth = {}
+    loaded = {}
     for q in sc.boards:
         T = _trsf(q.trsf())
         p = board_glb(q.repo, q.name, q.rev, parts)
-        M.place(M.load(p, made), f'{q.label} {q.rev}', M.group('Boards'), T)
-        log.append(('Boards', f'{q.label} {q.rev}'))
+        label = f'{q.label} {q.rev}'
+        if labels.count(q.label) > 1:
+            nth[q.label] = nth.get(q.label, 0) + 1
+            label += f", {['left', 'right'][nth[q.label] - 1] if labels.count(q.label) == 2 else nth[q.label]}"
+        if p not in loaded:
+            loaded[p] = M.load(p, made)
+        M.place(loaded[p], label, M.group('Boards'), T)
+        log.append(('Boards', label))
         if (q.repo, q.name) in STACKED:
             up, rev, gap = STACKED[(q.repo, q.name)]
             th = q.thickness
@@ -532,8 +547,14 @@ def assemble(name):
     for i, (label, s) in enumerate(sc.plate_layers()):
         where = ' (bottom)' if i == 0 else ' (top)' if i == n - 1 else ''
         solid('Plate', f'Plate layer {i + 1}, {cols[i]}{where}', s, f'Acrylic, {cols[i]}')
-    for label, s in sc.tops():
-        solid('Tops', label[0].upper() + label[1:], s, 'Acrylic, clear')
+    tops = sc.tops()
+    names = [label[0].upper() + label[1:] for label, _ in tops]
+    seen = {}
+    for top, (label, s) in zip(names, tops):
+        if names.count(top) > 1:                   # the COB's two Backplanes' tops, from the left
+            seen[top] = seen.get(top, 0) + 1
+            top += f", {['left', 'right'][seen[top] - 1] if names.count(top) == 2 else seen[top]}"
+        solid('Tops', top, s, 'Acrylic, clear')
     W, H = sc.W, sc.H
     corners = [(0, -H), (W, -H), (0, 0), (W, 0)]
     k = 0
@@ -555,23 +576,33 @@ def assemble(name):
         log.append(('Video adapters', model))
     for s, label in reset_buttons(sc):
         solid('Printed parts', label, s, 'Printed, black', 'small')
+    for label, s in sc.enclosure_bases():
+        solid('Printed parts', label[0].upper() + label[1:], s, 'Printed, black', 'small')
+    for label, s in sc.cart_shells():
+        solid('Printed parts', label, s, 'Printed, black', 'small')
 
-    # the hardware: one mesh a kind, placed at every piece
-    hw = M.group('Hardware')
-    kinds = {}
-    for pc in sc.hardware:
-        kinds.setdefault(pc.name, []).append(pc)
-    for kind, pieces in sorted(kinds.items()):
-        spec = hardware.piece(kind)
-        p = os.path.join(parts, spec['model'] + '.glb')
-        solid_glb(hardware._solid(spec), p, spec['model'], 'small')
-        mat = 'Rubber, black' if spec.get('colour') == 'rubber' else 'Nylon, black'
-        h = M.load(p, fixed(mat))
-        g = M.node(f'{kind} ({len(pieces)})', hw)
-        for i, pc in enumerate(pieces, 1):
-            T = _mul(_mat(t=(pc.x, -pc.y, pc.z)), _mul(FLIP_X if not pc.up else _mat(), _rz(pc.angle)))
-            M.place(h, f'{kind} {i}: {pc.why}', g, T)
-        log.append(('Hardware', f'{kind} x {len(pieces)}'))
+    # the hardware: one mesh a kind, placed at every piece; the plate's, which its mounting drawing counts, apart from
+    # what holds an enclosure's top
+    handles = {}
+    for group, placed in (('Hardware', sc.hardware), ('Enclosure hardware', sc.enclosure_hardware())):
+        if not placed:
+            continue
+        hw = M.group(group)
+        kinds = {}
+        for pc in placed:
+            kinds.setdefault(pc.name, []).append(pc)
+        for kind, pieces in sorted(kinds.items()):
+            spec = hardware.piece(kind)
+            if kind not in handles:
+                p = os.path.join(parts, spec['model'] + '.glb')
+                solid_glb(hardware._solid(spec), p, spec['model'], 'small')
+                mat = 'Rubber, black' if spec.get('colour') == 'rubber' else 'Nylon, black'
+                handles[kind] = M.load(p, fixed(mat))
+            g = M.node(f'{kind} ({len(pieces)})', hw)
+            for i, pc in enumerate(pieces, 1):
+                T = _mul(_mat(t=(pc.x, -pc.y, pc.z)), _mul(FLIP_X if not pc.up else _mat(), _rz(pc.angle)))
+                M.place(handles[kind], f'{kind} {i}: {pc.why}', g, T)
+            log.append((group, f'{kind} x {len(pieces)}'))
 
     # the cables
     cdir = os.path.join(repos.WORK, 'cables')
@@ -591,7 +622,7 @@ def assemble(name):
     M.write(out)
     studio_hdr(os.path.join(repos.WORK, 'assembly', 'studio.hdr'))
     with open(os.path.join(folder, 'cameras.json'), 'w') as f:
-        json.dump(cameras(out), f, indent=1)
+        json.dump(cameras(out, sc.z_table / 1000.0), f, indent=1)
     repos.record(folder, [f'{name}.glb', 'cameras.json'])
     return out, log
 
@@ -661,15 +692,20 @@ def bounds(path):
     return lo, hi
 
 
-def cameras(path):
-    """tools/look.json's shots framed on the model: each a camera in glTF's frame (metres), its position, target and
-    up; a perspective camera's vertical field of view in degrees, or an orthographic one's half width and height."""
+def cameras(path, table=None):
+    """tools/cameras.json's shots framed on the model: each a camera in glTF's frame (metres), its position, target and
+    up; a perspective camera's vertical field of view in degrees, or an orthographic one's half width and height. A
+    perspective camera looks at the model from its shot's direction and moves in and across until the model's box,
+    seen from there, fills the shot's share of the frame along its tighter side, centred; an orthographic one looks
+    straight down on the box's plan, the same way. table: the height the rubber feet stand at (the scene's), where the
+    renderers put the shadow catcher; the model's lowest point when not given (a part's legs may reach under an
+    enclosure's base)."""
     import numpy as np
     lo, hi = bounds(path)
     corners = np.array([[x, y, z] for x in (lo[0], hi[0]) for y in (lo[1], hi[1]) for z in (lo[2], hi[2])])
     centre = (lo + hi) / 2
-    out = {'table': float(lo[1]), 'bounds': [lo.tolist(), hi.tolist()], 'shots': {}}
-    for name, s in LOOK['shots'].items():
+    out = {'table': float(lo[1] if table is None else table), 'bounds': [lo.tolist(), hi.tolist()], 'shots': {}}
+    for name, s in CAMERAS['shots'].items():
         if name.startswith('_'):
             continue
         W, H = s['size']
@@ -680,7 +716,7 @@ def cameras(path):
             ty = math.tan(math.radians(s['fov']) / 2) * s['fill']
             tx = ty * aspect
             target, D = centre.copy(), np.linalg.norm(hi - lo) * 2
-            for _ in range(40):                       # move in and across until the box fills the frame, centred
+            for _ in range(60):                       # move in and across until the box fills the frame, centred
                 pos = target + d * D
                 f = (target - pos) / np.linalg.norm(target - pos)
                 r = np.cross(f, [0, 1, 0])
@@ -702,3 +738,12 @@ def cameras(path):
                                   'position': [centre[0], hi[1] + 1.0, centre[2]], 'target': [centre[0], lo[1], centre[2]],
                                   'up': [0, 0, -1], 'half': [h * aspect, h]}
     return out
+
+
+def write_cameras(name):
+    """work/assembly/<name>/cameras.json again from its GLB, for a changed tools/cameras.json."""
+    folder = os.path.join(repos.WORK, 'assembly', name)
+    old = os.path.join(folder, 'cameras.json')
+    table = json.load(open(old))['table'] if os.path.exists(old) else None
+    with open(old, 'w') as f:
+        json.dump(cameras(os.path.join(folder, f'{name}.glb'), table), f, indent=1)

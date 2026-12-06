@@ -12,7 +12,8 @@
                                overlap allowed. Both with no name. Exit 1 on any fault.
   build.py assemble [BUILD ...]
                                work/assembly/<BUILD>/<BUILD>.glb: the build as one 3D model, every part a named node, with
-                               work/assembly/studio.hdr, the renders' light (tools/assemble.py); the ACE only, so far
+                               work/assembly/studio.hdr, the renders' light (tools/assemble.py): ACE, COB, DEV, KIM, VCS
+  build.py cameras [BUILD ...]  work/assembly/<BUILD>/cameras.json again from its GLB, after tools/cameras.json changes
   build.py list                what there is to build
 
 Every folder it writes gets a sources.json: what it made and the commit of each KiCad repository it was made from.
@@ -132,6 +133,11 @@ def main(args):
         previews(rest, out)
     elif cmd == 'assemble':
         assemble(rest)
+    elif cmd == 'cameras':
+        import assemble as asm
+        for name in rest or list(asm.BUILDS):
+            asm.write_cameras(name)
+            print(f'{name}: cameras.json')
     elif cmd == 'check':
         return check(rest[0] if rest else None)
     else:

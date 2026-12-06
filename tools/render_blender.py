@@ -1,6 +1,6 @@
-"""A trial renderer for C10c: Blender's Cycles, in the background, on a build's GLB (tools/assemble.py).
+"""The renderer for the stills: Blender's Cycles, in the background, on a build's GLB (tools/assemble.py).
 
-  /Applications/Blender.app/Contents/MacOS/Blender -b -P tools/render_blender.py -- BUILD [--shots hero,top]
+  /Applications/Blender.app/Contents/MacOS/Blender -b -P tools/render_blender.py -- BUILD [--shots top,three-quarter,back]
       [--samples N] [--scale S] [--out DIR] [--name blender] [--acrylic thin|gltf] [--tone port|blender]
       [--guides albedo-normal|albedo|none|off] [--table catcher|lit]
 
@@ -36,7 +36,7 @@ LOOK = json.load(open(os.path.join(HERE, 'look.json')))
 
 def args():
     a = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
-    o = {'build': a[0] if a else 'ACE', 'shots': 'hero,top', 'samples': 512, 'scale': 1.0, 'out': None,
+    o = {'build': a[0] if a else 'ACE', 'shots': 'top,three-quarter,back', 'samples': 512, 'scale': 1.0, 'out': None,
          'name': 'blender', 'acrylic': 'thin', 'tone': 'port', 'guides': 'albedo-normal', 'table': 'catcher'}
     i = 1
     while i < len(a):
@@ -235,6 +235,7 @@ def tone_port(exr, png):
     c = composite.agx(px[..., :3] / np.maximum(a, 1e-6)[..., None], LOOK['light']['exposure'])
     # the shadow catcher's pixels hold the shadow as alpha over black
     c = np.where(a[..., None] > 1e-6, c, 0)
+    a = composite.edge_fade(a)
     write_png(png, (np.clip(np.dstack([c, a]), 0, 1) * 255 + 0.5).astype(np.uint8))
 
 

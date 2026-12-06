@@ -1,6 +1,6 @@
-// A trial renderer for C10c: three.js with three-gpu-pathtracer's WebGPU path tracer, in headless Chromium.
+// A renderer tried for the stills and kept for comparison: three.js with three-gpu-pathtracer's WebGPU path tracer, in headless Chromium.
 //
-//   node tools/render_three.mjs BUILD [--shots hero,top] [--spp N] [--scale S] [--out DIR] [--denoise yes]
+//   node tools/render_three.mjs BUILD [--shots top,three-quarter,back] [--spp N] [--scale S] [--out DIR] [--denoise yes]
 //
 // --denoise yes runs Open Image Denoise (oidn-webgpu with oidn-weights' rt_hdr_alb_nrm, also in work/render-node) over
 // the machine's pass, as Blender's Cycles does by default.
@@ -26,7 +26,7 @@ const LOOK = JSON.parse(fs.readFileSync(path.join(HERE, 'look.json')));
 
 function args() {
 	const a = process.argv.slice(2);
-	const o = { build: a[0] && !a[0].startsWith('--') ? a.shift() : 'ACE', shots: 'hero,top', spp: 256, scale: 1, out: null,
+	const o = { build: a[0] && !a[0].startsWith('--') ? a.shift() : 'ACE', shots: 'top,three-quarter,back', spp: 256, scale: 1, out: null,
 		frameBudget: 4000000, bounces: 16, denoise: 'no' };
 	for (let i = 0; i < a.length; i += 2) o[a[i].replace(/^--/, '')] = a[i + 1];
 	o.spp = +o.spp; o.scale = +o.scale; o.frameBudget = +o.frameBudget; o.bounces = +o.bounces;

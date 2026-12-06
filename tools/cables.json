@@ -114,14 +114,14 @@
    0.85
   ],
   "cable": [
-   0.06,
-   0.06,
-   0.06
+   0.015,
+   0.015,
+   0.015
   ],
   "hood": [
-   0.08,
-   0.08,
-   0.08
+   0.015,
+   0.015,
+   0.015
   ]
  },
  "_schemes": "The wires' colours, wire 1 (pin 1) first, repeating: rainbow is the standard ribbon's order, as every ribbon in the photos (cob.jpg, vcs.jpg, kim.jpg) shows it and as the owner ruled for every ribbon (2026-12-04); ffc the made ACE's white cable with blue stiffeners (ace.jpg), which the owner kept.",

@@ -1,6 +1,6 @@
-"""A trial renderer for C10c: Mitsuba 3, on a build's GLB (tools/assemble.py).
+"""A renderer tried for the stills and kept for comparison: Mitsuba 3, on a build's GLB (tools/assemble.py).
 
-  work/render-venv/bin/python tools/render_mitsuba.py BUILD [--shots hero,top] [--spp N] [--scale S] [--out DIR]
+  work/render-venv/bin/python tools/render_mitsuba.py BUILD [--shots top,three-quarter,back] [--spp N] [--scale S] [--out DIR]
       [--variant metal_ad_rgb]
 
 Mitsuba reads no glTF, so the GLB is flattened here: every mesh moved by its nodes into the model's frame and merged
@@ -25,7 +25,7 @@ WORK = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
 
 def args():
     a = sys.argv[1:]
-    o = {'build': a[0] if a and not a[0].startswith('--') else 'ACE', 'shots': 'hero,top', 'spp': 256, 'scale': 1.0,
+    o = {'build': a[0] if a and not a[0].startswith('--') else 'ACE', 'shots': 'top,three-quarter,back', 'spp': 256, 'scale': 1.0,
          'out': None, 'variant': 'metal_ad_rgb', 'batch': 16}
     i = 1 if a and not a[0].startswith('--') else 0
     while i < len(a):

@@ -1,5 +1,5 @@
 {
- "_about": "How the renders look, read by tools/assemble.py (the materials it writes into each build's GLB) and by the three trial renderers (tools/render_mitsuba.py, tools/render_three.mjs, tools/render_blender.py), so they all light and frame a build the same way. Colours are linear RGB, as glTF's baseColorFactor is. C10c's trial, 2026-12-04: every value here is the agent's first proposal for the owner to judge, not measured.",
+ "_about": "How the renders look, read by tools/assemble.py (the materials it writes into each build's GLB) and by the three trial renderers (tools/render_mitsuba.py, tools/render_three.mjs, tools/render_blender.py), so they all light a build the same way (the shots are tools/cameras.json's). Colours are linear RGB, as glTF's baseColorFactor is. Every value is a judged look, not measured.",
 
  "materials": {
   "_about": "The named materials assemble.py gives the parts that aren't from KiCad. roughness and metallic as glTF's; transmission, ior, thickness (mm), attenuation (colour and distance in mm) and clearcoat as glTF's KHR_materials_* extensions.",
@@ -30,7 +30,7 @@
  },
 
  "light": {
-  "_about": "A soft studio: large softboxes in an environment around the machine, the same for every renderer (tools/assemble.py writes it as work/assembly/studio.hdr). azimuth in degrees from the machine's front, positive towards its right; elevation above the table; size in degrees, width by height; radiance in linear units. ambient lights the rest of the sky, ground everything below the horizon. The room is kept dark and no box sits where a shot's camera sees it mirrored in the top (the hero's mirror direction is azimuth 142, elevation 30; the top view's is straight up): a bright sky mirrored in the acrylic's two faces veils the black board under it, which reads as frosted acrylic.",
+  "_about": "A soft studio: large softboxes in an environment around the machine, the same for every renderer (tools/assemble.py writes it as work/assembly/studio.hdr). azimuth in degrees from the machine's front, positive towards its right; elevation above the table; size in degrees, width by height; radiance in linear units. ambient lights the rest of the sky, ground everything below the horizon. The room is kept dark and no box sits where a shot's camera sees it mirrored in the top (the three-quarter shot's mirror direction is azimuth 142, elevation 30; the top view's is straight up): a bright sky mirrored in the acrylic's two faces veils the black board under it, which reads as frosted acrylic.",
   "ambient": 0.035,
   "ground": 0.02,
   "softboxes": [
@@ -44,11 +44,5 @@
   "tone": "agx"
  },
 
- "ground": {"_about": "The table: an infinite plane at the feet, which only catches the machine's shadow.", "shadow_strength": 0.85},
-
- "shots": {
-  "_about": "Each still: its size in pixels; a perspective camera's azimuth and elevation (as the light's), its field of view in degrees and the share of the frame the build fills; or a straight-down orthographic view, the machine's back at the top.",
-  "hero": {"size": [2400, 1600], "camera": "perspective", "azimuth": -38, "elevation": 30, "fov": 24, "fill": 0.86},
-  "top": {"size": [2400, 1840], "camera": "orthographic", "fill": 0.94}
- }
+ "ground": {"_about": "The table: an infinite plane at the feet, which only catches the machine's shadow. edge_fade: the share of a still's shorter side over which the shadow fades out at the frame's edge (tools/composite.py), so its faint tail doesn't end in a hard line.", "shadow_strength": 0.85, "edge_fade": 0.035}
 }

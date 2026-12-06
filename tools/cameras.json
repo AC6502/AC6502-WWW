@@ -1,0 +1,12 @@
+{
+ "_about": "The camera set every build is shot with, read by tools/assemble.py, which frames each shot on the build's own bounds and writes work/assembly/<BUILD>/cameras.json for the renderers. No camera is placed by hand: a shot gives only its size in pixels, its direction and lens, and fill, the share of the frame the build fills along whichever of its width or height runs out first, so every build sits in its frame with the same margins, centred, whatever its size. The five builds are not to scale with each other here; the family line-up, at their true sizes, is a later shot. Directions are in degrees: azimuth from the machine's front, positive towards its right; elevation above the table. The size is the same for every build, so a picture switched in place by the page's menu doesn't jump.",
+
+ "shots": {
+  "top": {"size": [2400, 1800], "camera": "orthographic", "fill": 0.8,
+   "_about": "The tour's base image: straight down, the machine's back at the top, orthographic so a part's place on the picture is its place on the plate (the tour's points are worked out from it). Framed on the plan of the build: the plate, and an enclosure on the table in front of it where the build has one (the COB's keyboard, the VCS Board's two joysticks), since cutting those off at the frame's edge would show half a keyboard. fill 0.8 leaves the contact shadow room: the key light throws it about a tenth of the machine's size past its edge, which a tighter frame cuts off."},
+  "three-quarter": {"size": [2400, 1600], "camera": "perspective", "azimuth": -38, "elevation": 30, "fov": 24, "fill": 0.86,
+   "_about": "The general product shot: front left, a little above, as the ACE's first hero. Tindie's one as-built mock-up and the landing page's hero."},
+  "back": {"size": [2400, 1100], "camera": "perspective", "azimuth": 180, "elevation": 0, "fov": 18, "fill": 0.9,
+   "_about": "Level, from behind, the camera at the height of the build's middle: the connectors along the back edges, the base for \"Ports, and what plugs in\". A long lens, so the back edges read nearly flat. 1100 high so the tallest build (the VCS Board with its cart) is framed by its width as the others are, with room under it for its shadow."}
+ }
+}
