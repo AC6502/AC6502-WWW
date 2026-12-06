@@ -2,7 +2,7 @@
 
   /Applications/Blender.app/Contents/MacOS/Blender -b -P tools/render_blender.py -- BUILD [--shots top,three-quarter,back]
       [--samples N] [--scale S] [--out DIR] [--name blender] [--acrylic thin|gltf] [--tone port|blender]
-      [--guides albedo-normal|albedo|none|off] [--table catcher|lit]
+      [--guides albedo-normal|albedo|none|off] [--table catcher|lit] [--cameras FILE] [--fade yes|no]
 
 It imports work/assembly/BUILD/BUILD.glb as it is (Blender's glTF importer reads its clear acrylic's transmission,
 volume and IOR, and the opaque acrylic's clearcoat), lights it with work/assembly/studio.hdr (tools/look.json's
@@ -10,6 +10,11 @@ softboxes), frames each shot by work/assembly/BUILD/cameras.json, and renders on
 transparency and a shadow catcher at the table, so a still is the machine and its shadow on transparent. Each still
 is OUT/<name>-<shot>.png (RGBA), OUT the scratch folder it's given or work/renders/BUILD, with OUT/<name>-cameras.json,
 the cameras it was rendered with. No .blend file is kept: this script is the scene.
+
+--cameras FILE reads the shots from another file of the same form instead: the tour's close-ups
+(work/closeups/BUILD/cameras.json, which tools/build.py closeups writes and then renders with this script). --fade no
+leaves out the shadow's fade at the frame's edge (tools/composite.py's edge_fade), which a close-up doesn't want: the
+machine runs off every side of its frame, and faded it would show a dark border.
 
 The clear top (--acrylic thin, the default). As imported, the top is refractive glass, and Cycles with its caustics
 off treats refractive glass as opaque to shadow rays: the board under a 3 mm sheet is then lit only indirectly and
@@ -37,13 +42,15 @@ LOOK = json.load(open(os.path.join(HERE, 'look.json')))
 def args():
     a = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
     o = {'build': a[0] if a else 'ACE', 'shots': 'top,three-quarter,back', 'samples': 512, 'scale': 1.0, 'out': None,
-         'name': 'blender', 'acrylic': 'thin', 'tone': 'port', 'guides': 'albedo-normal', 'table': 'catcher'}
+         'name': 'blender', 'acrylic': 'thin', 'tone': 'port', 'guides': 'albedo-normal', 'table': 'catcher',
+         'cameras': None, 'fade': 'yes'}
     i = 1
     while i < len(a):
         o[a[i].lstrip('-')] = a[i + 1]
         i += 2
     o['samples'], o['scale'] = int(o['samples']), float(o['scale'])
     o['out'] = o['out'] or os.path.join(WORK, 'renders', o['build'])
+    o['cameras'] = o['cameras'] or os.path.join(WORK, 'assembly', o['build'], 'cameras.json')
     return o
 
 
@@ -110,7 +117,7 @@ def setup(o):
         for mat in bpy.data.materials:
             if mat.name.startswith('Acrylic, clear'):
                 thin_acrylic(mat)
-    cams = json.load(open(os.path.join(WORK, 'assembly', o['build'], 'cameras.json')))
+    cams = json.load(open(o['cameras']))
 
     # the light: the studio's environment, as tools/assemble.py writes it in three.js's mapping, which is Blender's
     # once its importer has turned y up into z up
@@ -218,9 +225,9 @@ def write_png(path, rgba8):
                 + chunk(b'IDAT', zlib.compress(raw, 6)) + chunk(b'IEND', b''))
 
 
-def tone_port(exr, png):
+def tone_port(exr, png, fade=True):
     """The linear EXR (premultiplied, as Cycles writes it) toned by tools/composite.py's AgX, as the Mitsuba and
-    three.js stills are, into a straight-alpha PNG."""
+    three.js stills are, into a straight-alpha PNG, its alpha faded at the frame's edge unless fade is False."""
     import numpy as np
     sys.path.insert(0, HERE)
     import composite
@@ -235,7 +242,8 @@ def tone_port(exr, png):
     c = composite.agx(px[..., :3] / np.maximum(a, 1e-6)[..., None], LOOK['light']['exposure'])
     # the shadow catcher's pixels hold the shadow as alpha over black
     c = np.where(a[..., None] > 1e-6, c, 0)
-    a = composite.edge_fade(a)
+    if fade:
+        a = composite.edge_fade(a)
     write_png(png, (np.clip(np.dstack([c, a]), 0, 1) * 255 + 0.5).astype(np.uint8))
 
 
@@ -254,7 +262,7 @@ def main():
         bpy.ops.render.render(write_still=True)
         times[shot] = round(time.time() - t, 1)
         if o['tone'] == 'port':
-            tone_port(sc.render.filepath, png)
+            tone_port(sc.render.filepath, png, o['fade'] != 'no')
             os.remove(sc.render.filepath)
         print(f"{shot}: {png} in {times[shot]} s, {o['samples']} samples")
     # the cameras the stills were rendered with, beside them, so the tour's points (tools/tours.py) are projected
@@ -263,9 +271,13 @@ def main():
     shots = json.load(open(kept))['shots'] if os.path.exists(kept) else {}
     shots.update({k: v for k, v in cams['shots'].items() if k in times})
     json.dump(dict(cams, shots=shots), open(kept, 'w'), indent=1)
-    json.dump({'renderer': 'blender', 'version': bpy.app.version_string, 'samples': o['samples'], 'seconds': times,
-               'acrylic': o['acrylic'], 'tone': o['tone'], 'guides': o['guides'], 'table': o['table']},
-              open(os.path.join(o['out'], f"{o['name']}-times.json"), 'w'), indent=1)
+    # the times, a shot not rendered this time keeping the time it was rendered in
+    tf = os.path.join(o['out'], f"{o['name']}-times.json")
+    rec = json.load(open(tf)) if os.path.exists(tf) else {}
+    rec.update({'renderer': 'blender', 'version': bpy.app.version_string, 'samples': o['samples'],
+                'seconds': dict(rec.get('seconds', {}), **times), 'acrylic': o['acrylic'], 'tone': o['tone'],
+                'guides': o['guides'], 'table': o['table'], 'fade': o['fade']})
+    json.dump(rec, open(tf, 'w'), indent=1)
 
 
 main()

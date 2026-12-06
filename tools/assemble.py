@@ -693,45 +693,56 @@ def bounds(path):
     return lo, hi
 
 
+def frame(corners, s):
+    """A perspective shot of tools/cameras.json framed on points (glTF's frame, metres): the camera looks from the shot's
+    direction and moves in and across until the points, seen from there, fill the shot's share of the frame along its
+    tighter side, centred. Its position, target and up, and its vertical field of view in degrees."""
+    import numpy as np
+    corners = np.asarray(corners, float)
+    lo, hi = corners.min(0), corners.max(0)
+    W, H = s['size']
+    az, el = math.radians(s['azimuth']), math.radians(s['elevation'])
+    d = np.array([math.cos(el) * math.sin(az), math.sin(el), math.cos(el) * math.cos(az)])
+    ty = math.tan(math.radians(s['fov']) / 2) * s['fill']
+    tx = ty * W / H
+    target, D = (lo + hi) / 2, np.linalg.norm(hi - lo) * 2
+    for _ in range(60):                       # move in and across until the points fill the frame, centred
+        pos = target + d * D
+        f = (target - pos) / np.linalg.norm(target - pos)
+        r = np.cross(f, [0, 1, 0])
+        r /= np.linalg.norm(r)
+        u = np.cross(r, f)
+        v = corners - pos
+        depth = v @ f
+        x, y = (v @ r) / depth, (v @ u) / depth
+        cx, cy = (x.max() + x.min()) / 2, (y.max() + y.min()) / 2
+        target = target + (cx * r + cy * u) * D
+        k = max((x.max() - x.min()) / 2 / tx, (y.max() - y.min()) / 2 / ty)
+        D *= 1 + (k - 1) * 0.7
+    return {'size': [W, H], 'camera': 'perspective', 'position': pos.tolist(), 'target': target.tolist(),
+            'up': [0, 1, 0], 'fov': s['fov']}
+
+
 def cameras(path, table=None):
     """tools/cameras.json's shots framed on the model: each a camera in glTF's frame (metres), its position, target and
     up; a perspective camera's vertical field of view in degrees, or an orthographic one's half width and height. A
-    perspective camera looks at the model from its shot's direction and moves in and across until the model's box,
-    seen from there, fills the shot's share of the frame along its tighter side, centred; an orthographic one looks
-    straight down on the box's plan, the same way. table: the height the rubber feet stand at (the scene's), where the
-    renderers put the shadow catcher; the model's lowest point when not given (a part's legs may reach under an
-    enclosure's base)."""
+    perspective camera is framed on the corners of the model's box (frame above); an orthographic one looks straight
+    down on the box's plan, filling the shot's share of the frame the same way. A shot framed on something smaller than
+    the build (the close-ups, "on": "stop", which tools/tours.py frames on each tour stop's parts) isn't framed here.
+    table: the height the rubber feet stand at (the scene's), where the renderers put the shadow catcher; the model's
+    lowest point when not given (a part's legs may reach under an enclosure's base)."""
     import numpy as np
     lo, hi = bounds(path)
     corners = np.array([[x, y, z] for x in (lo[0], hi[0]) for y in (lo[1], hi[1]) for z in (lo[2], hi[2])])
     centre = (lo + hi) / 2
     out = {'table': float(lo[1] if table is None else table), 'bounds': [lo.tolist(), hi.tolist()], 'shots': {}}
     for name, s in CAMERAS['shots'].items():
-        if name.startswith('_'):
+        if name.startswith('_') or s.get('on'):
             continue
         W, H = s['size']
         aspect = W / H
         if s['camera'] == 'perspective':
-            az, el = math.radians(s['azimuth']), math.radians(s['elevation'])
-            d = np.array([math.cos(el) * math.sin(az), math.sin(el), math.cos(el) * math.cos(az)])
-            ty = math.tan(math.radians(s['fov']) / 2) * s['fill']
-            tx = ty * aspect
-            target, D = centre.copy(), np.linalg.norm(hi - lo) * 2
-            for _ in range(60):                       # move in and across until the box fills the frame, centred
-                pos = target + d * D
-                f = (target - pos) / np.linalg.norm(target - pos)
-                r = np.cross(f, [0, 1, 0])
-                r /= np.linalg.norm(r)
-                u = np.cross(r, f)
-                v = corners - pos
-                depth = v @ f
-                x, y = (v @ r) / depth, (v @ u) / depth
-                cx, cy = (x.max() + x.min()) / 2, (y.max() + y.min()) / 2
-                target = target + (cx * r + cy * u) * D
-                k = max((x.max() - x.min()) / 2 / tx, (y.max() - y.min()) / 2 / ty)
-                D *= 1 + (k - 1) * 0.7
-            out['shots'][name] = {'size': [W, H], 'camera': 'perspective', 'position': pos.tolist(),
-                                  'target': target.tolist(), 'up': [0, 1, 0], 'fov': s['fov']}
+            out['shots'][name] = frame(corners, s)
         else:
             hx, hz = (hi[0] - lo[0]) / 2, (hi[2] - lo[2]) / 2
             h = max(hz / s['fill'], hx / s['fill'] / aspect)

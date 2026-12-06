@@ -7,6 +7,7 @@ since Tools/ is the same in all five, and runs them under 6502-ACE's Python envi
 6502-ACE's Tools/forge/setup.sh builds), which has build123d. Nothing here writes into a KiCad repository.
 
   KICAD, TOOLS, PYTHON       the Kicad folder, 6502-ACE's Tools/, and the Python that has build123d
+  KICAD_CLI, BLENDER         KiCad's command-line tool and Blender, the renderer of the stills and close-ups
   repo_dir(r)                a KiCad repository's folder: repo_dir('COB')
   use_venv()                 run this script again under PYTHON when build123d isn't importable here
   sources()                  {repository: its commit, and whether its working tree has changes}, for the record kept
@@ -21,6 +22,7 @@ TOOLS = os.path.join(KICAD, '6502-ACE', 'Tools')
 PYTHON = os.path.join(TOOLS, 'work', 'venv', 'bin', 'python')
 WORK = os.path.join(WWW, 'work')
 KICAD_CLI = '/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli'
+BLENDER = '/Applications/Blender.app/Contents/MacOS/Blender'
 
 for d in (TOOLS, os.path.join(TOOLS, 'cad')):
     if d not in sys.path:

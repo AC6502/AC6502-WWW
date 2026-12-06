@@ -5,8 +5,14 @@ site/) for the web copies of the stills.
   make(names, preview=None)   for each build named (all five with none): every stop of tools/tours.json placed on the
                               build's top still, checked, and written into site/data/generated/tours.json with the
                               still's web copies in site/public/img/tour/; with preview, a folder, each still with its
-                              points, their parts' outlines and titles drawn on it, and a contact sheet of them all.
-                              Returns the faults; nothing is written when there are any.
+                              points, their parts' outlines and titles drawn on it, and a contact sheet of them all,
+                              and for a build with close-ups a contact sheet of those, each with its stop's number and
+                              title. Returns the faults; nothing is written when there are any.
+  write_closeup_cameras(name) work/closeups/<BUILD>/cameras.json, each stop's close-up camera (below), which
+                              tools/build.py closeups writes and renders. Returns (its path, the shots, faults).
+  closeups_due(name, shots)   which of those shots to render: each with no picture yet, or one rendered through
+                              another camera or at another size; all of them when the close-ups are older than the
+                              boards' data.
 
 Where a point goes. A stop names parts by board and reference (tools/tours.json says how). Each part's middle on its
 board, from the board's measured data (CAD/Boards/ in its KiCad repository: the part's body), or for a board that isn't
@@ -20,12 +26,33 @@ keeps one from now on), or else work/assembly/<BUILD>/cameras.json, the camera r
 checked against the still itself: the camera is framed on the model's plan, so the still's opaque pixels must span
 the model's box as the camera projects it, to a pixel or two.
 
+The close-ups. Pressing a point opens its stop's panel with a close-up of its parts, and its camera is worked out the
+same way as the point: each part's box on its board (its measured body, as above), from the board's underside up to
+the part's measured height (a part under the board, down to its height below), taken into the build's frame by
+tools/scene.py. A stop of a whole board or a zone takes the board's or the zone's box, up to its tallest part. Every
+close-up is seen from the one direction and through the one lens tools/cameras.json's closeup shot gives, and framed on
+the corners of its stop's boxes by tools/assemble.py's frame, as the stills are framed on the build's, so each stop's
+parts fill the same share of their picture, centred, however far they spread. tools/build.py closeups renders them
+with tools/render_blender.py into work/closeups/<BUILD>/, as <BUILD>-<stop>.png, the stop's title in lower case with
+hyphens for its name. A stop's close-up goes into the site when its picture is there, with its alt from tools/tours.json
+(its closeup's alt); until then the panel shows a placeholder.
+
+A close-up is framed on the stop's own parts unless the stop's closeup names parts of its own, in the same form: the
+stop's point and the parts it outlines stay as they are, and only the close-up's camera is framed on the closeup's
+parts. That is for a stop whose parts spread too far for a close-up, as a keyboard of 67 keys across the whole board
+does: its close-up is framed on a few keys instead.
+
 Faults: a board, a reference or a zone the build doesn't have; a board label used twice and named without its place;
 a point that lands off the machine (on a transparent pixel of the still); two points closer than tools/tours.json's
 press target allows, or a point too near the picture's edge; a still that doesn't match its camera; and a still
 older than the boards' measured data or the plates' data it shows (those changed in a KiCad repository since the
 commit the still's sources.json records: render the still again). A still older than a board's PCB file is a note:
-the picture may show old silkscreen, but no part has moved.
+the picture may show old silkscreen, but no part has moved. A close-up is checked the same way, and faults when its
+stop has no alt for it, when it was rendered through a camera other than the one its stop's parts give now (a part
+moved, the parts its close-up is framed on changed, or tools/cameras.json's closeup changed), when it isn't the
+camera's size (a quick
+look rendered smaller), and when it is older than the boards' measured data or the plates' data. Two stops of a build
+with the same title are a fault, since their close-ups would share a name. A build with no close-ups yet is a note.
 """
 import json, math, os, re, subprocess, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -36,6 +63,7 @@ DATA = json.load(open(os.path.join(HERE, 'tours.json')))
 SITE = os.path.join(repos.WWW, 'site')
 OUT = os.path.join(SITE, 'data', 'generated', 'tours.json')
 IMG = 'tour'                                          # under site/public/img/
+CLOSEUPS = os.path.join(repos.WORK, 'closeups')
 FONT = os.path.join(SITE, 'public', 'fonts', 'BebasNeue-Regular.woff2')
 
 
@@ -90,9 +118,28 @@ def _part_box(p):
     return [min(xs), min(ys), max(xs), max(ys)]
 
 
+def _heights(q, parts):
+    """(lowest, highest) on a board, up from its top face, mm: its underside, up to its tallest part on top and down to
+    its tallest part underneath (side B). A board read from its PCB file has no heights, so only its thickness counts."""
+    lo, hi = -q.thickness, 0.0
+    for p in parts:
+        h = p.get('height') or 0.0
+        if p.get('side') == 'B':
+            lo = min(lo, -q.thickness - h)
+        else:
+            hi = max(hi, h)
+    return lo, hi
+
+
+def _inside(p, box):
+    b = _part_box(p)
+    return b is not None and box[0] <= (b[0] + b[2]) / 2 <= box[2] and box[1] <= (b[1] + b[3]) / 2 <= box[3]
+
+
 def place(entry, bds, faults, where):
-    """One entry of a stop: (its middle on the plan, [its boxes on the plan as 4 corners each]), in the scene's frame
-    (mm, x right, y to the back); None with a fault when it names something the build hasn't."""
+    """One entry of a stop: (its middle on the plan, [its boxes on the plan as 4 corners each], [its boxes in 3D as 8
+    corners each, in glTF's frame, metres]), the first two in the scene's frame (mm, x right, y to the back); None with
+    a fault when it names something the build hasn't."""
     name = entry['board']
     if name not in bds:
         same = [n for n in bds if n.startswith(name + ', ')]
@@ -108,20 +155,25 @@ def place(entry, bds, faults, where):
             if b is None:
                 faults.append(f'{where}: {name} has no part {r}' if not p else f'{where}: {name} {r} has no place')
                 continue
-            boxes.append(b)
+            boxes.append((b, [p]))
     elif 'zone' in entry:
         z = next((z for z in q.data.get('zones', []) if z['name'] == entry['zone']), None)
         if z is None:
             faults.append(f"{where}: {name} has no zone {entry['zone']!r}")
         else:
-            boxes.append(z['box'])
+            boxes.append((z['box'], [p for p in q.data['parts'] if _inside(p, z['box'])]))
     else:
-        boxes.append(q.data['edge_box'])
+        boxes.append((q.data['edge_box'], q.data['parts']))
     if not boxes:
         return None
-    plan = [[q.to(x, y, 0)[:2] for x, y in ((b[0], b[1]), (b[2], b[1]), (b[2], b[3]), (b[0], b[3]))] for b in boxes]
+    plan = [[q.to(x, y, 0)[:2] for x, y in ((b[0], b[1]), (b[2], b[1]), (b[2], b[3]), (b[0], b[3]))] for b, _ in boxes]
     mids = [(sum(x for x, _ in c) / 4, sum(y for _, y in c) / 4) for c in plan]
-    return (sum(x for x, _ in mids) / len(mids), sum(y for _, y in mids) / len(mids)), plan
+    solids = []
+    for b, ps in boxes:
+        z0, z1 = _heights(q, ps)
+        solids.append([(X / 1000, Z / 1000, -Y / 1000) for X, Y, Z in
+                       (q.to(x, y, z) for x in (b[0], b[2]) for y in (b[1], b[3]) for z in (z0, z1))])
+    return (sum(x for x, _ in mids) / len(mids), sum(y for _, y in mids) / len(mids)), plan, solids
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -165,39 +217,124 @@ def check_still(alpha, s, bounds):
     return []
 
 
-def stale(name):
-    """(faults, notes): what changed in the KiCad repositories since the commits the still was rendered from."""
-    rec = os.path.join(repos.WORK, 'stills', name, 'sources.json')
+def stale(name, kind='stills', what='the still', again='render it again'):
+    """(faults, notes): what changed in the KiCad repositories since the commits the still (or the close-ups, kind
+    'closeups') were rendered from."""
+    rec = os.path.join(repos.WORK, kind, name, 'sources.json')
+    plural = what.endswith('s')
     if not os.path.exists(rec):
-        return [], [f'{name}: the still has no sources.json, so its age is unknown']
+        return [], [f"{name}: {what} {'have' if plural else 'has'} no sources.json, so {'their' if plural else 'its'} "
+                    f"age is unknown"]
     made = json.load(open(rec))['from']
     faults, notes = [], []
     for r in repos.REPOS:
         c = made.get(f'6502-{r}', {}).get('commit')
         if not c:
             continue
-        for paths, out, what in ((['CAD/Boards', 'CAD/Parts'], faults, "boards' measured data or plates' data"),
+        what_ = what + (' are' if plural else ' is')
+        for paths, out, data in ((['CAD/Boards', 'CAD/Parts'], faults, "boards' measured data or plates' data"),
                                  (['Hardware'], notes, 'PCB files')):
             changed = subprocess.run(['git', '-C', repos.repo_dir(r), 'diff', '--name-only', c, '--', *paths],
                                      capture_output=True, text=True).stdout.split()
             if changed:
-                out.append(f'{name}: the still is older than 6502-{r}\'s {what} ({len(changed)} files changed since '
-                           f'{c[:7]}, e.g. {changed[0]}): render it again')
+                out.append(f'{name}: {what_} older than 6502-{r}\'s {data} ({len(changed)} files changed since '
+                           f'{c[:7]}, e.g. {changed[0]}): {again}')
     return faults, notes
 
 
 # ---------------------------------------------------------------------------------------------------------------------
 # a build's tour
 
+def slug(title):
+    """A stop's name for its close-up's files: its title in lower case, words joined by hyphens."""
+    return re.sub(r'[^a-z0-9]+', '-', title.lower()).strip('-')
+
+
+def placed_stops(name, faults):
+    """Each stop of the build's tour with its parts, its anchor and its close-up's own parts placed (place above):
+    (parts, anchor or None, close-up parts or None), or None for a stop that names something the build hasn't, with
+    its fault."""
+    import assemble, scene
+    repo, plate, build = assemble.BUILDS[name]
+    bds = boards(scene.load(repo, plate, build))
+    out, titles = [], [st['title'] for st in DATA['builds'][name]['stops']]
+    for i, st in enumerate(DATA['builds'][name]['stops'], 1):
+        where = f"{name} stop {i} ({st['title']})"
+        if [slug(t) for t in titles].count(slug(st['title'])) > 1:
+            faults.append(f'{where}: another stop has the same title, so their close-ups would share a name')
+        parts = [place(e, bds, faults, where) for e in st['parts']]
+        anchor = place(st['anchor'], bds, faults, where + ', anchor') if 'anchor' in st else None
+        own = st.get('closeup', {}).get('parts')
+        framed = [place(e, bds, faults, where + ', close-up') for e in own] if own else None
+        bad = any(x is None for x in parts + (framed or [])) or ('anchor' in st and anchor is None)
+        out.append(None if bad else (parts, anchor, framed))
+    return out
+
+
+def closeup_cameras(name, placed):
+    """{the stop's slug: its close-up camera}: tools/cameras.json's closeup shot framed on the corners of the boxes of
+    the stop's close-up parts, or of its own parts when its closeup names none, in glTF's frame (tools/assemble.py's
+    frame)."""
+    import assemble
+    shot = assemble.CAMERAS['shots']['closeup']
+    out = {}
+    for st, x in zip(DATA['builds'][name]['stops'], placed):
+        if x is not None:
+            framed = x[2] or x[0]
+            out[slug(st['title'])] = assemble.frame([c for _, _, solids in framed for box in solids for c in box], shot)
+    return out
+
+
+def write_closeup_cameras(name):
+    """work/closeups/<name>/cameras.json: the close-ups' cameras, in the form tools/render_blender.py reads (the table's
+    height from the build's own cameras.json, for the shadow catcher). (its path, the shots' names, faults)."""
+    if name not in DATA['builds']:
+        raise SystemExit(f"No tour for {name!r}: {', '.join(DATA['builds'])}")
+    faults = []
+    shots = closeup_cameras(name, placed_stops(name, faults))
+    if faults:
+        return None, [], faults
+    table = json.load(open(os.path.join(repos.WORK, 'assembly', name, 'cameras.json')))['table']
+    folder = os.path.join(CLOSEUPS, name)
+    os.makedirs(folder, exist_ok=True)
+    path = os.path.join(folder, 'cameras.json')
+    with open(path, 'w') as f:
+        json.dump({'table': table, 'shots': shots}, f, indent=1)
+    return path, list(shots), []
+
+
+def closeups_due(name, shots):
+    """The shots of write_closeup_cameras that need rendering (see the docstring above), and why, as {shot: reason}."""
+    from PIL import Image
+    folder = os.path.join(CLOSEUPS, name)
+    want = json.load(open(os.path.join(folder, 'cameras.json')))['shots']
+    rec = os.path.join(folder, f'{name}-cameras.json')
+    made = json.load(open(rec))['shots'] if os.path.exists(rec) else {}
+    old, _ = stale(name, 'closeups', 'the close-ups')
+    due = {}
+    for k in shots:
+        png = os.path.join(folder, f'{name}-{k}.png')
+        if not os.path.exists(png):
+            due[k] = 'no picture yet'
+        elif old:
+            due[k] = 'older than the boards\' data'
+        elif not _same_camera(made.get(k), want[k]):
+            due[k] = 'its camera changed'
+        elif Image.open(png).size != tuple(want[k]['size']):
+            due[k] = 'not full size'
+    return due
+
+
+def _same_camera(a, b):
+    return bool(a) and a['size'] == b['size'] and a['fov'] == b['fov'] and \
+        max(abs(x - y) for k in ('position', 'target') for x, y in zip(a[k], b[k])) < 1e-6
+
+
 def tour(name):
     """(the build's tour for the site, what the preview draws, faults, notes)."""
-    import assemble, scene
     import numpy as np
     from PIL import Image
     spec = DATA['builds'][name]
-    repo, plate, build = assemble.BUILDS[name]
-    sc = scene.load(repo, plate, build)
-    bds = boards(sc)
     s, bounds, cam_from = camera(name)
     p = projector(s)
     W, H = s['size']
@@ -207,21 +344,51 @@ def tour(name):
     f, notes = stale(name)
     faults += f
     notes.append(f'{name}: camera from {cam_from}')
-    stops, drawn = [], []
-    for i, st in enumerate(spec['stops'], 1):
-        where = f"{name} stop {i} ({st['title']})"
-        parts = [place(e, bds, faults, where) for e in st['parts']]
-        anchor = place(st['anchor'], bds, faults, where + ', anchor') if 'anchor' in st else None
-        if any(x is None for x in parts) or ('anchor' in st and anchor is None):
+    placed = placed_stops(name, faults)
+    # the close-ups: those rendered, each checked against the camera its stop's parts give now
+    folder = os.path.join(CLOSEUPS, name)
+    want = closeup_cameras(name, placed)
+    rec = os.path.join(folder, f'{name}-cameras.json')
+    made = json.load(open(rec))['shots'] if os.path.exists(rec) else {}
+    if any(os.path.exists(os.path.join(folder, f'{name}-{k}.png')) for k in want):
+        f, n = stale(name, 'closeups', 'the close-ups', f'python3 tools/build.py closeups {name}')
+        faults += f
+        notes += n
+    stops, drawn, closeups, missing = [], [], [], []
+    for i, (st, x) in enumerate(zip(spec['stops'], placed), 1):
+        if x is None:
             continue
-        X, Y = anchor[0] if anchor else (sum(m[0] for m, _ in parts) / len(parts), sum(m[1] for m, _ in parts) / len(parts))
+        where = f"{name} stop {i} ({st['title']})"
+        parts, anchor, _ = x
+        X, Y = anchor[0] if anchor else (sum(m[0] for m, _, _ in parts) / len(parts), sum(m[1] for m, _, _ in parts) / len(parts))
         u, v = p(X, Y)
         if not (0 <= u < W and 0 <= v < H) or alpha[int(v), int(u)] < 250:
             faults.append(f'{where}: its point ({u:.0f}, {v:.0f}) px lands off the machine')
         stops.append({'title': st['title'], 'text': st['text'], 'x': round(u / W * 100, 2), 'y': round(v / H * 100, 2),
                       'closeup': {'file': '', 'alt': '', 'placeholder': 'Close-up render of this stop'}})
         drawn.append({'n': i, 'title': st['title'], 'u': u, 'v': v,
-                      'boxes': [[p(*c) for c in box] for _, plan in parts for box in plan]})
+                      'boxes': [[p(*c) for c in box] for _, plan, _ in parts for box in plan]})
+        k = slug(st['title'])
+        png = os.path.join(folder, f'{name}-{k}.png')
+        if not os.path.exists(png):
+            missing.append(st['title'])
+            continue
+        alt = st.get('closeup', {}).get('alt')
+        if not alt:
+            faults.append(f'{where}: it has a close-up, {os.path.relpath(png, repos.WWW)}, but no closeup alt in '
+                          f'tools/tours.json')
+        if not _same_camera(made.get(k), want[k]):
+            faults.append(f'{where}: its close-up was rendered through another camera than its parts give now (they '
+                          f'moved, the parts it is framed on changed, or tools/cameras.json\'s closeup changed): '
+                          f'python3 tools/build.py closeups {name}')
+        elif Image.open(png).size != tuple(want[k]['size']):
+            faults.append(f"{where}: its close-up is {Image.open(png).size}, its camera {tuple(want[k]['size'])}: a "
+                          f"quick look, not the close-up")
+        closeups.append({'n': i, 'title': st['title'], 'index': len(stops) - 1, 'png': png, 'slug': k, 'alt': alt})
+    if missing and not closeups:
+        notes.append(f'{name}: no close-ups yet (python3 tools/build.py closeups {name})')
+    elif missing:
+        notes.append(f"{name}: no close-up yet of {', '.join(missing)} (python3 tools/build.py closeups {name})")
     # the press targets, at the width the page shows the picture
     pr = DATA['press']
     k = pr['width'] / W
@@ -235,17 +402,17 @@ def tour(name):
             if d < need:
                 faults.append(f"{name} stops {A['n']} ({A['title']}) and {B['n']} ({B['title']}): {d:.0f} px apart "
                               f"at {pr['width']} px wide, {need} needed")
-    return {'stops': stops}, {'still': still, 'size': (W, H), 'stops': drawn}, faults, notes
+    return {'stops': stops}, {'still': still, 'size': (W, H), 'stops': drawn, 'closeups': closeups}, faults, notes
 
 
-def web_image(name, id_, alt):
-    """The still's web copies, by the site's own image script: its picture entry."""
-    im = DATA['image']
-    cmd = ['node', os.path.join(SITE, 'scripts', 'images.mjs'), os.path.join(repos.WORK, 'stills', name, f'{name}-top.png'),
-           f'{IMG}/{id_}', ','.join(str(w) for w in im['widths']), '--background', im['background']]
+def web_image(src, name, widths, alt):
+    """A picture's web copies, by the site's own image script, filled with the tour's background where the render is
+    transparent: its picture entry."""
+    cmd = ['node', os.path.join(SITE, 'scripts', 'images.mjs'), src, f'{IMG}/{name}', ','.join(str(w) for w in widths),
+           '--background', DATA['image']['background']]
     r = subprocess.run(cmd, capture_output=True, text=True, cwd=SITE)
     if r.returncode:
-        raise SystemExit(f'{name}: site/scripts/images.mjs failed (npm install in site/?)\n{r.stderr}')
+        raise SystemExit(f'{src}: site/scripts/images.mjs failed (npm install in site/?)\n{r.stderr}')
     sys.stderr.write(r.stderr)
     return dict(json.loads(r.stdout), alt=alt)
 
@@ -290,6 +457,28 @@ def preview(name, d, folder):
     return out
 
 
+def closeup_sheet(name, d, folder):
+    """The build's close-ups side by side on the tour's background, three across, each with its stop's number and title
+    under it, at half their size."""
+    from PIL import Image, ImageDraw
+    tiles = [(c, Image.open(c['png']).convert('RGBA')) for c in d['closeups']]
+    w = tiles[0][1].width // 2
+    h = max(round(t.height * w / t.width) for _, t in tiles)
+    font, line, pad = _font(44), 70, 20
+    cols = min(3, len(tiles))
+    rows = math.ceil(len(tiles) / cols)
+    sheet = Image.new('RGBA', (cols * (w + pad) + pad, rows * (h + line + pad) + pad + line), DATA['image']['background'])
+    dr = ImageDraw.Draw(sheet)
+    dr.text((pad, pad), f'{name}: close-ups', font=font, fill='white', anchor='lt')
+    for i, (c, t) in enumerate(tiles):
+        x, y = pad + (i % cols) * (w + pad), pad + line + (i // cols) * (h + line + pad)
+        sheet.alpha_composite(t.resize((w, round(t.height * w / t.width)), Image.LANCZOS), (x, y))
+        dr.text((x, y + h + 12), f"{c['n']}  {c['title']}", font=font, fill='white', anchor='lt')
+    out = os.path.join(folder, f'{name}-closeups.png')
+    sheet.convert('RGB').save(out)
+    return out
+
+
 def contact_sheet(paths, folder):
     from PIL import Image
     w = 1200
@@ -310,7 +499,7 @@ def contact_sheet(paths, folder):
 
 def make(names=None, preview_dir=None):
     names = names or list(DATA['builds'])
-    faults, notes, done, shown = [], [], {}, []
+    faults, notes, done, shown, sheets = [], [], {}, [], []
     for name in names:
         if name not in DATA['builds']:
             raise SystemExit(f"No tour for {name!r}: {', '.join(DATA['builds'])}")
@@ -325,15 +514,30 @@ def make(names=None, preview_dir=None):
     out = json.load(open(OUT)) if os.path.exists(OUT) else {}
     out['_about'] = ('Written by tools/build.py tours from tools/tours.json, the tour\'s one source: edit that and run '
                      'the tool again, never this file. Each build\'s tour picture and its stops, each point placed from '
-                     'the boards\' data on the picture, in percent across and down it. _sources: the commits it was '
-                     'made from.')
+                     'the boards\' data on the picture, in percent across and down it, and its close-up once '
+                     'tools/build.py closeups has rendered it. _sources: the commits it was made from.')
     for name, (t, d) in done.items():
         spec = DATA['builds'][name]
-        out[spec['id']] = {'image': web_image(name, spec['id'], spec['alt']), 'stops': t['stops'],
+        im = DATA['image']
+        out[spec['id']] = {'image': web_image(os.path.join(repos.WORK, 'stills', name, f'{name}-top.png'), spec['id'],
+                                              im['widths'], spec['alt']), 'stops': t['stops'],
                            '_sources': repos.sources()}
+        for c in d['closeups']:
+            t['stops'][c['index']]['closeup'] = web_image(c['png'], f"{spec['id']}-{c['slug']}",
+                                                          DATA['closeup']['widths'], c['alt'])
+        # a close-up's web copies that no stop shows now (a stop renamed or taken out)
+        kept = {f"{spec['id']}-{c['slug']}" for c in d['closeups']}
+        folder = os.path.join(SITE, 'public', 'img', IMG)
+        for f in os.listdir(folder):
+            m = re.fullmatch(rf"({re.escape(spec['id'])}-[a-z0-9-]+)-\d+\.webp", f)
+            if m and m.group(1) not in kept:
+                os.remove(os.path.join(folder, f))
+                print(f'removed {IMG}/{f}: no stop shows it now')
         if preview_dir:
             os.makedirs(preview_dir, exist_ok=True)
             shown.append(preview(name, d, preview_dir))
+            if d['closeups']:
+                sheets.append(closeup_sheet(name, d, preview_dir))
         print(f"{name}: {len(t['stops'])} stops, " + '; '.join(f"{s['title']} ({s['x']}, {s['y']})" for s in t['stops']))
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, 'w') as f:
@@ -342,6 +546,6 @@ def make(names=None, preview_dir=None):
     print(OUT)
     if len(shown) > 1:
         shown.append(contact_sheet(shown, preview_dir))
-    for s in shown:
+    for s in shown + sheets:
         print(s)
     return []

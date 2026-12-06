@@ -1,5 +1,5 @@
 {
- "_about": "Written by tools/build.py tours from tools/tours.json, the tour's one source: edit that and run the tool again, never this file. Each build's tour picture and its stops, each point placed from the boards' data on the picture, in percent across and down it. _sources: the commits it was made from.",
+ "_about": "Written by tools/build.py tours from tools/tours.json, the tour's one source: edit that and run the tool again, never this file. Each build's tour picture and its stops, each point placed from the boards' data on the picture, in percent across and down it, and its close-up once tools/build.py closeups has rendered it. _sources: the commits it was made from.",
  "ace": {
   "image": {
    "file": "tour/ace",
@@ -18,9 +18,14 @@
     "x": 36.59,
     "y": 32.77,
     "closeup": {
-     "file": "",
-     "alt": "",
-     "placeholder": "Close-up render of this stop"
+     "file": "tour/ace-processor-and-memory",
+     "widths": [
+      600,
+      1200
+     ],
+     "width": 1200,
+     "height": 900,
+     "alt": "The processor and memory chips seen from the front left, with the ROM in its green lever socket beyond them, the video module between, and the first keys of the keyboard in the corner"
     }
    },
    {
@@ -29,9 +34,14 @@
     "x": 43.8,
     "y": 32.5,
     "closeup": {
-     "file": "",
-     "alt": "",
-     "placeholder": "Close-up render of this stop"
+     "file": "tour/ace-video",
+     "widths": [
+      600,
+      1200
+     ],
+     "width": 1200,
+     "height": 900,
+     "alt": "Close-up of the video chip, a black module marked PICO9918 in a socket, beside the green lever socket that holds the ROM"
     }
    },
    {
@@ -40,9 +50,14 @@
     "x": 56.61,
     "y": 30.58,
     "closeup": {
-     "file": "",
-     "alt": "",
-     "placeholder": "Close-up render of this stop"
+     "file": "tour/ace-sound",
+     "widths": [
+      600,
+      1200
+     ],
+     "width": 1200,
+     "height": 900,
+     "alt": "Close-up of the sound chip, a black module marked ARMSID in a socket, with the red and white audio jacks at the back edge of the board"
     }
    },
    {
@@ -51,9 +66,14 @@
     "x": 82.35,
     "y": 30.56,
     "closeup": {
-     "file": "",
-     "alt": "",
-     "placeholder": "Close-up render of this stop"
+     "file": "tour/ace-storage",
+     "widths": [
+      600,
+      1200
+     ],
+     "width": 1200,
+     "height": 900,
+     "alt": "Close-up of the SD card adapter, a small black board standing on posts at the right of the ACE, with an SD card in its slot"
     }
    },
    {
@@ -62,9 +82,14 @@
     "x": 19.0,
     "y": 36.41,
     "closeup": {
-     "file": "",
-     "alt": "",
-     "placeholder": "Close-up render of this stop"
+     "file": "tour/ace-cartridges",
+     "widths": [
+      600,
+      1200
+     ],
+     "width": 1200,
+     "height": 900,
+     "alt": "Close-up of the cartridge slot, a long dark slot with gold contacts at the left of the board, and the row of bus pins in front of it"
     }
    },
    {
@@ -73,9 +98,14 @@
     "x": 49.23,
     "y": 68.62,
     "closeup": {
-     "file": "",
-     "alt": "",
-     "placeholder": "Close-up render of this stop"
+     "file": "tour/ace-keyboard",
+     "widths": [
+      600,
+      1200
+     ],
+     "width": 1200,
+     "height": 900,
+     "alt": "Close-up of the left end of the keyboard: white keys Q to T, A to G and Z to V, beside dark grey Tab, Caps Lock, Shift, Ctrl and Alt keys"
     }
    }
   ],
@@ -101,7 +131,7 @@
     "changed": false
    },
    "6502-WWW": {
-    "commit": "cd1c9fb5e1db7358116ec4efc89c33d4acdf5b0e",
+    "commit": "b2a352357994da8ec22b148fae47e84ad0e3c232",
     "changed": true
    }
   }
@@ -207,7 +237,7 @@
     "changed": false
    },
    "6502-WWW": {
-    "commit": "b342b5f78b0daaefbba92c49d7b49c2902320534",
+    "commit": "b2a352357994da8ec22b148fae47e84ad0e3c232",
     "changed": true
    }
   }
@@ -302,7 +332,7 @@
     "changed": false
    },
    "6502-WWW": {
-    "commit": "b342b5f78b0daaefbba92c49d7b49c2902320534",
+    "commit": "b2a352357994da8ec22b148fae47e84ad0e3c232",
     "changed": true
    }
   }
@@ -408,7 +438,7 @@
     "changed": false
    },
    "6502-WWW": {
-    "commit": "b342b5f78b0daaefbba92c49d7b49c2902320534",
+    "commit": "b2a352357994da8ec22b148fae47e84ad0e3c232",
     "changed": true
    }
   }
@@ -514,7 +544,7 @@
     "changed": false
    },
    "6502-WWW": {
-    "commit": "b342b5f78b0daaefbba92c49d7b49c2902320534",
+    "commit": "b2a352357994da8ec22b148fae47e84ad0e3c232",
     "changed": true
    }
   }

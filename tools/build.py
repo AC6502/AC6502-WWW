@@ -15,11 +15,20 @@
                                work/assembly/<BUILD>/<BUILD>.glb: the build as one 3D model, every part a named node, with
                                work/assembly/studio.hdr, the renders' light (tools/assemble.py): ACE, COB, DEV, KIM, VCS
   build.py cameras [BUILD ...]  work/assembly/<BUILD>/cameras.json again from its GLB, after tools/cameras.json changes
+  build.py closeups [BUILD ...] [--samples N] [--all]
+                               the tour's close-ups: each stop's camera framed on its parts from the boards' data
+                               (tools/tours.py), into work/closeups/<BUILD>/cameras.json, and rendered through it by
+                               Blender (tools/render_blender.py) from the build's GLB, into work/closeups/<BUILD>/: only
+                               the stops with no close-up yet or whose camera changed, every stop when the close-ups are
+                               older than the boards' data, or with --all; 512 samples unless --samples says otherwise.
+                               build.py tours then puts them into the site.
   build.py tours [BUILD ...] [--preview DIR]
                                the landing page's tour (tools/tours.py): each stop of tools/tours.json placed on the
                                build's top still (work/stills/) from the boards' data, into site/data/generated/tours.json,
-                               with the stills' web copies in site/public/img/tour/; with --preview, each still with its
-                               points drawn on it and a contact sheet, into DIR. Exit 1 on any fault, writing nothing.
+                               with the stills' web copies in site/public/img/tour/, and each stop's close-up, where
+                               work/closeups/ has it, with its web copies beside them; with --preview, each still with its
+                               points drawn on it, a contact sheet, and a sheet of each build's close-ups, into DIR. Exit 1
+                               on any fault, writing nothing.
   build.py list                what there is to build
 
 Every folder it writes gets a sources.json: what it made and the commit of each KiCad repository it was made from.
@@ -92,6 +101,45 @@ def assemble(names):
         print(f'{out}: {os.path.getsize(out) / 1e6:.1f} MB ({time.time() - t:.0f} s)')
 
 
+def closeups(names, samples, every=False):
+    """Each build's close-ups: their cameras from tools/tours.py, and those due (tools/tours.py's closeups_due, or all
+    of them with every) rendered in one Blender run (the GLB is read once)."""
+    import subprocess, tours
+    ok = True
+    for name in names or list(tours.DATA['builds']):
+        glb = os.path.join(repos.WORK, 'assembly', name, f'{name}.glb')
+        if not os.path.exists(glb):
+            raise SystemExit(f'No {glb}: python3 tools/build.py assemble {name} first')
+        path, shots, faults = tours.write_closeup_cameras(name)
+        for f in faults:
+            print('FAULT', f)
+        if faults:
+            ok = False
+            continue
+        folder = os.path.dirname(path)
+        due = {k: 'all asked for' for k in shots} if every else tours.closeups_due(name, shots)
+        for k, why in due.items():
+            print(f'  {k}: {why}')
+        if not due:
+            print(f'{name}: every close-up is up to date ({folder})')
+            continue
+        t = time.time()
+        r = subprocess.run([repos.BLENDER, '-b', '--python-exit-code', '1', '-P',
+                            os.path.join(os.path.dirname(os.path.abspath(__file__)), 'render_blender.py'), '--', name,
+                            '--cameras', path, '--shots', ','.join(due), '--out', folder, '--name', name,
+                            '--samples', str(samples), '--fade', 'no'], capture_output=True, text=True)
+        # Blender's own progress is long; its lines from render_blender.py are the ones worth showing
+        for line in r.stdout.splitlines():
+            if line.startswith('imported in') or any(line.startswith(f'{k}: ') for k in due):
+                print(f'  {line}')
+        if r.returncode:
+            print(r.stdout[-3000:], r.stderr[-3000:])
+            raise SystemExit(f'{name}: Blender failed')
+        repos.record(folder, [f'{name}-{k}.png' for k in shots] + [f'{name}-cameras.json', f'{name}-times.json'])
+        print(f'{name}: {len(due)} of {len(shots)} close-ups rendered into {folder} ({time.time() - t:.0f} s)')
+    return ok
+
+
 def check(what):
     bad = 0
     if what in (None, 'hardware'):
@@ -137,6 +185,7 @@ def main(args):
         import assemble as asm
         print('assemble:', ', '.join(asm.BUILDS))
         import tours
+        print('closeups:', ', '.join(tours.DATA['builds']))
         print('tours:', ', '.join(tours.DATA['builds']))
         return True
     cmd, rest = args[0], args[1:]
@@ -157,6 +206,13 @@ def main(args):
         for name in rest or list(asm.BUILDS):
             asm.write_cameras(name)
             print(f'{name}: cameras.json')
+    elif cmd == 'closeups':
+        samples, every = 512, '--all' in rest
+        rest = [r for r in rest if r != '--all']
+        if '--samples' in rest:
+            i = rest.index('--samples')
+            samples, rest = int(rest[i + 1]), rest[:i] + rest[i + 2:]
+        return closeups(rest, samples, every)
     elif cmd == 'tours':
         import tours
         out = None

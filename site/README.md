@@ -46,7 +46,7 @@ what the page says never means editing a component.
 | `data/page.json` | Every heading, button label and line that isn't about one build: the opening line, each section's title and introduction |
 | `data/links.json` | Links used across the page: GitHub, the documentation, the Tindie store, Discord |
 | `data/builds/ace.json` and the other four | One build each: its name, tagline, the paragraph about what you can do with it, its links, ports, Emulation settings and software, and its cartridge paragraph |
-| `data/generated/tours.json` | Each build's tour: its picture and its stops, with their titles and sentences. Written by a script from `tools/tours.json`, never edited here: see [The tour](#the-tour) |
+| `data/generated/tours.json` | Each build's tour: its picture and its stops, with their titles, sentences and close-ups. Written by a script from `tools/tours.json`, never edited here: see [The tour](#the-tour) |
 | `data/software.json` | Every program the Emulation section can load: its name, kind and one line |
 | `data/emulators.json` | The two emulators: where each is hosted, and the parameters every frame of it gets |
 | `data/games.json` | The cards under Games and demos |
@@ -88,8 +88,8 @@ a change to that entry and nothing else. An entry looks like this:
 - `placeholder` marks a stand-in. On a picture that has a `file`, it is printed
   under the picture. On one with an empty `file`, the page draws a striped box
   with the `placeholder` text written in it. That is how the renders still to
-  come (the tour's close-ups, the exploded view, the Cart Shell, the label
-  art) appear today.
+  come (the close-ups of the tours not yet rendered, the exploded view, the
+  Cart Shell, the label art) appear today.
 
 **To put a new picture in**, make its web copies with the image script, then
 paste what it prints into the entry:
@@ -106,7 +106,8 @@ Keep your original somewhere of your own: only the web copies are tracked here.
 
 The widths to ask for: 640,1280 for the large pictures (the build photos, the
 exploded view), and 450,900 for the small ones (the cartridge boards, the label
-art). The tour's pictures are made with the tour (below), at 800,1600.
+art). The tour's pictures are made with the tour (below), at 800,1600, and
+its close-ups at 600,1200.
 
 The photos in `public/img/placeholder/` today are the machines on a desk, from
 the design mockup. They stand in until each build is photographed from above
@@ -125,12 +126,27 @@ each point's `x` and `y` in percent across and down the picture, into
 `data/generated/tours.json`. It also makes the picture's web copies, into
 `public/img/tour/`.
 
+Each stop's panel shows a close-up of its parts. Its camera isn't placed by
+hand either: it is framed on the stop's parts, from the same data, all from
+the one direction, so every close-up looks the same way at its parts. A stop
+whose parts spread too wide for a close-up, such as the ACE's keyboard, names
+a few of them under its `closeup` (`"parts"`, in the same form as the
+stop's), and the close-up is framed on those; its point stays where it was.
+`python3 tools/build.py closeups ACE` renders the ACE's (about a minute and a half
+each), and `build.py tours` then makes their web copies into
+`public/img/tour/` (`ace-video-1200.webp` and so on) and puts each into its
+stop, with the `alt` that `tools/tours.json` gives it under the stop's
+`closeup`. A stop with no close-up rendered yet shows the striped box.
+
 So to change a title or a sentence, or to point a stop at another part, edit
 `tools/tours.json` and run the script again. It needs the KiCad repositories
 and their Python environment (the top README says how), so its output is
 tracked here and the site's build only reads it. The script refuses, writing
 nothing, when a part it's given doesn't exist, when two points would be too
-close to press on a large screen, or when a point lands off the machine.
+close to press on a large screen, or when a point lands off the machine. It
+also refuses a close-up with no `alt`, and one rendered before its stop's
+parts moved or the stop changed which parts it names: render the close-ups
+again.
 
 ## The emulators
 

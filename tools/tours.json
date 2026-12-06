@@ -1,5 +1,5 @@
 {
- "_about": "The landing page's tour of each build: the numbered points on its top still, each with a title, the parts it points at and a sentence or two. tools/tours.py reads this and writes the site's copy, site/data/generated/tours.json, with each point's place on the still worked out from the boards' measured data and the camera the still was rendered with; no point is placed by hand, so a part that moves moves its point. This file is the tour's one source: edit a title, a sentence or a part here, then run `python3 tools/build.py tours`. A part is named by its board, as tools/scene.py labels it (a board stacked on another, as tools/assemble.py stacks it, counts too; a label used twice, as the COB's two Backplanes, takes ', left' or ', right', the way the GLB names them), and either refs (its references; 'SW1..SW67' is every one from SW1 to SW67), a zone (a named rule area of the board's measured outline) or neither (the whole board). parts are what the stop is about; the point goes on anchor, one such entry, or on the middle of the parts when there's no anchor. alt describes the still for someone who can't see it.",
+ "_about": "The landing page's tour of each build: the numbered points on its top still, each with a title, the parts it points at and a sentence or two. tools/tours.py reads this and writes the site's copy, site/data/generated/tours.json, with each point's place on the still worked out from the boards' measured data and the camera the still was rendered with; no point is placed by hand, so a part that moves moves its point. This file is the tour's one source: edit a title, a sentence or a part here, then run `python3 tools/build.py tours`. A part is named by its board, as tools/scene.py labels it (a board stacked on another, as tools/assemble.py stacks it, counts too; a label used twice, as the COB's two Backplanes, takes ', left' or ', right', the way the GLB names them), and either refs (its references; 'SW1..SW67' is every one from SW1 to SW67), a zone (a named rule area of the board's measured outline) or neither (the whole board). parts are what the stop is about; the point goes on anchor, one such entry, or on the middle of the parts when there's no anchor. alt describes the still for someone who can't see it, and a stop's closeup alt does the same for its close-up, the picture its panel shows (tools/build.py closeups renders it; until it has, the panel shows a placeholder). The close-up is framed on the stop's parts, or on the closeup's own parts when it names some, in the same form as the stop's: for a stop whose parts spread too wide for a close-up, as the ACE's 67 keys do, it names a few of them. The stop's point and the parts it outlines stay the stop's own.",
 
  "press": {
   "width": 760, "target": 44, "gap": 4,
@@ -11,6 +11,11 @@
   "_about": "The web copies of each still, made by site/scripts/images.mjs into site/public/img/tour/: WebP at these widths, the still's transparent table filled with the tour section's background (Tailwind's neutral-950), which halves the files and looks the same there. The 1600 is the 760 px picture on a high-density screen."
  },
 
+ "closeup": {
+  "widths": [600, 1200],
+  "_about": "The web copies of each stop's close-up (tools/build.py closeups renders them into work/closeups/), made by site/scripts/images.mjs into site/public/img/tour/ beside the stills' and filled with the same background: WebP at these widths. The panel shows a close-up about 420 px wide on a large screen (site/app/components/TourSection.vue's sizes), so the 1200 is that on a high-density screen with room to spare, and a phone's full width; the 600 is an ordinary screen's. Each stop's own closeup gives the alt, which describes its close-up for someone who can't see it."
+ },
+
  "builds": {
   "ACE": {
    "id": "ace",
@@ -19,24 +24,32 @@
     {"title": "Processor and memory",
      "parts": [{"board": "ACE Board", "refs": ["U1", "U7", "U8", "U15"]}],
      "anchor": {"board": "ACE Board", "refs": ["U1"]},
-     "text": "The 65C02 processor runs BASIC from the ROM in the ZIF socket beside it, with 32 KB of memory for your programs and room for another 512 KB when they outgrow it."},
+     "text": "The 65C02 processor runs BASIC from the ROM in the ZIF socket beside it, with 32 KB of memory for your programs and room for another 512 KB when they outgrow it.",
+     "closeup": {"parts": [{"board": "ACE Board", "refs": ["U1", "U7", "U8"]}],
+                 "alt": "The processor and memory chips seen from the front left, with the ROM in its green lever socket beyond them, the video module between, and the first keys of the keyboard in the corner"}},
     {"title": "Video",
      "parts": [{"board": "ACE Board", "refs": ["U3"]}],
-     "text": "The video chip drives a VGA monitor: a colour text screen, and graphics with sprites and scrolling layers for games. Programs written for the TMS9918A, the graphics chip of the ColecoVision and the MSX, run on it too."},
+     "text": "The video chip drives a VGA monitor: a colour text screen, and graphics with sprites and scrolling layers for games. Programs written for the TMS9918A, the graphics chip of the ColecoVision and the MSX, run on it too.",
+     "closeup": {"alt": "Close-up of the video chip, a black module marked PICO9918 in a socket, beside the green lever socket that holds the ROM"}},
     {"title": "Sound",
      "parts": [{"board": "ACE Board", "refs": ["U9", "J11", "J14"]}],
      "anchor": {"board": "ACE Board", "refs": ["U9"]},
-     "text": "A stand-in for the Commodore 64's SID sound chip: three voices with real filters, out of the RCA jacks to any powered speaker."},
+     "text": "A stand-in for the Commodore 64's SID sound chip: three voices with real filters, out of the RCA jacks to any powered speaker.",
+     "closeup": {"alt": "Close-up of the sound chip, a black module marked ARMSID in a socket, with the red and white audio jacks at the back edge of the board"}},
     {"title": "Storage",
      "parts": [{"board": "ACE SD Adapter Top"}, {"board": "ACE SD Adapter Bottom"}],
      "anchor": {"board": "ACE SD Adapter Top", "refs": ["J4"]},
-     "text": "Save your programs to an SD card in the adapter on the right, which the ACE uses as its disk. A CompactFlash adapter fits in the same place."},
+     "text": "Save your programs to an SD card in the adapter on the right, which the ACE uses as its disk. A CompactFlash adapter fits in the same place.",
+     "closeup": {"alt": "Close-up of the SD card adapter, a small black board standing on posts at the right of the ACE, with an SD card in its slot"}},
     {"title": "Cartridges",
      "parts": [{"board": "ACE Board", "refs": ["J17"]}],
-     "text": "Drop a cartridge into the slot at the left and switch on, and the game or program on it starts. You can write your own in assembly or C and flash it to a cart."},
+     "text": "Drop a cartridge into the slot at the left and switch on, and the game or program on it starts. You can write your own in assembly or C and flash it to a cart.",
+     "closeup": {"alt": "Close-up of the cartridge slot, a long dark slot with gold contacts at the left of the board, and the row of bus pins in front of it"}},
     {"title": "Keyboard",
      "parts": [{"board": "ACE Board", "refs": ["SW1..SW67"]}],
-     "text": "A full typing keyboard of 67 mechanical keys, soldered to the board, so the ACE is ready to type on with nothing plugged in. A PS/2 socket at the back takes another keyboard."}
+     "text": "A full typing keyboard of 67 mechanical keys, soldered to the board, so the ACE is ready to type on with nothing plugged in. A PS/2 socket at the back takes another keyboard.",
+     "closeup": {"parts": [{"board": "ACE Board", "refs": ["SW16..SW21", "SW31..SW36", "SW41", "SW46..SW48", "SW50"]}],
+                 "alt": "Close-up of the left end of the keyboard: white keys Q to T, A to G and Z to V, beside dark grey Tab, Caps Lock, Shift, Ctrl and Alt keys"}}
    ]
   },
 
