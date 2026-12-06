@@ -3,7 +3,7 @@
   /Applications/Blender.app/Contents/MacOS/Blender -b -P tools/render_blender.py -- BUILD [--shots top,three-quarter,back]
       [--samples N] [--scale S] [--out DIR] [--name blender] [--acrylic thin|gltf] [--tone port|blender]
       [--guides albedo-normal|albedo|none|off] [--table catcher|lit] [--cameras FILE] [--fade yes|no] [--glb FILE]
-      [--frost F]
+      [--frost F] [--edges none|walls|round|pipe] [--border X0,Y0,X1,Y1]
 
 It imports work/assembly/BUILD/BUILD.glb (or --glb FILE, a variant of the build made for one close-up) as it is
 (Blender's glTF importer reads its clear acrylic's transmission, volume and IOR, and the opaque acrylic's clearcoat),
@@ -22,14 +22,30 @@ The clear top (--acrylic thin, the default). As imported, the top is refractive 
 off treats refractive glass as opaque to shadow rays: the board under a 3 mm sheet is then lit only indirectly and
 reads dark and washed out, where Mitsuba and three.js show it bright. So the top becomes a thin sheet: shadow rays go
 straight through (a transparent BSDF), and every other ray sees a Fresnel mix (n 1.49) of a sharp glossy reflection
-over transparent, with the importer's volume absorption kept inside for the faint tint along an edge. A 3 mm flat sheet
-barely shifts what's under it, so the missing refraction doesn't show. --acrylic gltf keeps the importer's glass.
+over transparent, the transparent tinted as 3 mm of acrylic tints (the importer's volume absorption is dropped: see
+thin_acrylic). A 3 mm flat sheet barely shifts what's under it, so the missing refraction doesn't show. --acrylic gltf keeps the importer's glass.
 
 Frost (tools/look.json's frost on the clear acrylic, or --frost F for a trial without changing it): a clear sheet in
 this dark studio mirrors almost nothing a camera sees, and the top all but vanishes. Frost roughens its reflection,
 so the softboxes it does catch spread into a soft sheen across it, and scatters a share of the light that would go
 straight through: half on through the sheet, blurred, and half back, where the softboxes light it as a faint milky
 veil. look.json's frosted gives the roughness and the scattered share at frost 1; frost scales both from clear.
+
+Edges (tools/look.json's edges on the clear acrylic, or --edges for a trial without changing it): the thin sheet
+shades every face alike, the cut side walls of its outline and its openings too, so the top's edges barely show. A
+real sheet's edges show because of its 3 mm of thickness: light refracts into a wall, runs along the sheet and is
+tinted blue-green on the way, and the slightly rounded corner between a face and a wall catches a light as a thin
+line. walls gives the side walls (the faces whose geometric normal lies near the horizontal) real glass, refracting at
+n 1.49 and tinted as look.json's edge path of acrylic tints, while the broad faces stay the thin sheet and shadow rays
+still pass through both. round is walls with that corner rounded too: a bevel of look.json's edge round (mm) on the
+normal, so each edge catches a highlight. pipe is round with the light run along the sheet as well: a ray that has
+refracted in through a wall meets the faces from inside as glass, so past the critical angle it is reflected whole
+and travels between them, as in a real sheet, and the edge shows that light, tinted, where the thin sheet would let it
+straight out; a ray that came in through a face still sees the thin sheet. none (the default) is the thin sheet
+alone.
+
+--border X0,Y0,X1,Y1 renders only that box of each shot, in its pixels from the top left, cropped to it: a trial of a
+detail at full resolution, never a still.
 
 The denoiser is Open Image Denoise with albedo and normal guides, prefiltered (--guides). With the thin sheet the
 guides see through the top to the board, as they can't through refractive glass.
@@ -51,7 +67,7 @@ def args():
     a = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
     o = {'build': a[0] if a else 'ACE', 'shots': 'top,three-quarter,back', 'samples': 512, 'scale': 1.0, 'out': None,
          'name': 'blender', 'acrylic': 'thin', 'tone': 'port', 'guides': 'albedo-normal', 'table': 'catcher',
-         'cameras': None, 'fade': 'yes', 'frost': None, 'glb': None}
+         'cameras': None, 'fade': 'yes', 'frost': None, 'glb': None, 'edges': None, 'border': None}
     i = 1
     while i < len(a):
         o[a[i].lstrip('-')] = a[i + 1]
@@ -69,11 +85,12 @@ def bl(p):
     return Vector((p[0], -p[2], p[1]))
 
 
-def thin_acrylic(mat, volume_kept=False, frost=None):
+def thin_acrylic(mat, volume_kept=False, frost=None, edges=None):
     """The clear top as a thin sheet: shadow rays through, everything else a Fresnel mix of glossy over transparent,
     the transparent faintly tinted as 3 mm of the sheet tints (tools/look.json's attenuation). The importer's volume
     absorption is dropped unless volume_kept: under a transparent surface Cycles' volume stack loses track of inside
-    and outside through the top's many window walls, and the board under it goes black, in layered ghosts."""
+    and outside through the top's many window walls, and the board under it goes black, in layered ghosts. frost and
+    edges, when given, stand in for look.json's (the docstring at the top says what each does)."""
     m = LOOK['materials']['Acrylic, clear']
     nt = mat.node_tree
     out = next(n for n in nt.nodes if n.type == 'OUTPUT_MATERIAL' and n.is_active_output)
@@ -86,6 +103,7 @@ def thin_acrylic(mat, volume_kept=False, frost=None):
     out = nt.nodes[out.name]
     N = nt.nodes.new
     path = N('ShaderNodeLightPath')
+    geo = N('ShaderNodeNewGeometry')
     fres = N('ShaderNodeFresnel')
     # Cycles' Fresnel takes 1 / IOR on a back face, which a thin sheet's ray (unbent, so still at its first angle)
     # meets past the critical angle: total internal reflection, rays bouncing between the faces until they die, and
@@ -94,7 +112,7 @@ def thin_acrylic(mat, volume_kept=False, frost=None):
     ior.operation = 'MULTIPLY_ADD'
     ior.inputs[1].default_value = 1 / m['ior'] - m['ior']
     ior.inputs[2].default_value = m['ior']
-    nt.links.new(N('ShaderNodeNewGeometry').outputs['Backfacing'], ior.inputs[0])
+    nt.links.new(geo.outputs['Backfacing'], ior.inputs[0])
     nt.links.new(ior.outputs[0], fres.inputs['IOR'])
     # frost (tools/look.json): 0 is clear, 1 the frosted look its 'frosted' gives; in between, both its parts in step
     f = m.get('frost', 0.0) if frost is None else frost
@@ -102,6 +120,19 @@ def thin_acrylic(mat, volume_kept=False, frost=None):
     gloss = N('ShaderNodeBsdfGlossy')
     gloss.distribution = 'GGX'
     gloss.inputs['Roughness'].default_value = m['roughness'] + f * (fr.get('roughness', m['roughness']) - m['roughness'])
+    # edges (tools/look.json): round rounds the corner between each face and wall, a bevel on the shading normal
+    e = m.get('edges', 'none') if edges is None else edges
+    if e not in ('none', 'walls', 'round', 'pipe'):
+        raise SystemExit(f'edges {e!r}: none, walls, round or pipe')
+    ed = m.get('edge', {})
+    normal = None
+    if e in ('round', 'pipe'):
+        bevel = N('ShaderNodeBevel')
+        bevel.samples = ed.get('samples', 8)
+        bevel.inputs['Radius'].default_value = ed['round'] / 1000          # mm, in the GLB's metres
+        normal = bevel.outputs['Normal']
+        nt.links.new(normal, fres.inputs['Normal'])
+        nt.links.new(normal, gloss.inputs['Normal'])
     clear = N('ShaderNodeBsdfTransparent')
     # one pass through the sheet: two faces, so twice its thickness through the attenuation at a slant of about 60°
     d = 2 * m['thickness'] / m['attenuation_distance']
@@ -128,6 +159,57 @@ def thin_acrylic(mat, volume_kept=False, frost=None):
     nt.links.new(fres.outputs[0], sheet.inputs[0])
     nt.links.new(clear.outputs[0], sheet.inputs[1])
     nt.links.new(gloss.outputs[0], sheet.inputs[2])
+    if e != 'none':
+        # the side walls: the faces whose geometric normal (not the shading one, which the bevel tilts) is near the
+        # horizontal, a smooth step between 0.3 and 0.6 of its upright part, become glass, tinted as a path along the
+        # sheet tints, the way light that runs along it to an edge is
+        up = N('ShaderNodeSeparateXYZ')
+        nt.links.new(geo.outputs['True Normal'], up.inputs[0])
+        mag = N('ShaderNodeMath')
+        mag.operation = 'ABSOLUTE'
+        nt.links.new(up.outputs['Z'], mag.inputs[0])
+        wall = N('ShaderNodeMapRange')
+        wall.interpolation_type = 'SMOOTHSTEP'
+        wall.inputs['From Min'].default_value, wall.inputs['From Max'].default_value = 0.3, 0.6
+        wall.inputs['To Min'].default_value, wall.inputs['To Max'].default_value = 1.0, 0.0
+        nt.links.new(mag.outputs[0], wall.inputs['Value'])
+        glass = N('ShaderNodeBsdfGlass')
+        glass.distribution = 'GGX'
+        glass.inputs['Roughness'].default_value = m['roughness']
+        glass.inputs['IOR'].default_value = m['ior']
+        d = ed.get('path', 50.0) / m['attenuation_distance']
+        glass.inputs['Color'].default_value = [c ** d for c in m['attenuation']] + [1.0]
+        if normal is not None:
+            nt.links.new(normal, glass.inputs['Normal'])
+        if e == 'pipe':
+            # a ray that has refracted through a wall (a transmission bounce: the thin sheet's are transparent ones)
+            # meets a face from inside as glass too, so past the critical angle it is reflected whole, and runs along
+            # the sheet between its faces as light does in a real one, until it leaves through a wall or a face
+            inside = N('ShaderNodeMath')
+            inside.operation = 'GREATER_THAN'
+            inside.inputs[1].default_value = 0.5
+            nt.links.new(path.outputs['Transmission Depth'], inside.inputs[0])
+            back = N('ShaderNodeMath')
+            back.operation = 'MULTIPLY'
+            nt.links.new(inside.outputs[0], back.inputs[0])
+            nt.links.new(geo.outputs['Backfacing'], back.inputs[1])
+            # each crossing between the faces tinted as the sheet's thickness tints, not as the wall's whole path
+            face = N('ShaderNodeBsdfGlass')
+            face.distribution = 'GGX'
+            face.inputs['Roughness'].default_value = m['roughness']
+            face.inputs['IOR'].default_value = m['ior']
+            face.inputs['Color'].default_value = tint
+            nt.links.new(normal, face.inputs['Normal'])
+            piped = N('ShaderNodeMixShader')
+            nt.links.new(back.outputs[0], piped.inputs[0])
+            nt.links.new(sheet.outputs[0], piped.inputs[1])
+            nt.links.new(face.outputs[0], piped.inputs[2])
+            sheet = piped
+        walls = N('ShaderNodeMixShader')
+        nt.links.new(wall.outputs[0], walls.inputs[0])
+        nt.links.new(sheet.outputs[0], walls.inputs[1])
+        nt.links.new(glass.outputs[0], walls.inputs[2])
+        sheet = walls
     shadow = N('ShaderNodeMixShader')
     nt.links.new(path.outputs['Is Shadow Ray'], shadow.inputs[0])
     nt.links.new(sheet.outputs[0], shadow.inputs[1])
@@ -146,7 +228,7 @@ def setup(o):
     if o['acrylic'] == 'thin':
         for mat in bpy.data.materials:
             if mat.name.startswith('Acrylic, clear'):
-                thin_acrylic(mat, frost=o['frost'])
+                thin_acrylic(mat, frost=o['frost'], edges=o['edges'])
     cams = json.load(open(o['cameras']))
 
     # the light: the studio's environment, as tools/assemble.py writes it in three.js's mapping, which is Blender's
@@ -216,7 +298,7 @@ def setup(o):
     return sc, cams
 
 
-def camera(sc, s, scale):
+def camera(sc, s, scale, border=None):
     data = bpy.data.cameras.new('Camera')
     cam = bpy.data.objects.new('Camera', data)
     sc.collection.objects.link(cam)
@@ -231,6 +313,12 @@ def camera(sc, s, scale):
     W, H = s['size']
     sc.render.resolution_x, sc.render.resolution_y = round(W * scale), round(H * scale)
     sc.render.resolution_percentage = 100
+    if border:
+        x0, y0, x1, y1 = border
+        Wr, Hr = sc.render.resolution_x, sc.render.resolution_y
+        sc.render.use_border = sc.render.use_crop_to_border = True
+        sc.render.border_min_x, sc.render.border_max_x = x0 / Wr, x1 / Wr
+        sc.render.border_min_y, sc.render.border_max_y = 1 - y1 / Hr, 1 - y0 / Hr     # Blender's from the bottom
     data.clip_start, data.clip_end = 0.01, 100
     if s['camera'] == 'perspective':
         data.sensor_fit = 'VERTICAL'
@@ -285,7 +373,8 @@ def main():
     for shot in o['shots'].split(','):
         if sc.camera:
             bpy.data.objects.remove(sc.camera)
-        camera(sc, cams['shots'][shot], o['scale'])
+        camera(sc, cams['shots'][shot], o['scale'],
+               [float(v) for v in o['border'].split(',')] if o['border'] else None)
         png = os.path.join(o['out'], f"{o['name']}-{shot}.png")
         sc.render.filepath = png[:-4] + '.exr' if o['tone'] == 'port' else png
         t = time.time()
@@ -308,6 +397,7 @@ def main():
                 'seconds': dict(rec.get('seconds', {}), **times), 'acrylic': o['acrylic'], 'tone': o['tone'],
                 'guides': o['guides'], 'table': o['table'], 'fade': o['fade'],
                 'frost': LOOK['materials']['Acrylic, clear'].get('frost', 0.0) if o['frost'] is None else o['frost'],
+                'edges': LOOK['materials']['Acrylic, clear'].get('edges', 'none') if o['edges'] is None else o['edges'],
                 'glb': os.path.relpath(o['glb'], os.path.dirname(WORK))})
     json.dump(rec, open(tf, 'w'), indent=1)
 

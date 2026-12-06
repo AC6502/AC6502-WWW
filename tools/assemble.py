@@ -18,7 +18,7 @@ What goes in, each a named node under the build's root, placed as tools/scene.py
   Printed parts     the Corners and the parts the plate's data outlines, the video adapter's holder, the parts a top's
                     data calls for in its holes and openings (tools/scene.py's top_printed: the Reset Buttons, and a
                     joystick's Buttons and D-pad in its enclosure's top), an enclosure's base on the table, and a
-                    cart's shell
+                    cart's shell: black, but for the parts in the tops, which a user presses and are white
   Video adapters    the pico9918's adapter (the KiCad repository's model) in its holder
   Hardware          every nylon piece and rubber foot tools/hardware.py places, a mesh for each kind used many times
   Enclosure hardware  what holds each enclosure together, as its base's drawing counts it (tools/scene.py's
@@ -586,8 +586,8 @@ def assemble(name, variant=None):
             step_glb(path, p)
         M.place(M.load(p, made), model, M.group('Video adapters'), _mul(_mat(t=at), _rz(deg)))
         log.append(('Video adapters', model))
-    for label, s in sc.top_printed_parts():
-        solid('Printed parts', label, s, 'Printed, black', 'small')
+    for label, s in sc.top_printed_parts():                # pressed by the user, so white (tools/look.json)
+        solid('Printed parts', label, s, 'Printed, white', 'small')
     for label, s in sc.enclosure_bases():
         solid('Printed parts', label[0].upper() + label[1:], s, 'Printed, black', 'small')
     for label, s in sc.cart_shells():
