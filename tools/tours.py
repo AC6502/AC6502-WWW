@@ -30,9 +30,10 @@ The close-ups. Pressing a point opens its stop's panel with a close-up of its pa
 same way as the point: each part's box on its board (its measured body, as above), from the board's underside up to
 the part's measured height (a part under the board, down to its height below), taken into the build's frame by
 tools/scene.py. A stop of a whole board or a zone takes the board's or the zone's box, up to its tallest part. Every
-close-up is seen from the one direction and through the one lens tools/cameras.json's closeup shot gives, and framed on
-the corners of its stop's boxes by tools/assemble.py's frame, as the stills are framed on the build's, so each stop's
-parts fill the same share of their picture, centred, however far they spread. tools/build.py closeups renders them
+close-up is seen through the one lens tools/cameras.json's closeup shot gives, and from its one direction unless the
+stop's closeup gives its own (below), and framed on the corners of its stop's boxes by tools/assemble.py's frame, as
+the stills are framed on the build's, so each stop's parts fill the same share of their picture, centred, however far
+they spread. tools/build.py closeups renders them
 with tools/render_blender.py into work/closeups/<BUILD>/, as <BUILD>-<stop>.png, the stop's title in lower case with
 hyphens for its name. A stop's close-up goes into the site when its picture is there, with its alt from tools/tours.json
 (its closeup's alt); until then the panel shows a placeholder.
@@ -42,6 +43,17 @@ stop's point and the parts it outlines stay as they are, and only the close-up's
 parts. That is for a stop whose parts spread too far for a close-up, as a keyboard of 67 keys across the whole board
 does: its close-up is framed on a few keys instead.
 
+A stop's closeup may also give its own azimuth and elevation, in tools/cameras.json's terms, in place of the closeup
+shot's direction; the lens, the size and the share of the frame stay the shot's, and the framing on the parts is the
+same. That is for a card standing in a slot: its parts face one side, and the camera must look at that face. The
+COB's cards face east, to the right, so the shot's direction from the front left sees only their backs.
+
+The clear tops mirror the studio. Every close-up camera, rendered or not, is checked against tools/look.json's
+softboxes as they would be seen mirrored in a clear top (mirror_margin): rays through a grid across its whole frame,
+reflected off a horizontal plane, must all miss every softbox, as tools/assemble.py's studio_hdr draws it. A box seen
+mirrored veils the black board under the top grey. Each close-up's margin, the angle by which its view misses
+the nearest softbox, is a note.
+
 Faults: a board, a reference or a zone the build doesn't have; a board label used twice and named without its place;
 a point that lands off the machine (on a transparent pixel of the still); two points closer than tools/tours.json's
 press target allows, or a point too near the picture's edge; a still that doesn't match its camera; and a still
@@ -49,9 +61,10 @@ older than the boards' measured data or the plates' data it shows (those changed
 commit the still's sources.json records: render the still again). A still older than a board's PCB file is a note:
 the picture may show old silkscreen, but no part has moved. A close-up is checked the same way, and faults when its
 stop has no alt for it, when it was rendered through a camera other than the one its stop's parts give now (a part
-moved, the parts its close-up is framed on changed, or tools/cameras.json's closeup changed), when it isn't the
-camera's size (a quick
-look rendered smaller), and when it is older than the boards' measured data or the plates' data. Two stops of a build
+moved, the parts its close-up is framed on changed, its closeup's own direction changed, or tools/cameras.json's
+closeup changed), when it isn't the camera's size (a quick look rendered smaller), and when it is older than the
+boards' measured data or the plates' data. A close-up camera whose mirrored view falls inside a softbox is a fault
+whether its picture is rendered yet or not. Two stops of a build
 with the same title are a fault, since their close-ups would share a name. A build with no close-ups yet is a note.
 """
 import json, math, os, re, subprocess, sys
@@ -271,18 +284,66 @@ def placed_stops(name, faults):
     return out
 
 
+def closeup_shot(st):
+    """tools/cameras.json's closeup shot for a stop: its direction the stop's closeup's own azimuth and elevation where
+    it gives them (a card whose parts face away from the shot's own direction), the rest the shot's."""
+    import assemble
+    own = st.get('closeup', {})
+    return dict(assemble.CAMERAS['shots']['closeup'], **{k: own[k] for k in ('azimuth', 'elevation') if k in own})
+
+
 def closeup_cameras(name, placed):
-    """{the stop's slug: its close-up camera}: tools/cameras.json's closeup shot framed on the corners of the boxes of
-    the stop's close-up parts, or of its own parts when its closeup names none, in glTF's frame (tools/assemble.py's
+    """{the stop's slug: its close-up camera}: the stop's closeup shot (closeup_shot) framed on the corners of the boxes
+    of the stop's close-up parts, or of its own parts when its closeup names none, in glTF's frame (tools/assemble.py's
     frame)."""
     import assemble
-    shot = assemble.CAMERAS['shots']['closeup']
     out = {}
     for st, x in zip(DATA['builds'][name]['stops'], placed):
         if x is not None:
             framed = x[2] or x[0]
-            out[slug(st['title'])] = assemble.frame([c for _, _, solids in framed for box in solids for c in box], shot)
+            out[slug(st['title'])] = assemble.frame([c for _, _, solids in framed for box in solids for c in box],
+                                                    closeup_shot(st))
     return out
+
+
+def mirror_margin(cam, n=33):
+    """How far a camera's view mirrored in a clear top stays from the studio's softboxes (tools/look.json): rays through
+    an n by n grid across its frame, corners, edges and middle, reflected off a horizontal plane (the tops are flat),
+    each against each softbox as tools/assemble.py's studio_hdr draws it, a rectangle on the plane that touches the sky
+    at the box's centre, its half size an angle each way from there. A ray's margin is the angle by which it misses the
+    box, along the box's width or its height, whichever is more; negative inside it. The whole frame is sampled, not
+    only its corners: the back box's lower edge, seen mirrored, bows into the middle of the frame's far edge before it
+    reaches a corner. (the least margin in degrees, the softbox's name)."""
+    import assemble
+    import numpy as np
+    pos, target = np.array(cam['position'], float), np.array(cam['target'], float)
+    f = (target - pos) / np.linalg.norm(target - pos)
+    r = np.cross(f, cam.get('up', [0, 1, 0]))
+    r /= np.linalg.norm(r)
+    u = np.cross(r, f)
+    W, H = cam['size']
+    ty = math.tan(math.radians(cam['fov']) / 2)
+    tx = ty * W / H
+    g = np.linspace(-1, 1, n)
+    X, Y = np.meshgrid(g, g)
+    d = f + X[..., None] * tx * r + Y[..., None] * ty * u
+    d = (d / np.linalg.norm(d, axis=-1, keepdims=True)).reshape(-1, 3) * [1, -1, 1]
+    best = (math.inf, None)
+    for b in assemble.LOOK['light']['softboxes']:
+        az, al = math.radians(b['azimuth']), math.radians(b['elevation'])
+        c = np.array([math.cos(al) * math.sin(az), math.sin(al), math.cos(al) * math.cos(az)])
+        right = np.array([math.cos(az), 0, -math.sin(az)])
+        up = np.cross(c, right)
+        z = d @ c
+        front = z > 1e-9
+        if not front.any():
+            continue
+        ax = np.degrees(np.arctan(np.abs(d[front] @ right) / z[front])) - b['size'][0] / 2
+        ay = np.degrees(np.arctan(np.abs(d[front] @ up) / z[front])) - b['size'][1] / 2
+        m = float(np.maximum(ax, ay).min())
+        if m < best[0]:
+            best = (m, b['name'])
+    return best
 
 
 def write_closeup_cameras(name):
@@ -348,6 +409,15 @@ def tour(name):
     # the close-ups: those rendered, each checked against the camera its stop's parts give now
     folder = os.path.join(CLOSEUPS, name)
     want = closeup_cameras(name, placed)
+    # every close-up camera, rendered or not: what it sees mirrored in a clear top must miss the softboxes
+    margins = {k: mirror_margin(c) for k, c in want.items()}
+    for k, (m, box) in margins.items():
+        if m < 0:
+            faults.append(f'{name} close-up {k}: its view mirrored in the clear top falls {-m:.1f}° inside the {box} '
+                          f'softbox (tools/look.json): give its closeup another azimuth or elevation')
+    if margins:
+        notes.append(f'{name}: close-ups mirrored in the clear top miss the softboxes by ' + ', '.join(
+            f'{m:.1f}° ({k}, {box})' for k, (m, box) in margins.items()))
     rec = os.path.join(folder, f'{name}-cameras.json')
     made = json.load(open(rec))['shots'] if os.path.exists(rec) else {}
     if any(os.path.exists(os.path.join(folder, f'{name}-{k}.png')) for k in want):
@@ -379,7 +449,8 @@ def tour(name):
                           f'tools/tours.json')
         if not _same_camera(made.get(k), want[k]):
             faults.append(f'{where}: its close-up was rendered through another camera than its parts give now (they '
-                          f'moved, the parts it is framed on changed, or tools/cameras.json\'s closeup changed): '
+                          f'moved, the parts it is framed on changed, its closeup\'s own direction changed, or '
+                          f'tools/cameras.json\'s closeup changed): '
                           f'python3 tools/build.py closeups {name}')
         elif Image.open(png).size != tuple(want[k]['size']):
             faults.append(f"{where}: its close-up is {Image.open(png).size}, its camera {tuple(want[k]['size'])}: a "

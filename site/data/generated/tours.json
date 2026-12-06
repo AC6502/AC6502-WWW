@@ -131,7 +131,7 @@
     "changed": false
    },
    "6502-WWW": {
-    "commit": "b2a352357994da8ec22b148fae47e84ad0e3c232",
+    "commit": "8a64bf0baa99bff42e6b756c072f4b5afb4aa03b",
     "changed": true
    }
   }
@@ -154,9 +154,14 @@
     "x": 38.25,
     "y": 25.84,
     "closeup": {
-     "file": "",
-     "alt": "",
-     "placeholder": "Close-up render of this stop"
+     "file": "tour/cob-processor-and-memory",
+     "widths": [
+      600,
+      1200
+     ],
+     "width": 1200,
+     "height": 900,
+     "alt": "The cards standing in the right-hand Backplane, seen from the front right with their names printed at their front ends: the CPU, Memory and RAM Cards, then the Storage and RTC Cards nearest, each card's chips mostly hidden by the next, and the Clock Card beyond"
     }
    },
    {
@@ -165,9 +170,14 @@
     "x": 23.9,
     "y": 26.5,
     "closeup": {
-     "file": "",
-     "alt": "",
-     "placeholder": "Close-up render of this stop"
+     "file": "tour/cob-video",
+     "widths": [
+      600,
+      1200
+     ],
+     "width": 1200,
+     "height": 900,
+     "alt": "Close-up of the top of the Video Card, between the Clock Card in front and the Sound Card behind: a memory chip in its socket and the yellow VIDEO jack, with the Sound Card's red jack beyond; the video chip lower down is hidden by the Clock Card"
     }
    },
    {
@@ -176,9 +186,14 @@
     "x": 20.83,
     "y": 14.91,
     "closeup": {
-     "file": "",
-     "alt": "",
-     "placeholder": "Close-up render of this stop"
+     "file": "tour/cob-sound",
+     "widths": [
+      600,
+      1200
+     ],
+     "width": 1200,
+     "height": 900,
+     "alt": "Close-up of the top of the Sound Card, behind the Video Card and the Clock Card: its SID VDD connector and its red and white audio jacks, beyond the Video Card's yellow jack; the sound module lower down is hidden by the cards in front"
     }
    },
    {
@@ -187,9 +202,14 @@
     "x": 47.48,
     "y": 25.84,
     "closeup": {
-     "file": "",
-     "alt": "",
-     "placeholder": "Close-up render of this stop"
+     "file": "tour/cob-storage",
+     "widths": [
+      600,
+      1200
+     ],
+     "width": 1200,
+     "height": 900,
+     "alt": "Close-up of the front end of the Storage Card behind the RTC Card: its name, its address header with a jumper and its LED connector; the CompactFlash socket lower down is hidden by the RTC Card"
     }
    },
    {
@@ -198,9 +218,14 @@
     "x": 43.92,
     "y": 73.98,
     "closeup": {
-     "file": "",
-     "alt": "",
-     "placeholder": "Close-up render of this stop"
+     "file": "tour/cob-keyboard",
+     "widths": [
+      600,
+      1200
+     ],
+     "width": 1200,
+     "height": 900,
+     "alt": "Close-up of the left end of the keyboard in its case: white keys from Q, A and Z, beside dark grey Tab, Caps Lock, Shift, Ctrl, Menu and Alt keys, with the plug of its cable and two port headers behind them"
     }
    },
    {
@@ -209,9 +234,14 @@
     "x": 58.59,
     "y": 28.01,
     "closeup": {
-     "file": "",
-     "alt": "",
-     "placeholder": "Close-up render of this stop"
+     "file": "tour/cob-room-to-grow",
+     "widths": [
+      600,
+      1200
+     ],
+     "width": 1200,
+     "height": 900,
+     "alt": "Close-up of the Backplane Helper: an empty card slot in the middle, the GPIO Card standing in the slot beyond it, the bus ribbon from the Backplane in its header, and the backs of the Backplane's cards at the left"
     }
    }
   ],
@@ -237,7 +267,7 @@
     "changed": false
    },
    "6502-WWW": {
-    "commit": "b2a352357994da8ec22b148fae47e84ad0e3c232",
+    "commit": "8a64bf0baa99bff42e6b756c072f4b5afb4aa03b",
     "changed": true
    }
   }
@@ -260,9 +290,14 @@
     "x": 33.78,
     "y": 42.29,
     "closeup": {
-     "file": "",
-     "alt": "",
-     "placeholder": "Close-up render of this stop"
+     "file": "tour/dev-a-processor-in-software",
+     "widths": [
+      600,
+      1200
+     ],
+     "width": 1200,
+     "height": 900,
+     "alt": "Close-up of the Teensy 4.1, a small green board with a microSD card in its end, plugged into the DEV Board, with the Ethernet socket behind it, a card slot and the ribbon cable in front, and the coin cell holder at the left"
     }
    },
    {
@@ -271,9 +306,14 @@
     "x": 31.36,
     "y": 69.89,
     "closeup": {
-     "file": "",
-     "alt": "",
-     "placeholder": "Close-up render of this stop"
+     "file": "tour/dev-run-stop-and-step",
+     "widths": [
+      600,
+      1200
+     ],
+     "width": 1200,
+     "height": 900,
+     "alt": "Close-up of four small buttons along the front edge of the board, labelled Run/Stop, Step, Clock and Reset, the Reset button with a tall black cap, and a pin header behind them"
     }
    },
    {
@@ -282,9 +322,14 @@
     "x": 40.87,
     "y": 32.7,
     "closeup": {
-     "file": "",
-     "alt": "",
-     "placeholder": "Close-up render of this stop"
+     "file": "tour/dev-in-your-browser",
+     "widths": [
+      600,
+      1200
+     ],
+     "width": 1200,
+     "height": 900,
+     "alt": "Close-up of the Ethernet socket, a silver metal box at the back edge of the board, beside the end of the Teensy with its USB socket"
     }
    },
    {
@@ -293,9 +338,14 @@
     "x": 41.51,
     "y": 70.52,
     "closeup": {
-     "file": "",
-     "alt": "",
-     "placeholder": "Close-up render of this stop"
+     "file": "tour/dev-keyboards-and-controllers",
+     "widths": [
+      600,
+      1200
+     ],
+     "width": 1200,
+     "height": 900,
+     "alt": "Close-up of the USB-C socket for a keyboard or controller, small and silver, at the front edge of the board beside the pin header marked USB HOST"
     }
    },
    {
@@ -304,9 +354,14 @@
     "x": 70.92,
     "y": 54.3,
     "closeup": {
-     "file": "",
-     "alt": "",
-     "placeholder": "Close-up render of this stop"
+     "file": "tour/dev-real-cards",
+     "widths": [
+      600,
+      1200
+     ],
+     "width": 1200,
+     "height": 900,
+     "alt": "Close-up of the Backplane beside the DEV Board: five empty card slots, the ribbon cable from the DEV Board in the bus header at its left, and a second bus header along its back"
     }
    }
   ],
@@ -332,7 +387,7 @@
     "changed": false
    },
    "6502-WWW": {
-    "commit": "b2a352357994da8ec22b148fae47e84ad0e3c232",
+    "commit": "8a64bf0baa99bff42e6b756c072f4b5afb4aa03b",
     "changed": true
    }
   }
@@ -355,9 +410,14 @@
     "x": 38.22,
     "y": 27.84,
     "closeup": {
-     "file": "",
-     "alt": "",
-     "placeholder": "Close-up render of this stop"
+     "file": "tour/kim-processor-and-memory",
+     "widths": [
+      600,
+      1200
+     ],
+     "width": 1200,
+     "height": 900,
+     "alt": "The processor and memory chips, marked W65C02S and HM62256LP-70 on the board, with the ROM in its green lever socket beyond them, the bus header and cartridge slot at the front left, and the end of the breadboards at the right"
     }
    },
    {
@@ -366,9 +426,14 @@
     "x": 71.95,
     "y": 65.01,
     "closeup": {
-     "file": "",
-     "alt": "",
-     "placeholder": "Close-up render of this stop"
+     "file": "tour/kim-keypad",
+     "widths": [
+      600,
+      1200
+     ],
+     "width": 1200,
+     "height": 900,
+     "alt": "Close-up of the keypad: white keys 0 to 9 and A to F, dark grey ESC, INS, DEL, PGUP, PGDN and arrow keys, the display beyond it and the breadboards at the left"
     }
    },
    {
@@ -377,9 +442,14 @@
     "x": 71.95,
     "y": 24.47,
     "closeup": {
-     "file": "",
-     "alt": "",
-     "placeholder": "Close-up render of this stop"
+     "file": "tour/kim-display",
+     "widths": [
+      600,
+      1200
+     ],
+     "width": 1200,
+     "height": 900,
+     "alt": "Close-up of the two-line display, a blue screen on a green board standing on posts, with a small blue trimmer beside it and the first keys of the keypad in the corner"
     }
    },
    {
@@ -388,9 +458,14 @@
     "x": 37.93,
     "y": 64.59,
     "closeup": {
-     "file": "",
-     "alt": "",
-     "placeholder": "Close-up render of this stop"
+     "file": "tour/kim-breadboards",
+     "widths": [
+      600,
+      1200
+     ],
+     "width": 1200,
+     "height": 900,
+     "alt": "Close-up of the breadboards' left end, white boards of holes with red and blue rails, and the black header strip along their back edge, with the computer's chips beyond"
     }
    },
    {
@@ -399,9 +474,14 @@
     "x": 55.77,
     "y": 15.45,
     "closeup": {
-     "file": "",
-     "alt": "",
-     "placeholder": "Close-up render of this stop"
+     "file": "tour/kim-serial-port",
+     "widths": [
+      600,
+      1200
+     ],
+     "width": 1200,
+     "height": 900,
+     "alt": "Close-up of the serial port, a black D-sub socket at the back edge of the board, with the R6551AP serial chip in front of it, the ROM in its green lever socket at the left and a corner of the display at the top right"
     }
    },
    {
@@ -410,9 +490,14 @@
     "x": 19.95,
     "y": 33.66,
     "closeup": {
-     "file": "",
-     "alt": "",
-     "placeholder": "Close-up render of this stop"
+     "file": "tour/kim-expansion",
+     "widths": [
+      600,
+      1200
+     ],
+     "width": 1200,
+     "height": 900,
+     "alt": "Close-up of the left edge of the board: the bus header, its pins labelled from GND and A0 to VCC, and the cartridge slot beside it, with the power switch and socket behind and the processor beyond"
     }
    }
   ],
@@ -438,7 +523,7 @@
     "changed": false
    },
    "6502-WWW": {
-    "commit": "b2a352357994da8ec22b148fae47e84ad0e3c232",
+    "commit": "8a64bf0baa99bff42e6b756c072f4b5afb4aa03b",
     "changed": true
    }
   }
@@ -461,9 +546,14 @@
     "x": 50.0,
     "y": 31.27,
     "closeup": {
-     "file": "",
-     "alt": "",
-     "placeholder": "Close-up render of this stop"
+     "file": "tour/vcs-processor-and-memory",
+     "widths": [
+      600,
+      1200
+     ],
+     "width": 1200,
+     "height": 900,
+     "alt": "The processor and memory chips behind the ROM in its green lever socket, with the cartridge standing in its slot beyond them and the joysticks' ribbon cables at the right"
     }
    },
    {
@@ -472,9 +562,14 @@
     "x": 50.0,
     "y": 22.73,
     "closeup": {
-     "file": "",
-     "alt": "",
-     "placeholder": "Close-up render of this stop"
+     "file": "tour/vcs-cartridges",
+     "widths": [
+      600,
+      1200
+     ],
+     "width": 1200,
+     "height": 900,
+     "alt": "Close-up of a cartridge in a plain dark grey shell, standing in its slot in the middle of the board, with the video and sound modules, marked PICO9918 and ARMSID, beside it"
     }
    },
    {
@@ -483,9 +578,14 @@
     "x": 64.43,
     "y": 30.94,
     "closeup": {
-     "file": "",
-     "alt": "",
-     "placeholder": "Close-up render of this stop"
+     "file": "tour/vcs-video",
+     "widths": [
+      600,
+      1200
+     ],
+     "width": 1200,
+     "height": 900,
+     "alt": "Close-up of the video chip, a black module marked PICO9918 in a socket, with the sound module marked ARMSID beside it and the blue VGA socket beyond the cartridge at the top left"
     }
    },
    {
@@ -494,9 +594,14 @@
     "x": 76.39,
     "y": 21.81,
     "closeup": {
-     "file": "",
-     "alt": "",
-     "placeholder": "Close-up render of this stop"
+     "file": "tour/vcs-sound",
+     "widths": [
+      600,
+      1200
+     ],
+     "width": 1200,
+     "height": 900,
+     "alt": "Close-up of the sound chip, a black module marked ARMSID in a socket, with the red and white audio jacks at the back edge of the board and the video module in front of it"
     }
    },
    {
@@ -505,9 +610,14 @@
     "x": 34.09,
     "y": 83.06,
     "closeup": {
-     "file": "",
-     "alt": "",
-     "placeholder": "Close-up render of this stop"
+     "file": "tour/vcs-joysticks",
+     "widths": [
+      600,
+      1200
+     ],
+     "width": 1200,
+     "height": 900,
+     "alt": "Close-up of one joystick board in its case: four small buttons in a diamond for the D-pad at the left, four more at the right, a row of eight red LEDs, and the ribbon cable in its port"
     }
    },
    {
@@ -516,9 +626,14 @@
     "x": 68.7,
     "y": 78.33,
     "closeup": {
-     "file": "",
-     "alt": "",
-     "placeholder": "Close-up render of this stop"
+     "file": "tour/vcs-your-own-experiments",
+     "widths": [
+      600,
+      1200
+     ],
+     "width": 1200,
+     "height": 900,
+     "alt": "Close-up of the joystick board's row of eight red LEDs, each with its resistor, the second port behind them, and the joystick's buttons in front"
     }
    }
   ],
@@ -544,7 +659,7 @@
     "changed": false
    },
    "6502-WWW": {
-    "commit": "b2a352357994da8ec22b148fae47e84ad0e3c232",
+    "commit": "8a64bf0baa99bff42e6b756c072f4b5afb4aa03b",
     "changed": true
    }
   }

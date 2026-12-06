@@ -128,10 +128,14 @@ each point's `x` and `y` in percent across and down the picture, into
 
 Each stop's panel shows a close-up of its parts. Its camera isn't placed by
 hand either: it is framed on the stop's parts, from the same data, all from
-the one direction, so every close-up looks the same way at its parts. A stop
+the one direction unless a stop gives its own (below), so the close-ups look
+the same way at their parts. A stop
 whose parts spread too wide for a close-up, such as the ACE's keyboard, names
 a few of them under its `closeup` (`"parts"`, in the same form as the
 stop's), and the close-up is framed on those; its point stays where it was.
+A card standing in a slot has its parts on one face, so its stop's `closeup`
+can also give an `azimuth` and an `elevation` to look at that face, as the
+COB's cards are seen from the front right.
 `python3 tools/build.py closeups ACE` renders the ACE's (about a minute and a half
 each), and `build.py tours` then makes their web copies into
 `public/img/tour/` (`ace-video-1200.webp` and so on) and puts each into its
