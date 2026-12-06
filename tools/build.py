@@ -6,22 +6,27 @@
   build.py previews [BUILD ...] [--out DIR]
                                a 3/4 view and a top view of each build with cables (or those named), rendered by KiCad,
                                into work/previews/ or DIR
-  build.py check [hardware|cables]
+  build.py check [hardware|printed|cables]
                                hardware: every plate's hardware placed piece by piece against its mounting drawing's
                                counts, in all seven builds, and each enclosure's in the builds against its base's
-                               drawing's count; cables: each modelled cable fitted against its build, no overlap
-                               allowed. Both with no name. Exit 1 on any fault.
+                               drawing's count; printed: every printed part a top's data calls for (a Reset Button, a
+                               joystick's Buttons and D-pad) placed on its switch, through its hole without touching
+                               the top and standing above it; cables: each modelled cable fitted against its build, no
+                               overlap allowed. All three with no name. Exit 1 on any fault.
   build.py assemble [BUILD ...]
                                work/assembly/<BUILD>/<BUILD>.glb: the build as one 3D model, every part a named node, with
                                work/assembly/studio.hdr, the renders' light (tools/assemble.py): ACE, COB, DEV, KIM, VCS
   build.py cameras [BUILD ...]  work/assembly/<BUILD>/cameras.json again from its GLB, after tools/cameras.json changes
-  build.py closeups [BUILD ...] [--samples N] [--all]
+  build.py closeups [BUILD ...] [--samples N] [--all] [--option NAME] [--stops SLUG,...] [--out DIR]
                                the tour's close-ups: each stop's camera framed on its parts from the boards' data
                                (tools/tours.py), into work/closeups/<BUILD>/cameras.json, and rendered through it by
-                               Blender (tools/render_blender.py) from the build's GLB, into work/closeups/<BUILD>/: only
-                               the stops with no close-up yet or whose camera changed, every stop when the close-ups are
-                               older than the boards' data, or with --all; 512 samples unless --samples says otherwise.
-                               build.py tours then puts them into the site.
+                               Blender (tools/render_blender.py) from the build's GLB, or from the variant of it a
+                               stop's closeup asks for (a COB card lifted, or alone in its Backplane), into
+                               work/closeups/<BUILD>/: only the stops with no close-up yet or whose camera or variant
+                               changed, every stop when the close-ups are older than the boards' data, or with --all;
+                               512 samples unless --samples says otherwise. build.py tours then puts them into the site.
+                               A trial, into DIR/<BUILD>/ only: --option NAME renders each stop that gives that option
+                               with it, and --stops the stops named (their slugs, as video), every one of them.
   build.py tours [BUILD ...] [--preview DIR]
                                the landing page's tour (tools/tours.py): each stop of tools/tours.json placed on the
                                build's top still (work/stills/) from the boards' data, into site/data/generated/tours.json,
@@ -34,7 +39,7 @@
 Every folder it writes gets a sources.json: what it made and the commit of each KiCad repository it was made from.
 It runs under 6502-ACE's Python environment, which has build123d (tools/repos.py says where).
 """
-import os, sys, time
+import json, os, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import repos
 
@@ -101,41 +106,64 @@ def assemble(names):
         print(f'{out}: {os.path.getsize(out) / 1e6:.1f} MB ({time.time() - t:.0f} s)')
 
 
-def closeups(names, samples, every=False):
+def closeups(names, samples, every=False, option=None, only=None, out=None):
     """Each build's close-ups: their cameras from tools/tours.py, and those due (tools/tours.py's closeups_due, or all
-    of them with every) rendered in one Blender run (the GLB is read once)."""
-    import subprocess, tours
+    of them with every) rendered in one Blender run for each GLB they're rendered from (the GLB is read once): the
+    build's own, or a variant of it a stop's closeup asks for (a card lifted, or left alone in its Backplane:
+    tools/assemble.py's variant_glb, made once and kept). A trial: option, the option to use in each stop that gives
+    it; only, the stops to render (their slugs), every one of them; out, the folder they go in, never
+    work/closeups/."""
+    import subprocess, assemble, tours
     ok = True
+    trial = bool(option or only or out)
     for name in names or list(tours.DATA['builds']):
         glb = os.path.join(repos.WORK, 'assembly', name, f'{name}.glb')
         if not os.path.exists(glb):
             raise SystemExit(f'No {glb}: python3 tools/build.py assemble {name} first')
-        path, shots, faults = tours.write_closeup_cameras(name)
+        folder = os.path.join(out, name) if trial and out else None
+        if trial and not folder:
+            raise SystemExit('closeups: a trial (--option or --stops) needs --out DIR, so it never replaces a close-up')
+        path, shots, faults = tours.write_closeup_cameras(name, option, folder)
         for f in faults:
             print('FAULT', f)
         if faults:
             ok = False
             continue
         folder = os.path.dirname(path)
-        due = {k: 'all asked for' for k in shots} if every else tours.closeups_due(name, shots)
+        if only:
+            missing = [k for k in only if k not in shots]
+            if missing:
+                raise SystemExit(f"{name}: no stop {', '.join(missing)} ({', '.join(shots)})")
+        due = {k: 'all asked for' for k in shots if not only or k in only} if every or trial else \
+            tours.closeups_due(name, shots)
         for k, why in due.items():
             print(f'  {k}: {why}')
         if not due:
             print(f'{name}: every close-up is up to date ({folder})')
             continue
+        cams = json.load(open(path))['shots']
+        runs = {}                                     # the GLB each is rendered from: the build's, or a variant's
+        for k in due:
+            v = cams[k].get('variant')
+            runs.setdefault(json.dumps(v, sort_keys=True) if v else '', []).append(k)
         t = time.time()
-        r = subprocess.run([repos.BLENDER, '-b', '--python-exit-code', '1', '-P',
-                            os.path.join(os.path.dirname(os.path.abspath(__file__)), 'render_blender.py'), '--', name,
-                            '--cameras', path, '--shots', ','.join(due), '--out', folder, '--name', name,
-                            '--samples', str(samples), '--fade', 'no'], capture_output=True, text=True)
-        # Blender's own progress is long; its lines from render_blender.py are the ones worth showing
-        for line in r.stdout.splitlines():
-            if line.startswith('imported in') or any(line.startswith(f'{k}: ') for k in due):
-                print(f'  {line}')
-        if r.returncode:
-            print(r.stdout[-3000:], r.stderr[-3000:])
-            raise SystemExit(f'{name}: Blender failed')
-        repos.record(folder, [f'{name}-{k}.png' for k in shots] + [f'{name}-cameras.json', f'{name}-times.json'])
+        for key, ks in runs.items():
+            src = assemble.variant_glb(name, json.loads(key)) if key else glb
+            if key:
+                print(f'  {", ".join(ks)}: from {os.path.relpath(src, repos.WWW)}')
+            r = subprocess.run([repos.BLENDER, '-b', '--python-exit-code', '1', '-P',
+                                os.path.join(os.path.dirname(os.path.abspath(__file__)), 'render_blender.py'), '--', name,
+                                '--cameras', path, '--shots', ','.join(ks), '--out', folder, '--name', name,
+                                '--samples', str(samples), '--fade', 'no', '--glb', src], capture_output=True, text=True)
+            # Blender's own progress is long; its lines from render_blender.py are the ones worth showing
+            for line in r.stdout.splitlines():
+                if line.startswith('imported in') or any(line.startswith(f'{k}: ') for k in ks):
+                    print(f'  {line}')
+            if r.returncode:
+                print(r.stdout[-3000:], r.stderr[-3000:])
+                raise SystemExit(f'{name}: Blender failed')
+        repos.record(folder, [f'{name}-{k}.png' for k in (due if trial else shots)] +
+                     [f'{name}-cameras.json', f'{name}-times.json'])
         print(f'{name}: {len(due)} of {len(shots)} close-ups rendered into {folder} ({time.time() - t:.0f} s)')
     return ok
 
@@ -160,6 +188,17 @@ def check(what):
             print('FAULT', x)
         bad += len(f)
         print(f'enclosures: {n} in the builds, {len(f)} faults')
+    if what in (None, 'printed'):
+        import scene
+        n, f = 0, []
+        for repo, plate, build, name in BUILDS:
+            sc = scene.load(repo, plate, build)
+            n += len(sc.top_printed()[0])
+            f += [f'{name}: {x}' for x in sc.top_printed_faults()]
+        for x in f:
+            print('FAULT', x)
+        bad += len(f)
+        print(f'printed parts in the tops: {n} placed in the {len(BUILDS)} builds, {len(f)} faults')
     if what in (None, 'cables'):
         import cables as cb
         modelled = [c for c in cb.cables() if c.get('model')]
@@ -209,10 +248,13 @@ def main(args):
     elif cmd == 'closeups':
         samples, every = 512, '--all' in rest
         rest = [r for r in rest if r != '--all']
-        if '--samples' in rest:
-            i = rest.index('--samples')
-            samples, rest = int(rest[i + 1]), rest[:i] + rest[i + 2:]
-        return closeups(rest, samples, every)
+        opts = {}
+        for flag in ('--samples', '--option', '--stops', '--out'):
+            if flag in rest:
+                i = rest.index(flag)
+                opts[flag], rest = rest[i + 1], rest[:i] + rest[i + 2:]
+        return closeups(rest, int(opts.get('--samples', samples)), every, opts.get('--option'),
+                        opts['--stops'].split(',') if '--stops' in opts else None, opts.get('--out'))
     elif cmd == 'tours':
         import tours
         out = None

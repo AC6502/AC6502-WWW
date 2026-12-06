@@ -9,7 +9,7 @@ board is KiCad's own STEP of it, from its repository's CAD/Models/, placed by th
 (an upright card through a STEP file that holds it turned, tools/stepfile.py's wrap). Everything else is written as
 STEP into the work folder: the plate's three layers in their colours, the tops and enclosure tops as clear acrylic,
 the printed parts (the pico9918's video adapter's holder among them, with the adapter's own model from the KiCad
-repository), the hardware (tools/hardware.py's pieces, each model once), the breadboards (the KiCad repository's
+repository, and the buttons in the tops' holes), the hardware (tools/hardware.py's pieces, each model once), the breadboards (the KiCad repository's
 model), the enclosures' bases, and the build's cables (tools/cables.py).
 """
 import json, math, os, shutil, subprocess, sys, tempfile
@@ -51,7 +51,8 @@ def models(sc, work, cables_dir, cable_ids):
     if tops:
         one('tops', [(l, s, COLOURS['acrylic'], None) for l, s in tops], 0.35)
     adapters = sc.video_adapters()
-    one('printed parts', [(l, s, COLOURS['printed'], None) for l, s in sc.printed_parts() + sc.enclosure_bases()] +
+    one('printed parts', [(l, s, COLOURS['printed'], None) for l, s in sc.printed_parts() + sc.top_printed_parts() +
+                          sc.enclosure_bases() + sc.cart_shells()] +
         [(l, s, COLOURS['printed'], None) for l, s, *_ in adapters])
     for _, _, path, at, deg in adapters:
         out.append((path, at, deg, None))

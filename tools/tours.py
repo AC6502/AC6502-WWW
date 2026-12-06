@@ -8,8 +8,10 @@ site/) for the web copies of the stills.
                               points, their parts' outlines and titles drawn on it, and a contact sheet of them all,
                               and for a build with close-ups a contact sheet of those, each with its stop's number and
                               title. Returns the faults; nothing is written when there are any.
-  write_closeup_cameras(name) work/closeups/<BUILD>/cameras.json, each stop's close-up camera (below), which
-                              tools/build.py closeups writes and renders. Returns (its path, the shots, faults).
+  write_closeup_cameras(name, option=None, folder=None)
+                              work/closeups/<BUILD>/cameras.json, each stop's close-up camera (below), which
+                              tools/build.py closeups writes and renders; with option, a trial of that option of each
+                              stop that gives it, into folder. Returns (its path, the shots, faults).
   closeups_due(name, shots)   which of those shots to render: each with no picture yet, or one rendered through
                               another camera or at another size; all of them when the close-ups are older than the
                               boards' data.
@@ -48,6 +50,15 @@ shot's direction; the lens, the size and the share of the frame stay the shot's,
 same. That is for a card standing in a slot: its parts face one side, and the camera must look at that face. The
 COB's cards face east, to the right, so the shot's direction from the front left sees only their backs.
 
+A card's chips can still be hidden by the card in front of it, 16.5 mm away in the next slot. A stop's closeup may
+give options, other close-ups of the stop, and name the one it uses (option); each is rendered from a variant of the
+build made for it (tools/scene.py's _varied, kept by tools/assemble.py's variant_glb), and only its close-up: the
+stop's point and the stills stay the build's own. An option's lift (mm) raises each card it is framed on out of its
+slot, and its alone leaves out every other card in the same Backplanes. lift_needed works out how far a card must
+rise for every part on its face to clear the cards in front of it, seen from its close-up's direction, and a lift
+short of that is a fault. Every option's camera is checked against the softboxes, used or not, so whichever is picked
+is ready, and the variant is part of the close-up's camera: changing the option makes the close-up out of date.
+
 The clear tops mirror the studio. Every close-up camera, rendered or not, is checked against tools/look.json's
 softboxes as they would be seen mirrored in a clear top (mirror_margin): rays through a grid across its whole frame,
 reflected off a horizontal plane, must all miss every softbox, as tools/assemble.py's studio_hdr draws it. A box seen
@@ -61,8 +72,8 @@ older than the boards' measured data or the plates' data it shows (those changed
 commit the still's sources.json records: render the still again). A still older than a board's PCB file is a note:
 the picture may show old silkscreen, but no part has moved. A close-up is checked the same way, and faults when its
 stop has no alt for it, when it was rendered through a camera other than the one its stop's parts give now (a part
-moved, the parts its close-up is framed on changed, its closeup's own direction changed, or tools/cameras.json's
-closeup changed), when it isn't the camera's size (a quick look rendered smaller), and when it is older than the
+moved, the parts its close-up is framed on changed, its closeup's own direction or option changed, or
+tools/cameras.json's closeup changed), when it isn't the camera's size (a quick look rendered smaller), and when it is older than the
 boards' measured data or the plates' data. A close-up camera whose mirrored view falls inside a softbox is a fault
 whether its picture is rendered yet or not. Two stops of a build
 with the same title are a fault, since their close-ups would share a name. A build with no close-ups yet is a note.
@@ -263,13 +274,109 @@ def slug(title):
     return re.sub(r'[^a-z0-9]+', '-', title.lower()).strip('-')
 
 
-def placed_stops(name, faults):
+def closeup_spec(st, option=None):
+    """A stop's closeup as it is used: its own keys, or with the option it names ('option', one of its 'options') put
+    over them; option, when given, names the one to use instead (a trial of an option the stop doesn't use yet), and a
+    stop without that option keeps its own. An option's close-up is another picture, so its parts and its alt are the
+    option's own, or none (framed on the stop's parts; no alt until it's rendered and looked at); its azimuth and
+    elevation are the closeup's unless it gives its own. 'options' and 'option' themselves are left out."""
+    c = st.get('closeup', {})
+    use = option if option and option in c.get('options', {}) else c.get('option')
+    out = {k: v for k, v in c.items() if k not in ('options', 'option')}
+    if use:
+        if use not in c.get('options', {}):
+            raise SystemExit(f"tools/tours.json: {st['title']}'s closeup uses option {use!r}, which it doesn't give")
+        out = {k: v for k, v in out.items() if k not in ('parts', 'alt')}
+        out.update(c['options'][use])
+        out['_option'] = use
+    return out
+
+
+def _slot_cards(name):
+    """{label: (the board it stands in, which of that name)} of every card scene.json stands in a slot in the build."""
+    import assemble, scene
+    repo, _, build = assemble.BUILDS[name]
+    return {e.get('label') or e['board']: (e['place']['board'], e['place'].get('n', 1))
+            for e in scene.DATA['builds'].get(f'{repo}|{build}', {}).get('boards', []) if e['place']['how'] == 'slot'}
+
+
+def variant_of(name, st, spec):
+    """The variant of the build (tools/scene.py's _varied) a stop's close-up is rendered from, or None: its closeup's
+    'lift' (mm) raises each card the close-up is framed on that far out of its slot; its 'alone' leaves out every other
+    card standing in the same Backplanes, so nothing stands between the camera and the card's face."""
+    if not spec.get('lift') and not spec.get('alone'):
+        return None
+    cards = _slot_cards(name)
+    mine = [e['board'] for e in (spec.get('parts') or st['parts']) if e['board'] in cards]
+    if not mine:
+        raise SystemExit(f"tools/tours.json: {st['title']}'s close-up lifts or leaves alone a card, but names none")
+    v = {}
+    if spec.get('lift'):
+        v['lift'] = {c: spec['lift'] for c in mine}
+    if spec.get('alone'):
+        hosts = {cards[c] for c in mine}
+        v['leave_out'] = sorted(c for c, h in cards.items() if h in hosts and c not in mine)
+    return v
+
+
+def lift_needed(name, st, option):
+    """How far a stop's cards must be lifted (mm) for every part on their faces to clear, seen from its close-up's
+    direction, the top edge of each other card standing between them and the camera; the edge's own fingers, which
+    stay behind the card in front, aside. A part's box is taken on the card's face (its parts' heights aren't measured
+    on a card read from its PCB file), and a ray from each corner towards the camera must pass over every other card's
+    back face. The stop's own cards are lifted together, so they aren't counted as each other's blockers."""
+    import assemble, scene
+    repo, plate, build = assemble.BUILDS[name]
+    spec = closeup_spec(st, option)
+    shot = closeup_shot(st, option)
+    a, e = math.radians(shot['azimuth']), math.radians(shot['elevation'])
+    v = (math.cos(e) * math.sin(a), -math.cos(e) * math.cos(a), math.sin(e))    # towards the camera, the scene's frame
+    cards = _slot_cards(name)
+    bds = boards(scene.load(repo, plate, build))
+    mine = [c['board'] for c in (spec.get('parts') or st['parts']) if c['board'] in cards]
+    walls = []
+    for c in cards:
+        if c in mine:
+            continue
+        q = bds[c]
+        n = q.vec(0, 0, 1)                                   # the card's front, the way its parts face
+        pts = [q.to(x, y, -q.thickness) for x, y in q.data['outlines'][0]]
+        walls.append((n, pts[0], pts + [q.to(x, y, 0) for x, y in q.data['outlines'][0]]))
+    need = 0.0
+    for c in mine:
+        q = bds[c]
+        edge = q.data['edge_box'][3]
+        for p in q.data['parts']:
+            b = _part_box(p)
+            if b is None or b[3] > edge - 8:                 # the card edge's fingers
+                continue
+            for P in (q.to(x, y, 0) for x in (b[0], b[2]) for y in (b[1], b[3])):
+                for n, back, outline in walls:
+                    dv = sum(i * j for i, j in zip(n, v))
+                    if abs(dv) < 1e-9:
+                        continue
+                    t = sum(i * (j - k) for i, j, k in zip(n, back, P)) / dv
+                    if t <= 0:
+                        continue
+                    hit = [P[i] + t * v[i] for i in range(3)]
+                    # inside the card's box (both its faces), up to its top, which is what the lift must clear
+                    if not all(min(o[i] for o in outline) - 1e-6 <= hit[i] <= max(o[i] for o in outline) + 1e-6
+                               for i in (0, 1)):
+                        continue
+                    need = max(need, max(o[2] for o in outline) - hit[2])
+    return need
+
+
+def placed_stops(name, faults, option=None):
     """Each stop of the build's tour with its parts, its anchor and its close-up's own parts placed (place above):
-    (parts, anchor or None, close-up parts or None), or None for a stop that names something the build hasn't, with
-    its fault."""
+    (parts, anchor or None, close-up parts or None, the close-up's variant or None), or None for a stop that names
+    something the build hasn't, with its fault. The stop's point and parts are placed in the build as its stills
+    show it; the close-up's parts in the variant its closeup asks for (variant_of), where a lifted card's parts are
+    higher. option: an option to use in place of each stop's own (closeup_spec)."""
     import assemble, scene
     repo, plate, build = assemble.BUILDS[name]
     bds = boards(scene.load(repo, plate, build))
+    varied = {}
     out, titles = [], [st['title'] for st in DATA['builds'][name]['stops']]
     for i, st in enumerate(DATA['builds'][name]['stops'], 1):
         where = f"{name} stop {i} ({st['title']})"
@@ -277,32 +384,43 @@ def placed_stops(name, faults):
             faults.append(f'{where}: another stop has the same title, so their close-ups would share a name')
         parts = [place(e, bds, faults, where) for e in st['parts']]
         anchor = place(st['anchor'], bds, faults, where + ', anchor') if 'anchor' in st else None
-        own = st.get('closeup', {}).get('parts')
-        framed = [place(e, bds, faults, where + ', close-up') for e in own] if own else None
+        spec = closeup_spec(st, option)
+        v = variant_of(name, st, spec)
+        on = bds
+        if v:
+            key = json.dumps(v, sort_keys=True)
+            if key not in varied:
+                varied[key] = boards(scene.load(repo, plate, build, v))
+            on = varied[key]
+        own = spec.get('parts') or (st['parts'] if v else None)
+        framed = [place(e, on, faults, where + ', close-up') for e in own] if own else None
         bad = any(x is None for x in parts + (framed or [])) or ('anchor' in st and anchor is None)
-        out.append(None if bad else (parts, anchor, framed))
+        out.append(None if bad else (parts, anchor, framed, v))
     return out
 
 
-def closeup_shot(st):
+def closeup_shot(st, option=None):
     """tools/cameras.json's closeup shot for a stop: its direction the stop's closeup's own azimuth and elevation where
     it gives them (a card whose parts face away from the shot's own direction), the rest the shot's."""
     import assemble
-    own = st.get('closeup', {})
+    own = closeup_spec(st, option)
     return dict(assemble.CAMERAS['shots']['closeup'], **{k: own[k] for k in ('azimuth', 'elevation') if k in own})
 
 
-def closeup_cameras(name, placed):
+def closeup_cameras(name, placed, option=None):
     """{the stop's slug: its close-up camera}: the stop's closeup shot (closeup_shot) framed on the corners of the boxes
     of the stop's close-up parts, or of its own parts when its closeup names none, in glTF's frame (tools/assemble.py's
-    frame)."""
+    frame). A close-up rendered from a variant of the build carries it as the camera's 'variant', so a changed option
+    makes the close-up out of date as a moved camera does."""
     import assemble
     out = {}
     for st, x in zip(DATA['builds'][name]['stops'], placed):
         if x is not None:
             framed = x[2] or x[0]
-            out[slug(st['title'])] = assemble.frame([c for _, _, solids in framed for box in solids for c in box],
-                                                    closeup_shot(st))
+            cam = assemble.frame([c for _, _, solids in framed for box in solids for c in box], closeup_shot(st, option))
+            if x[3]:
+                cam['variant'] = x[3]
+            out[slug(st['title'])] = cam
     return out
 
 
@@ -346,17 +464,18 @@ def mirror_margin(cam, n=33):
     return best
 
 
-def write_closeup_cameras(name):
-    """work/closeups/<name>/cameras.json: the close-ups' cameras, in the form tools/render_blender.py reads (the table's
-    height from the build's own cameras.json, for the shadow catcher). (its path, the shots' names, faults)."""
+def write_closeup_cameras(name, option=None, folder=None):
+    """work/closeups/<name>/cameras.json (or folder's): the close-ups' cameras, in the form tools/render_blender.py
+    reads (the table's height from the build's own cameras.json, for the shadow catcher); with option, each stop that
+    gives that option uses it (a trial). (its path, the shots' names, faults)."""
     if name not in DATA['builds']:
         raise SystemExit(f"No tour for {name!r}: {', '.join(DATA['builds'])}")
     faults = []
-    shots = closeup_cameras(name, placed_stops(name, faults))
+    shots = closeup_cameras(name, placed_stops(name, faults, option), option)
     if faults:
         return None, [], faults
     table = json.load(open(os.path.join(repos.WORK, 'assembly', name, 'cameras.json')))['table']
-    folder = os.path.join(CLOSEUPS, name)
+    folder = folder or os.path.join(CLOSEUPS, name)
     os.makedirs(folder, exist_ok=True)
     path = os.path.join(folder, 'cameras.json')
     with open(path, 'w') as f:
@@ -387,7 +506,9 @@ def closeups_due(name, shots):
 
 
 def _same_camera(a, b):
-    return bool(a) and a['size'] == b['size'] and a['fov'] == b['fov'] and \
+    """Whether a close-up was rendered through camera b: its place, aim, lens and size, and the variant of the build it
+    was rendered from (a card lifted, or its neighbours left out), which a camera alone doesn't show."""
+    return bool(a) and a['size'] == b['size'] and a['fov'] == b['fov'] and a.get('variant') == b.get('variant') and \
         max(abs(x - y) for k in ('position', 'target') for x, y in zip(a[k], b[k])) < 1e-6
 
 
@@ -418,6 +539,31 @@ def tour(name):
     if margins:
         notes.append(f'{name}: close-ups mirrored in the clear top miss the softboxes by ' + ', '.join(
             f'{m:.1f}° ({k}, {box})' for k, (m, box) in margins.items()))
+    # the options a stop's closeup gives but doesn't use yet are checked too, so whichever is picked is ready
+    for opt in sorted({o for st in spec['stops'] for o in st.get('closeup', {}).get('options', {})}):
+        have = [slug(st['title']) for st in spec['stops'] if opt in st.get('closeup', {}).get('options', {})]
+        cams = closeup_cameras(name, placed_stops(name, faults, opt), opt)
+        m_ = {k: mirror_margin(cams[k]) for k in have if k in cams}
+        for k, (m, box) in m_.items():
+            if m < 0:
+                faults.append(f'{name} close-up {k}, option {opt}: its view mirrored in the clear top falls {-m:.1f}° '
+                              f'inside the {box} softbox (tools/look.json): give the option another azimuth or elevation')
+        notes.append(f'{name}: option {opt}\'s close-ups mirrored in the clear top miss the softboxes by ' + ', '.join(
+            f'{m:.1f}° ({k}, {box})' for k, (m, box) in m_.items()))
+    # a lifted card must clear the cards in front of it, from its close-up's direction, whether the option is used yet
+    # or not
+    for st in spec['stops']:
+        for opt in [None] + sorted(st.get('closeup', {}).get('options', {})):
+            c = closeup_spec(st, opt)
+            if opt and c.get('_option') != opt or not c.get('lift'):
+                continue
+            need = lift_needed(name, st, opt)
+            what = f"{name} close-up {slug(st['title'])}" + (f', option {opt}' if opt else '')
+            if c['lift'] + 1e-6 < need:
+                faults.append(f"{what}: lifted {c['lift']:g} mm, but its parts clear the cards in front of it only from "
+                              f"{need:.1f} mm, seen from its direction")
+            else:
+                notes.append(f"{what}: lifted {c['lift']:g} mm, {need:.1f} needed")
     rec = os.path.join(folder, f'{name}-cameras.json')
     made = json.load(open(rec))['shots'] if os.path.exists(rec) else {}
     if any(os.path.exists(os.path.join(folder, f'{name}-{k}.png')) for k in want):
@@ -429,7 +575,7 @@ def tour(name):
         if x is None:
             continue
         where = f"{name} stop {i} ({st['title']})"
-        parts, anchor, _ = x
+        parts, anchor, _, _ = x
         X, Y = anchor[0] if anchor else (sum(m[0] for m, _, _ in parts) / len(parts), sum(m[1] for m, _, _ in parts) / len(parts))
         u, v = p(X, Y)
         if not (0 <= u < W and 0 <= v < H) or alpha[int(v), int(u)] < 250:
@@ -443,14 +589,15 @@ def tour(name):
         if not os.path.exists(png):
             missing.append(st['title'])
             continue
-        alt = st.get('closeup', {}).get('alt')
+        alt = closeup_spec(st).get('alt')
         if not alt:
             faults.append(f'{where}: it has a close-up, {os.path.relpath(png, repos.WWW)}, but no closeup alt in '
-                          f'tools/tours.json')
+                          f'tools/tours.json' + (f" for its option {closeup_spec(st)['_option']}"
+                                                 if '_option' in closeup_spec(st) else ''))
         if not _same_camera(made.get(k), want[k]):
             faults.append(f'{where}: its close-up was rendered through another camera than its parts give now (they '
-                          f'moved, the parts it is framed on changed, its closeup\'s own direction changed, or '
-                          f'tools/cameras.json\'s closeup changed): '
+                          f'moved, the parts it is framed on changed, its closeup\'s own direction or option changed, '
+                          f'or tools/cameras.json\'s closeup changed): '
                           f'python3 tools/build.py closeups {name}')
         elif Image.open(png).size != tuple(want[k]['size']):
             faults.append(f"{where}: its close-up is {Image.open(png).size}, its camera {tuple(want[k]['size'])}: a "

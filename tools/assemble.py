@@ -4,6 +4,9 @@ made from. Needs build123d (repos.use_venv) and KiCad 10.
   assemble(name)    work/assembly/<name>/<name>.glb and its sources.json, from tools/scene.py's Scene of the build;
                     work/assembly/<name>/cameras.json, tools/cameras.json's shots framed on it, and the table's height;
                     work/assembly/studio.hdr, the light tools/look.json describes, which every renderer uses
+  variant_glb(name, variant)
+                    a variant of the build for one tour close-up (a card lifted out of its slot, or the cards beside
+                    it left out), kept in work/assembly/<name>/variants/ and made again only when it's out of date
 
 What goes in, each a named node under the build's root, placed as tools/scene.py places it:
   Boards            each board, as KiCad exports it (kicad-cli pcb export glb), with its parts' models, pads, solder mask
@@ -12,8 +15,10 @@ What goes in, each a named node under the build's root, placed as tools/scene.py
                     ACE SD Adapter Top on its Bottom) by STACKED below
   Plate             the plate's layers, from its data (Tools/cad/plate.py), in their colours
   Tops              each board's clear acrylic top, from its data
-  Printed parts     the Corners and the parts the plate's data outlines, the video adapter's holder, the Reset Button
-                    in its top's hole over the reset switch, an enclosure's base on the table, and a cart's shell
+  Printed parts     the Corners and the parts the plate's data outlines, the video adapter's holder, the parts a top's
+                    data calls for in its holes and openings (tools/scene.py's top_printed: the Reset Buttons, and a
+                    joystick's Buttons and D-pad in its enclosure's top), an enclosure's base on the table, and a
+                    cart's shell
   Video adapters    the pico9918's adapter (the KiCad repository's model) in its holder
   Hardware          every nylon piece and rubber foot tools/hardware.py places, a mesh for each kind used many times
   Enclosure hardware  what holds each enclosure together, as its base's drawing counts it (tools/scene.py's
@@ -496,14 +501,20 @@ def _corner_name(X, Y, W):
     return 'Corner, ' + ('back' if Y == 0 else 'front') + (' left' if X == 0 else ' right')
 
 
-def assemble(name):
+def assemble(name, variant=None):
+    """The build's GLB, or with variant (tools/scene.py's _varied) a variant of it for a close-up, in its own folder
+    (variant_glb). A variant shares the build's parts folder, where each board's KiCad GLB is kept, so none is exported
+    twice."""
     import cables as cb, hardware, scene
     from build123d import Pos
     repo, plate, build = BUILDS[name]
     folder = os.path.join(repos.WORK, 'assembly', name)
     parts = os.path.join(folder, 'parts')
+    if variant:
+        folder = os.path.join(folder, 'variants', variant_slug(variant))
     os.makedirs(parts, exist_ok=True)
-    sc = scene.load(repo, plate, build)
+    os.makedirs(folder, exist_ok=True)
+    sc = scene.load(repo, plate, build, variant)
     M = Model(name)
     look = {n: M.material(look_material(n)) for n in LOOK['materials'] if not n.startswith('_')}
     fixed = lambda n: (lambda m, users: look[n])
@@ -575,7 +586,7 @@ def assemble(name):
             step_glb(path, p)
         M.place(M.load(p, made), model, M.group('Video adapters'), _mul(_mat(t=at), _rz(deg)))
         log.append(('Video adapters', model))
-    for s, label in reset_buttons(sc):
+    for label, s in sc.top_printed_parts():
         solid('Printed parts', label, s, 'Printed, black', 'small')
     for label, s in sc.enclosure_bases():
         solid('Printed parts', label[0].upper() + label[1:], s, 'Printed, black', 'small')
@@ -624,30 +635,49 @@ def assemble(name):
     studio_hdr(os.path.join(repos.WORK, 'assembly', 'studio.hdr'))
     with open(os.path.join(folder, 'cameras.json'), 'w') as f:
         json.dump(cameras(out, sc.z_table / 1000.0), f, indent=1)
-    repos.record(folder, [f'{name}.glb', 'cameras.json'])
+    made = [f'{name}.glb', 'cameras.json']
+    if variant:
+        with open(os.path.join(folder, 'variant.json'), 'w') as f:
+            json.dump(variant, f, indent=1)
+        made.append('variant.json')
+    repos.record(folder, made)
     return out, log
 
 
-def reset_buttons(sc):
-    """The printed Reset Button over each board's reset switch, in its top's hole: centred on the switch's pads, as
-    the top's hole is (the KiCad repositories' Tools/cad/tops.py), its z 0 on the switch's top (its data's frame)."""
-    import printed.printed as printed_mod
-    from build123d import Pos
-    std = sc.std
-    rb = std['openings']['reset_button'] if 'openings' in std else None
-    if rb is None:
-        return []
-    data = json.load(open(os.path.join(repos.repo_dir(sc.repo), rb['printed_part'], 'Reset Button.json')))
-    out = []
-    for q in sc.boards:
-        if q.z_top is None:
-            continue
-        for p in q.data['parts']:
-            if p.get('side') == 'F' and 'RESET' in str(p.get('value', '')).upper() and \
-                    ('SW_PUSH' in p.get('fpid', '') or 'Tact Switch' in p.get('fpid', '')):
-                x0, y0, x1, y1 = p['pads']
-                X, Y, Z = q.to((x0 + x1) / 2, (y0 + y1) / 2, p['height'])
-                out.append((Pos(X, Y, Z) * printed_mod.solid(data), 'Reset Button'))
+# what a variant's GLB is made from, besides the KiCad repositories: when one is newer, the variant is made again
+MADE_FROM = ('scene.py', 'scene.json', 'assemble.py', 'look.json', 'hardware.py', 'hardware.json', 'cables.json')
+
+
+def variant_slug(variant):
+    """A variant's folder name, from what it changes: 'lift-40-video-card', 'leave-out-clock-card-serial-card-pro'."""
+    import re
+    bits = []
+    for k in sorted(variant):
+        v = variant[k]
+        if isinstance(v, dict):
+            for n in sorted(v):
+                bits.append(f'{k}-{v[n]:g}-{n}')
+        else:
+            bits.append(f"{k}-{'-'.join(sorted(v))}")
+    return re.sub(r'[^a-z0-9.]+', '-', '-'.join(bits).lower()).strip('-')
+
+
+def variant_glb(name, variant):
+    """A variant of the build for one close-up (a card lifted, or its neighbours left out: tools/tours.py), kept in
+    work/assembly/<name>/variants/<slug>/ so it is made once: made again only when it's missing, older than the build's
+    own GLB or than the tools and data it's made from (MADE_FROM), or made from other commits of the KiCad
+    repositories. Its path."""
+    folder = os.path.join(repos.WORK, 'assembly', name, 'variants', variant_slug(variant))
+    out = os.path.join(folder, f'{name}.glb')
+    rec = os.path.join(folder, 'sources.json')
+    stale = not os.path.exists(out) or not os.path.exists(rec) or _stale(out, os.path.join(repos.WORK, 'assembly', name, f'{name}.glb'),
+                                                                        *[os.path.join(HERE, f) for f in MADE_FROM])
+    if not stale:
+        was = json.load(open(rec))['from']
+        now = repos.sources()
+        stale = any(was.get(k, {}).get('commit') != now[k]['commit'] for k in now if k != '6502-WWW')
+    if stale:
+        assemble(name, variant)
     return out
 
 

@@ -1,8 +1,11 @@
 """One build, assembled in its plate's frame: what the cables are fitted against, and what a preview shows. Needs
 build123d (repos.use_venv).
 
-  load(repo, plate, build)   a Scene: the plate's data (the KiCad repository's CAD/Parts/<plate>/<plate>.json), its
-                             boards, the boards, breadboards and enclosures scene.json adds, and the table's height
+  load(repo, plate, build, variant=None)
+                             a Scene: the plate's data (the KiCad repository's CAD/Parts/<plate>/<plate>.json), its
+                             boards, the boards, breadboards and enclosures scene.json adds, and the table's height;
+                             with variant, the build changed for one close-up: cards lifted out of their slots, or
+                             boards left out (_varied)
   Scene.board(name, n=1)     the n-th board of that name, a Board
   Scene.solids(near=None)    [(label, solid)]: everything a cable must clear, as simple solids
   Scene.models(folder)       [(STEP file, its placement)]: everything a preview shows, written into folder
@@ -198,10 +201,13 @@ def _board_data(repo, name, rev):
 # the build
 
 class Scene:
-    def __init__(self, repo, plate, build):
+    def __init__(self, repo, plate, build, variant=None):
         import assembly, hardware
         self.repo, self.plate_name, self.build_name = repo, plate, build
         self.spec = DATA['builds'].get(f'{repo}|{build}', {})
+        self.variant = variant or {}
+        if self.variant:
+            self.spec = _varied(self.spec, self.variant, f'{repo}|{build}')
         self.a = assembly.load(repo, f'CAD/Parts/{plate}/{plate}.json')
         # a newer revision of a board, on the same holes, than the plate's data places (scene.json's revs)
         revs = self.spec.get('revs', {})
@@ -434,6 +440,133 @@ class Scene:
                 out.append((f'{q.label} enclosure top', s))
         return out
 
+    def _tops_over(self):
+        """[(board, its top's data file, what to call the top)]: each board's top and each enclosure's top, as tops()
+        places them."""
+        out = []
+        for q in self.boards:
+            if getattr(q, 'q', None) is not None:
+                out.append((q, os.path.join(repos.repo_dir(q.repo), 'CAD', 'Tops', q.name, f'Rev {q.rev}', f'{q.name} Top.json'),
+                            f'{q.label} top'))
+        for en in self.enclosures:
+            out.append((en['board'], self._enclosure_top(en['board']), f"{en['board'].label} enclosure top"))
+        return [(q, p, l) for q, p, l in out if os.path.exists(p)]
+
+    def top_printed(self):
+        """([placed], [fault]): the printed parts a top's data calls for, each in its hole or opening in the top, over
+        the switch or switches it presses. A top's data says what each of its holes is for, and a hole for a printed
+        part says so by name ('the reset button, under the printed Reset Button', 'a push switch, under a printed
+        Button'); an opening the top's spec cuts for one says it in its why ('the printed D-pad over SW1 to SW4'). The
+        part is that name's data file: the board's own, beside its enclosure (CAD/Enclosures/<board>/Button.json), or
+        else the machine's (CAD/Parts/Reset Button/Reset Button.json). It is centred on its hole or opening as the top
+        is cut, which the KiCad repositories' Tools/cad/tops.py centred on the switch, and turned as the top is; its
+        data's z 0, its underside, rests on the switch's measured top (on the tallest of the switches under an
+        opening). Each placed part is a dict: label, solid, the part's name, its board, the top's label, the switches'
+        references, and the heights of the top's underside and its upper face. A part named that has no data file, or
+        no switch under it, is a fault; so is a part a top's data names that the board's revision isn't listed for."""
+        from build123d import Pos, Rot
+        from printed import printed
+        from shapely.geometry import Point, Polygon, box as shapely_box
+        from shapely.ops import unary_union
+        placed, faults = [], []
+        for q, path, top_label in self._tops_over():
+            fit = self._top_fit(q, path)
+            if fit is None:
+                continue
+            t, fl, half, ox, oy = fit
+            W, H = t['size']
+            z_under = q.z_top + self.std['standoff']
+            z_face = z_under + t.get('sheet', self.std['sheet'])
+
+            def scene_xy(x, y):
+                """A point on the top as its data draws it (from its back-left corner, y to the front) in the scene."""
+                px, py = ((W - x, H - y) if half else (x, y))
+                return ox + px, -(oy + py)
+
+            def on_top(X, Y):
+                """scene_xy turned back: a point in the scene on the top as its data draws it."""
+                px, py = X - ox, -Y - oy
+                return ((W - px, H - py) if half else (px, py))
+
+            wanted = []                           # (what it's for, the part's name, centre on the top, its shape there)
+            for h in t.get('holes', []):
+                m = PRINTED.search(h.get('for', ''))
+                if m and not h.get('mount'):
+                    wanted.append((h['for'], m.group(1), h['at'], Point(*h['at']).buffer(h['d'] / 2)))
+            for o in t.get('spec', {}).get('openings', []):
+                m = PRINTED.search(o.get('why', ''))
+                if not m:
+                    continue
+                name = (o.get('cross') or {}).get('name') or o.get('name')
+                cut = next((c for c in t.get('openings', []) if c.get('for') == name), None)
+                if cut is None:
+                    faults.append(f"{top_label}: its spec's opening for the printed {m.group(1)} ({name}) isn't among its openings")
+                    continue
+                b = cut['box']
+                shape = unary_union([Polygon(ring[0], ring[1:]) for ring in cut['cut']['pieces']]) if cut.get('cut') \
+                    else shapely_box(*b)
+                wanted.append((o['why'], m.group(1), [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2], shape))
+            for why, name, (cx, cy), shape in wanted:
+                f = _printed_file(q.repo, q.name, name)
+                if f is None:
+                    faults.append(f"{top_label}: '{why}', but there's no printed part named {name!r} beside the board's "
+                                  f"enclosure or in CAD/Parts")
+                    continue
+                d = json.load(open(f))
+                if 'revs' in d and q.rev not in d['revs']:
+                    faults.append(f"{top_label}: '{why}', but {d['name']} is for Rev {', '.join(d['revs'])}, not {q.rev}")
+                    continue
+                # the switches under it: a part on the board's top whose middle (its top, body or pads, as tops.py
+                # centres a hole) is inside the hole or the opening, as the top lies over the board
+                X, Y = scene_xy(cx, cy)
+                under = []
+                for p in q.data['parts']:
+                    if p.get('side') != 'F' or not p.get('height'):
+                        continue
+                    for b in (p.get('top'), p.get('body'), p.get('pads')):
+                        if isinstance(b, list) and len(b) == 4:
+                            mx, my, _ = q.to((b[0] + b[2]) / 2, (b[1] + b[3]) / 2, 0)
+                            if shape.contains(Point(*on_top(mx, my))):
+                                under.append(p)
+                            break
+                if not under:
+                    faults.append(f"{top_label}: '{why}', but no switch is under it")
+                    continue
+                z = q.z_top + max(p['height'] for p in under)
+                s = printed.solid(d)
+                if half:
+                    s = Rot(0, 0, 180) * s
+                refs = [p['ref'] for p in under]
+                placed.append({'label': f"{q.label}: {d['name']} over {', '.join(refs)}", 'solid': Pos(X, Y, z) * s,
+                               'name': d['name'], 'board': q.label, 'top': top_label, 'refs': refs,
+                               'z_under': z_under, 'z_face': z_face, 'z': z, 'top_at': (q, path, z_under)})
+        return placed, faults
+
+    def top_printed_parts(self):
+        """[(label, solid)]: the printed parts in the tops' holes and openings (top_printed)."""
+        return [(p['label'], p['solid']) for p in self.top_printed()[0]]
+
+    def top_printed_faults(self):
+        """[str]: top_printed's faults, and each placed part against its top: it must pass through the top without
+        touching it (its hole or opening is cut round it) and stand above the top's upper face, where a finger presses
+        it; its flange, under the top, keeps it in."""
+        placed, faults = self.top_printed()
+        tops = {}
+        for p in placed:
+            bb = p['solid'].bounding_box()
+            if p['top_at'][:2] not in tops:
+                tops[p['top_at'][:2]] = self._top(*p['top_at'])
+            top = tops[p['top_at'][:2]]
+            touch = (p['solid'] & top).volume
+            if touch > 0.01:
+                faults.append(f"{p['label']}: overlaps {p['top']} by {touch:.2f} mm³: its hole or opening doesn't go round it")
+            if bb.max.Z <= p['z_face'] + 0.01:
+                faults.append(f"{p['label']}: its top is {p['z_face'] - bb.max.Z:.2f} mm under {p['top']}'s upper face, "
+                              f"out of a finger's reach")
+            if bb.min.Z >= p['z_under']:
+                faults.append(f"{p['label']}: it lies wholly above {p['top']}'s underside, on nothing")
+        return faults
+
     def plate_layers(self):
         import plate as platemod
         from build123d import Pos
@@ -605,8 +738,8 @@ class Scene:
 
     def solids(self, near=None, skip=()):
         """[(label, solid)] of everything a cable must clear; only what is within 3 mm of near (a bounding box)."""
-        out = self.plate_layers() + self.printed_parts() + self.hardware_solids() + self.tops() + \
-            self.breadboard_solids() + self.enclosure_bases() + self.cart_shells()
+        out = self.plate_layers() + self.printed_parts() + self.top_printed_parts() + self.hardware_solids() + \
+            self.tops() + self.breadboard_solids() + self.enclosure_bases() + self.cart_shells()
         for q in self.boards:
             out.append((q.label, q.solid()))
             for p in q.data['parts']:
@@ -625,11 +758,52 @@ def _glob(repo, pat):
     return sorted(glob.glob(os.path.join(repos.repo_dir(repo), pat)))
 
 
+# a printed part named in a top's data: 'under the printed Reset Button', 'under a printed Button', 'the printed D-pad
+# over SW1 to SW4'; its name is the capitalised words after 'printed'
+PRINTED = re.compile(r'\bprinted ([A-Z][\w-]*(?: [A-Z][\w-]*)*)')
+
+
+def _printed_file(repo, board, name):
+    """The data file of a printed part a top names: the board's own, beside its enclosure, else the machine's in
+    CAD/Parts. Names are matched without regard to case ('D-pad' is D-Pad.json). None when there's none."""
+    for pat in (f'CAD/Enclosures/{board}/*.json', 'CAD/Parts/*/*.json'):
+        for f in _glob(repo, pat):
+            if os.path.splitext(os.path.basename(f))[0].lower() == name.lower() and \
+                    json.load(open(f)).get('kind') == 'printed part':
+                return f
+    return None
+
+
 def _near(s, box, grow=3):
     b = s.bounding_box()
     return not (b.max.X < box.min.X - grow or b.min.X > box.max.X + grow or b.max.Y < box.min.Y - grow or
                 b.min.Y > box.max.Y + grow or b.max.Z < box.min.Z - grow or b.min.Z > box.max.Z + grow)
 
 
-def load(repo, plate, build):
-    return Scene(repo, plate, build)
+def _varied(spec, variant, key):
+    """scene.json's spec of a build, changed for one picture (a tour stop's close-up, tools/tours.py): variant's
+    'lift', {label: mm}, raises each of those cards standing in a slot that far out of it; its 'leave_out', [label],
+    leaves those boards out. Every label must be one of the boards scene.json places."""
+    lift, out = variant.get('lift', {}), set(variant.get('leave_out', []))
+    boards = spec.get('boards', [])
+    labels = [e.get('label') or e['board'] for e in boards]
+    for name in list(lift) + sorted(out):
+        if name not in labels:
+            raise SystemExit(f'{key}: the variant names {name!r}, which scene.json doesn\'t place')
+    for name in lift:
+        e = boards[labels.index(name)]
+        if e['place']['how'] != 'slot':
+            raise SystemExit(f"{key}: the variant lifts {name}, which doesn't stand in a slot")
+    kept = []
+    for e, name in zip(boards, labels):
+        if name in out:
+            continue
+        if name in lift:
+            e = dict(e, place=dict(e['place'], seat=e['place']['seat'] - lift[name]))
+        kept.append(e)
+    return dict(spec, boards=kept)
+
+
+def load(repo, plate, build, variant=None):
+    """The build's Scene; with variant, the build as one picture changes it (_varied)."""
+    return Scene(repo, plate, build, variant)

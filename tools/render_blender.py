@@ -2,12 +2,14 @@
 
   /Applications/Blender.app/Contents/MacOS/Blender -b -P tools/render_blender.py -- BUILD [--shots top,three-quarter,back]
       [--samples N] [--scale S] [--out DIR] [--name blender] [--acrylic thin|gltf] [--tone port|blender]
-      [--guides albedo-normal|albedo|none|off] [--table catcher|lit] [--cameras FILE] [--fade yes|no]
+      [--guides albedo-normal|albedo|none|off] [--table catcher|lit] [--cameras FILE] [--fade yes|no] [--glb FILE]
+      [--frost F]
 
-It imports work/assembly/BUILD/BUILD.glb as it is (Blender's glTF importer reads its clear acrylic's transmission,
-volume and IOR, and the opaque acrylic's clearcoat), lights it with work/assembly/studio.hdr (tools/look.json's
-softboxes), frames each shot by work/assembly/BUILD/cameras.json, and renders on the Mac's GPU (Metal) with film
-transparency and a shadow catcher at the table, so a still is the machine and its shadow on transparent. Each still
+It imports work/assembly/BUILD/BUILD.glb (or --glb FILE, a variant of the build made for one close-up) as it is
+(Blender's glTF importer reads its clear acrylic's transmission, volume and IOR, and the opaque acrylic's clearcoat),
+lights it with work/assembly/studio.hdr (tools/look.json's softboxes), frames each shot by
+work/assembly/BUILD/cameras.json, and renders on the Mac's GPU (Metal) with film transparency and a shadow catcher at
+the table, so a still is the machine and its shadow on transparent. Each still
 is OUT/<name>-<shot>.png (RGBA), OUT the scratch folder it's given or work/renders/BUILD, with OUT/<name>-cameras.json,
 the cameras it was rendered with. No .blend file is kept: this script is the scene.
 
@@ -22,6 +24,12 @@ reads dark and washed out, where Mitsuba and three.js show it bright. So the top
 straight through (a transparent BSDF), and every other ray sees a Fresnel mix (n 1.49) of a sharp glossy reflection
 over transparent, with the importer's volume absorption kept inside for the faint tint along an edge. A 3 mm flat sheet
 barely shifts what's under it, so the missing refraction doesn't show. --acrylic gltf keeps the importer's glass.
+
+Frost (tools/look.json's frost on the clear acrylic, or --frost F for a trial without changing it): a clear sheet in
+this dark studio mirrors almost nothing a camera sees, and the top all but vanishes. Frost roughens its reflection,
+so the softboxes it does catch spread into a soft sheen across it, and scatters a share of the light that would go
+straight through: half on through the sheet, blurred, and half back, where the softboxes light it as a faint milky
+veil. look.json's frosted gives the roughness and the scattered share at frost 1; frost scales both from clear.
 
 The denoiser is Open Image Denoise with albedo and normal guides, prefiltered (--guides). With the thin sheet the
 guides see through the top to the board, as they can't through refractive glass.
@@ -43,12 +51,14 @@ def args():
     a = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
     o = {'build': a[0] if a else 'ACE', 'shots': 'top,three-quarter,back', 'samples': 512, 'scale': 1.0, 'out': None,
          'name': 'blender', 'acrylic': 'thin', 'tone': 'port', 'guides': 'albedo-normal', 'table': 'catcher',
-         'cameras': None, 'fade': 'yes'}
+         'cameras': None, 'fade': 'yes', 'frost': None, 'glb': None}
     i = 1
     while i < len(a):
         o[a[i].lstrip('-')] = a[i + 1]
         i += 2
     o['samples'], o['scale'] = int(o['samples']), float(o['scale'])
+    o['frost'] = None if o['frost'] is None else float(o['frost'])
+    o['glb'] = o['glb'] or os.path.join(WORK, 'assembly', o['build'], f"{o['build']}.glb")
     o['out'] = o['out'] or os.path.join(WORK, 'renders', o['build'])
     o['cameras'] = o['cameras'] or os.path.join(WORK, 'assembly', o['build'], 'cameras.json')
     return o
@@ -59,7 +69,7 @@ def bl(p):
     return Vector((p[0], -p[2], p[1]))
 
 
-def thin_acrylic(mat, volume_kept=False):
+def thin_acrylic(mat, volume_kept=False, frost=None):
     """The clear top as a thin sheet: shadow rays through, everything else a Fresnel mix of glossy over transparent,
     the transparent faintly tinted as 3 mm of the sheet tints (tools/look.json's attenuation). The importer's volume
     absorption is dropped unless volume_kept: under a transparent surface Cycles' volume stack loses track of inside
@@ -86,14 +96,34 @@ def thin_acrylic(mat, volume_kept=False):
     ior.inputs[2].default_value = m['ior']
     nt.links.new(N('ShaderNodeNewGeometry').outputs['Backfacing'], ior.inputs[0])
     nt.links.new(ior.outputs[0], fres.inputs['IOR'])
+    # frost (tools/look.json): 0 is clear, 1 the frosted look its 'frosted' gives; in between, both its parts in step
+    f = m.get('frost', 0.0) if frost is None else frost
+    fr = m.get('frosted', {})
     gloss = N('ShaderNodeBsdfGlossy')
     gloss.distribution = 'GGX'
-    gloss.inputs['Roughness'].default_value = m['roughness']
+    gloss.inputs['Roughness'].default_value = m['roughness'] + f * (fr.get('roughness', m['roughness']) - m['roughness'])
     clear = N('ShaderNodeBsdfTransparent')
     # one pass through the sheet: two faces, so twice its thickness through the attenuation at a slant of about 60°
-    import math as _m
     d = 2 * m['thickness'] / m['attenuation_distance']
-    clear.inputs['Color'].default_value = [c ** d for c in m['attenuation']] + [1.0]
+    tint = [c ** d for c in m['attenuation']] + [1.0]
+    clear.inputs['Color'].default_value = tint
+    scatter = f * fr.get('scatter', 0.0)
+    if scatter > 0:
+        # the frosted face scatters a share of the light that would have gone straight through: half on through the
+        # sheet (a translucent BSDF, which carries the board's colour through blurred) and half back (a diffuse one,
+        # which catches the softboxes and shows the sheet as a faint milky veil)
+        spread = N('ShaderNodeMixShader')
+        spread.inputs[0].default_value = 0.5
+        through, back = N('ShaderNodeBsdfTranslucent'), N('ShaderNodeBsdfDiffuse')
+        through.inputs['Color'].default_value = tint
+        back.inputs['Color'].default_value = tint
+        nt.links.new(through.outputs[0], spread.inputs[1])
+        nt.links.new(back.outputs[0], spread.inputs[2])
+        part = N('ShaderNodeMixShader')
+        part.inputs[0].default_value = scatter
+        nt.links.new(clear.outputs[0], part.inputs[1])
+        nt.links.new(spread.outputs[0], part.inputs[2])
+        clear = part
     sheet = N('ShaderNodeMixShader')
     nt.links.new(fres.outputs[0], sheet.inputs[0])
     nt.links.new(clear.outputs[0], sheet.inputs[1])
@@ -111,12 +141,12 @@ def setup(o):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     sc = bpy.context.scene
     t = time.time()
-    bpy.ops.import_scene.gltf(filepath=os.path.join(WORK, 'assembly', o['build'], f"{o['build']}.glb"))
+    bpy.ops.import_scene.gltf(filepath=o['glb'])
     print(f'imported in {time.time() - t:.1f} s')
     if o['acrylic'] == 'thin':
         for mat in bpy.data.materials:
             if mat.name.startswith('Acrylic, clear'):
-                thin_acrylic(mat)
+                thin_acrylic(mat, frost=o['frost'])
     cams = json.load(open(o['cameras']))
 
     # the light: the studio's environment, as tools/assemble.py writes it in three.js's mapping, which is Blender's
@@ -276,7 +306,9 @@ def main():
     rec = json.load(open(tf)) if os.path.exists(tf) else {}
     rec.update({'renderer': 'blender', 'version': bpy.app.version_string, 'samples': o['samples'],
                 'seconds': dict(rec.get('seconds', {}), **times), 'acrylic': o['acrylic'], 'tone': o['tone'],
-                'guides': o['guides'], 'table': o['table'], 'fade': o['fade']})
+                'guides': o['guides'], 'table': o['table'], 'fade': o['fade'],
+                'frost': LOOK['materials']['Acrylic, clear'].get('frost', 0.0) if o['frost'] is None else o['frost'],
+                'glb': os.path.relpath(o['glb'], os.path.dirname(WORK))})
     json.dump(rec, open(tf, 'w'), indent=1)
 
 
