@@ -6,5 +6,6 @@ node_modules/
 dist
 .env
 
-# Written by scripts/releases.mjs on every build, never tracked
-data/generated/
+# Written by scripts/releases.mjs on every build, never tracked. data/generated/tours.json is tracked: tools/build.py
+# tours writes it from the renders, which the site's build can't make
+data/generated/releases.json

@@ -16,10 +16,16 @@ export interface Picture {
 export interface TourStop {
   title: string
   text: string
-  /** Percent across and down the tour picture. */
+  /** Percent across and down the tour picture, worked out by tools/build.py tours. */
   x: number
   y: number
   closeup: Picture
+}
+
+/** A build's tour, from data/generated/tours.json (tools/build.py tours writes it from tools/tours.json). */
+export interface Tour {
+  image: Picture
+  stops: TourStop[]
 }
 
 export interface SoftwareChoice {
@@ -36,7 +42,8 @@ export interface Build {
   blurb: string
   links: { repo: string; docs: string; buildGuide: string; boardFiles: string; tindie: string }
   photo: Picture
-  tour: { image: Picture; stops: TourStop[] }
+  /** From data/generated/tours.json, not the build's own file. */
+  tour: Tour
   ports: { items: { name: string; text: string }[]; diagram: Picture }
   assembly: { image: Picture }
   emulation: {

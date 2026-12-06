@@ -59,8 +59,7 @@
     "title": "Take the tour",
     "intro": "Press a point to see what each part of the {name} does.",
     "stopsLabel": "Tour stops on the {name}",
-    "stopOf": "Stop {n} of {total}",
-    "note": "The points are worked out from the board files, never placed by hand."
+    "stopOf": "Stop {n} of {total}"
   },
   "ports": {
     "title": "Ports, and what plugs in",

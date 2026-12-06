@@ -1,5 +1,5 @@
 {
-  "_about": "One build. Every line here is shown on the page; an empty value hides what uses it (no Tindie listing, no emulator, no carts). Pictures: an entry with a `file` is a WebP in public/img made by `npm run images`; one without shows its `placeholder` text in a striped box, and a `placeholder` on an entry with a `file` is shown under the picture to mark it as a stand-in. A program whose `params` is null is listed but can't be loaded yet, and its `unavailable` line says so. Tour stops are placed by `x` and `y`, percent across and down the tour picture.",
+  "_about": "One build. Every line here is shown on the page; an empty value hides what uses it (no Tindie listing, no emulator, no carts). Pictures: an entry with a `file` is a WebP in public/img made by `npm run images`; one without shows its `placeholder` text in a striped box, and a `placeholder` on an entry with a `file` is shown under the picture to mark it as a stand-in. A program whose `params` is null is listed but can't be loaded yet, and its `unavailable` line says so. The tour isn't here: it is tools/tours.json, which tools/build.py tours places on the build's top render and writes into data/generated/tours.json.",
   "id": "cob",
   "name": "COB",
   "line": "A computer built from cards, one for each job.",
@@ -21,81 +21,6 @@
     "height": 960,
     "alt": "The COB, a backplane full of cards",
     "placeholder": "Placeholder for the owner's new top-down photo, all five on the same desk."
-  },
-  "tour": {
-    "image": {
-      "file": "",
-      "alt": "The COB from above",
-      "placeholder": "The COB from above: a render, so every point lands exactly on its part"
-    },
-    "stops": [
-      {
-        "title": "Processor and memory",
-        "text": "[One or two sentences about the processor and memory on the COB, for a builder: to be written from the tour data.]",
-        "x": 30,
-        "y": 40,
-        "closeup": {
-          "file": "",
-          "alt": "A close-up of the processor and memory on the COB",
-          "placeholder": "Close-up render of this stop"
-        }
-      },
-      {
-        "title": "Video",
-        "text": "[One or two sentences about the video on the COB, for a builder: to be written from the tour data.]",
-        "x": 55,
-        "y": 25,
-        "closeup": {
-          "file": "",
-          "alt": "A close-up of the video on the COB",
-          "placeholder": "Close-up render of this stop"
-        }
-      },
-      {
-        "title": "Sound",
-        "text": "[One or two sentences about the sound on the COB, for a builder: to be written from the tour data.]",
-        "x": 72,
-        "y": 55,
-        "closeup": {
-          "file": "",
-          "alt": "A close-up of the sound on the COB",
-          "placeholder": "Close-up render of this stop"
-        }
-      },
-      {
-        "title": "Storage",
-        "text": "[One or two sentences about the storage on the COB, for a builder: to be written from the tour data.]",
-        "x": 20,
-        "y": 70,
-        "closeup": {
-          "file": "",
-          "alt": "A close-up of the storage on the COB",
-          "placeholder": "Close-up render of this stop"
-        }
-      },
-      {
-        "title": "Ports",
-        "text": "[One or two sentences about the ports on the COB, for a builder: to be written from the tour data.]",
-        "x": 85,
-        "y": 20,
-        "closeup": {
-          "file": "",
-          "alt": "A close-up of the ports on the COB",
-          "placeholder": "Close-up render of this stop"
-        }
-      },
-      {
-        "title": "Expansion",
-        "text": "[One or two sentences about the expansion on the COB, for a builder: to be written from the tour data.]",
-        "x": 48,
-        "y": 78,
-        "closeup": {
-          "file": "",
-          "alt": "A close-up of the expansion on the COB",
-          "placeholder": "Close-up render of this stop"
-        }
-      }
-    ]
   },
   "ports": {
     "items": [

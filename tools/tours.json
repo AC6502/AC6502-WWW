@@ -1,0 +1,152 @@
+{
+ "_about": "The landing page's tour of each build: the numbered points on its top still, each with a title, the parts it points at and a sentence or two. tools/tours.py reads this and writes the site's copy, site/data/generated/tours.json, with each point's place on the still worked out from the boards' measured data and the camera the still was rendered with; no point is placed by hand, so a part that moves moves its point. This file is the tour's one source: edit a title, a sentence or a part here, then run `python3 tools/build.py tours`. A part is named by its board, as tools/scene.py labels it (a board stacked on another, as tools/assemble.py stacks it, counts too; a label used twice, as the COB's two Backplanes, takes ', left' or ', right', the way the GLB names them), and either refs (its references; 'SW1..SW67' is every one from SW1 to SW67), a zone (a named rule area of the board's measured outline) or neither (the whole board). parts are what the stop is about; the point goes on anchor, one such entry, or on the middle of the parts when there's no anchor. alt describes the still for someone who can't see it.",
+
+ "press": {
+  "width": 760, "target": 44, "gap": 4,
+  "_about": "How close two points may be: the tour picture is shown 760 px wide on a large screen (site/app/components/TourSection.vue's sizes), and each point is a 44 px circle, so two points' centres at that width must be at least 44 + 4 px apart, and every point half a circle inside the picture's edge. On a phone the picture is narrower and the circles the same size, so neighbours there may touch."
+ },
+
+ "image": {
+  "widths": [800, 1600], "background": "#0a0a0a",
+  "_about": "The web copies of each still, made by site/scripts/images.mjs into site/public/img/tour/: WebP at these widths, the still's transparent table filled with the tour section's background (Tailwind's neutral-950), which halves the files and looks the same there. The 1600 is the 760 px picture on a high-density screen."
+ },
+
+ "builds": {
+  "ACE": {
+   "id": "ace",
+   "alt": "The ACE from above: the board, with its keyboard across the front, on its plate",
+   "stops": [
+    {"title": "Processor and memory",
+     "parts": [{"board": "ACE Board", "refs": ["U1", "U7", "U8", "U15"]}],
+     "anchor": {"board": "ACE Board", "refs": ["U1"]},
+     "text": "The 65C02 processor runs BASIC from the ROM in the ZIF socket beside it, with 32 KB of memory for your programs and another 512 KB for when they outgrow it."},
+    {"title": "Video",
+     "parts": [{"board": "ACE Board", "refs": ["U3"]}],
+     "text": "The video chip drives a VGA monitor: a colour text screen, and graphics with sprites and scrolling layers for games. Programs written for the TMS9918A, the graphics chip of the ColecoVision and the MSX, run on it too."},
+    {"title": "Sound",
+     "parts": [{"board": "ACE Board", "refs": ["U9", "J11", "J14"]}],
+     "anchor": {"board": "ACE Board", "refs": ["U9"]},
+     "text": "A stand-in for the Commodore 64's SID sound chip: three voices with real filters, out of the RCA jacks to any powered speaker."},
+    {"title": "Storage",
+     "parts": [{"board": "ACE SD Adapter Top"}, {"board": "ACE SD Adapter Bottom"}],
+     "anchor": {"board": "ACE SD Adapter Top", "refs": ["J4"]},
+     "text": "Save your programs to an SD card in the adapter on the right, which the ACE uses as its disk. A CompactFlash adapter fits in the same place."},
+    {"title": "Cartridges",
+     "parts": [{"board": "ACE Board", "refs": ["J17"]}],
+     "text": "Drop a cartridge into the slot at the left and switch on, and the game or program on it starts. You can write your own in assembly or C and flash it to a cart."},
+    {"title": "Keyboard",
+     "parts": [{"board": "ACE Board", "refs": ["SW1..SW67"]}],
+     "text": "A full typing keyboard of 67 mechanical keys, soldered to the board, so the ACE is ready to type on with nothing plugged in. A PS/2 socket at the back takes another keyboard."}
+   ]
+  },
+
+  "COB": {
+   "id": "cob",
+   "alt": "The COB from above: two backplanes and a helper full of cards on a plate, and its keyboard in a case in front",
+   "stops": [
+    {"title": "Processor and memory",
+     "parts": [{"board": "CPU Card"}, {"board": "Memory Card"}, {"board": "RAM Card"}],
+     "anchor": {"board": "CPU Card"},
+     "text": "There's no motherboard: the processor is a card, and so are its memory and the ROM with BASIC, each one you can lift out. The RAM Card beside them adds 512 KB for bigger programs."},
+    {"title": "Video",
+     "parts": [{"board": "Video Card"}],
+     "anchor": {"board": "Video Card", "refs": ["U1"]},
+     "text": "The Video Card is a TMS9918A, the graphics chip of the ColecoVision and the MSX, with 16 KB of video memory of its own, for a TV or monitor with a composite input."},
+    {"title": "Sound",
+     "parts": [{"board": "Sound Card"}],
+     "anchor": {"board": "Sound Card", "refs": ["J3", "J4"]},
+     "text": "A stand-in for the Commodore 64's SID sound chip: three voices with real filters, out of the RCA jacks to any powered speaker."},
+    {"title": "Storage",
+     "parts": [{"board": "Storage Card"}],
+     "text": "Save your programs to a CompactFlash card on the Storage Card."},
+    {"title": "Keyboard",
+     "parts": [{"board": "Keyboard Helper"}, {"board": "Keyboard Encoder Helper"}],
+     "anchor": {"board": "Keyboard Helper"},
+     "text": "The keyboard has a case of its own, on a cable to the encoder at the end of the backplanes. Its back edge has two Atari-style joystick ports."},
+    {"title": "Room to grow",
+     "parts": [{"board": "Backplane, left"}, {"board": "Backplane, right"}, {"board": "Backplane Helper"}],
+     "anchor": {"board": "Backplane Helper", "refs": ["J2"]},
+     "text": "Two backplanes and a helper give this COB twelve slots, with two still free. Fit the cards you want in any slot, and the BIOS finds them when it starts."}
+   ]
+  },
+
+  "DEV": {
+   "id": "dev",
+   "alt": "The DEV from above: the DEV Board with its Teensy, and a Backplane beside it, on a plate",
+   "stops": [
+    {"title": "A processor in software",
+     "parts": [{"board": "DEV Board", "refs": ["U4"]}],
+     "text": "There's no 65C02 chip here: a Teensy 4.1 runs one in software, cycle by cycle, with its memory and every card the BIOS looks for. It loads the BIOS, programs and carts from the SD card in its end."},
+    {"title": "Run, stop and step",
+     "parts": [{"board": "DEV Board", "refs": ["SW1", "SW2", "SW3", "SW4"]}],
+     "text": "Four buttons stop the processor mid-program, step it one instruction at a time, change its clock speed and reset it, so you can watch exactly what a program does."},
+    {"title": "In your browser",
+     "parts": [{"board": "DEV Board", "refs": ["J8"]}],
+     "text": "Plug it into your network and run it from a web page at 6502.local. With its USB on your laptop, its screen and sound play in Chrome or Edge as it runs."},
+    {"title": "Keyboards and controllers",
+     "parts": [{"board": "DEV Board", "refs": ["J6"]}],
+     "text": "Plug a USB keyboard or an Xbox controller into its USB socket."},
+    {"title": "Real cards",
+     "parts": [{"board": "DEV Board", "refs": ["J4", "J5", "U1", "U2", "U3", "U5", "U6"]}, {"board": "Backplane"}],
+     "anchor": {"board": "Backplane", "refs": ["J1..J5"]},
+     "text": "The Teensy is wired through level shifters to a real 6502 bus and the Backplane beside it, ready for real cards on a machine you can stop and step."}
+   ]
+  },
+
+  "KIM": {
+   "id": "kim",
+   "alt": "The KIM from above: one board with a keypad, a two-line display and two breadboards, on its plate",
+   "stops": [
+    {"title": "Processor and memory",
+     "parts": [{"board": "KIM Board", "refs": ["U1", "U2", "U3"]}],
+     "text": "The same 65C02, memory and BIOS as the rest of the family, so BASIC and the family's programs run on it unchanged."},
+    {"title": "Keypad",
+     "parts": [{"board": "KIM Board", "refs": ["SW1..SW24"]}],
+     "text": "Type a program straight into memory in hex, two keys to a byte, the way the KIM-1 was programmed in 1976, then run it with a key."},
+    {"title": "Display",
+     "parts": [{"board": "KIM Board", "refs": ["U13"]}],
+     "text": "The two-line display shows the address you're at and the byte stored there, where the KIM-1 had six LED digits."},
+    {"title": "Breadboards",
+     "parts": [{"board": "KIM Board", "zone": "BREADBOARDS"}, {"board": "KIM Board", "refs": ["J6"]}],
+     "anchor": {"board": "KIM Board", "zone": "BREADBOARDS"},
+     "text": "Two breadboards beside the keypad, with the computer's bus on the header strip above them, for building circuits the 65C02 can talk to: a row of LEDs is a good first one."},
+    {"title": "Serial port",
+     "parts": [{"board": "KIM Board", "refs": ["J2", "U15"]}],
+     "anchor": {"board": "KIM Board", "refs": ["J2"]},
+     "text": "Set the KIM ENABLE jumper to BASIC and the KIM starts in BASIC instead, which you use from a terminal on your computer through the serial port."},
+    {"title": "Expansion",
+     "parts": [{"board": "KIM Board", "refs": ["J4", "J5"]}],
+     "text": "The whole bus is on the header and the card slot at the left, for more than the breadboards hold."}
+   ]
+  },
+
+  "VCS": {
+   "id": "vcs",
+   "alt": "The VCS from above: the board with a cartridge in its slot on a plate, and two joysticks in their cases in front",
+   "stops": [
+    {"title": "Processor and memory",
+     "parts": [{"board": "VCS Board", "refs": ["U1", "U4", "U5"]}],
+     "anchor": {"board": "VCS Board", "refs": ["U1"]},
+     "text": "The 65C02, its 32 KB of memory and the BIOS ROM: the same core as the ACE, so a cartridge written for one plays on the other."},
+    {"title": "Cartridges",
+     "parts": [{"board": "ROM Cart"}],
+     "text": "Games come on cartridges that stand in the slot: push one in, switch on, and it plays. You can write your own in assembly or C and flash it to a cart."},
+    {"title": "Video",
+     "parts": [{"board": "VCS Board", "refs": ["U3"]}],
+     "text": "The video chip drives a VGA monitor, and runs games written for the TMS9918A, the graphics chip of the ColecoVision and the MSX."},
+    {"title": "Sound",
+     "parts": [{"board": "VCS Board", "refs": ["U6", "J4", "J5"]}],
+     "anchor": {"board": "VCS Board", "refs": ["J4", "J5"]},
+     "text": "A stand-in for the Commodore 64's SID sound chip: three voices for music and effects, out of the RCA jacks to any powered speaker."},
+    {"title": "Joysticks",
+     "parts": [{"board": "GPIO Helper, player 1"}, {"board": "GPIO Helper, player 2"}],
+     "anchor": {"board": "GPIO Helper, player 1", "refs": ["SW1..SW8"]},
+     "text": "Each player has a joystick in its own case, a D-pad and four buttons, on a ribbon cable to a port at the front of the board."},
+    {"title": "Your own experiments",
+     "parts": [{"board": "GPIO Helper, player 2", "refs": ["D1..D8", "J2"]}],
+     "anchor": {"board": "GPIO Helper, player 2", "refs": ["D1..D8"]},
+     "text": "The other half of each joystick board, eight LEDs and a second port, is for your own experiments with the 65C22 chip that reads the sticks."}
+   ]
+  }
+ }
+}

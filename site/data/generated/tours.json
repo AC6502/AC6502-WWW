@@ -1,0 +1,522 @@
+{
+ "_about": "Written by tools/build.py tours from tools/tours.json, the tour's one source: edit that and run the tool again, never this file. Each build's tour picture and its stops, each point placed from the boards' data on the picture, in percent across and down it. _sources: the commits it was made from.",
+ "ace": {
+  "image": {
+   "file": "tour/ace",
+   "widths": [
+    800,
+    1600
+   ],
+   "width": 1600,
+   "height": 1200,
+   "alt": "The ACE from above: the board, with its keyboard across the front, on its plate"
+  },
+  "stops": [
+   {
+    "title": "Processor and memory",
+    "text": "The 65C02 processor runs BASIC from the ROM in the ZIF socket beside it, with 32 KB of memory for your programs and another 512 KB for when they outgrow it.",
+    "x": 36.59,
+    "y": 32.77,
+    "closeup": {
+     "file": "",
+     "alt": "",
+     "placeholder": "Close-up render of this stop"
+    }
+   },
+   {
+    "title": "Video",
+    "text": "The video chip drives a VGA monitor: a colour text screen, and graphics with sprites and scrolling layers for games. Programs written for the TMS9918A, the graphics chip of the ColecoVision and the MSX, run on it too.",
+    "x": 43.8,
+    "y": 32.5,
+    "closeup": {
+     "file": "",
+     "alt": "",
+     "placeholder": "Close-up render of this stop"
+    }
+   },
+   {
+    "title": "Sound",
+    "text": "A stand-in for the Commodore 64's SID sound chip: three voices with real filters, out of the RCA jacks to any powered speaker.",
+    "x": 56.61,
+    "y": 30.58,
+    "closeup": {
+     "file": "",
+     "alt": "",
+     "placeholder": "Close-up render of this stop"
+    }
+   },
+   {
+    "title": "Storage",
+    "text": "Save your programs to an SD card in the adapter on the right, which the ACE uses as its disk. A CompactFlash adapter fits in the same place.",
+    "x": 82.35,
+    "y": 30.56,
+    "closeup": {
+     "file": "",
+     "alt": "",
+     "placeholder": "Close-up render of this stop"
+    }
+   },
+   {
+    "title": "Cartridges",
+    "text": "Drop a cartridge into the slot at the left and switch on, and the game or program on it starts. You can write your own in assembly or C and flash it to a cart.",
+    "x": 19.0,
+    "y": 36.41,
+    "closeup": {
+     "file": "",
+     "alt": "",
+     "placeholder": "Close-up render of this stop"
+    }
+   },
+   {
+    "title": "Keyboard",
+    "text": "A full typing keyboard of 67 mechanical keys, soldered to the board, so the ACE is ready to type on with nothing plugged in. A PS/2 socket at the back takes another keyboard.",
+    "x": 49.23,
+    "y": 68.62,
+    "closeup": {
+     "file": "",
+     "alt": "",
+     "placeholder": "Close-up render of this stop"
+    }
+   }
+  ],
+  "_sources": {
+   "6502-ACE": {
+    "commit": "8aa76d69022032754a4d9d5ab1c01cf8218a9ab9",
+    "changed": false
+   },
+   "6502-COB": {
+    "commit": "dd8322d1334c5930d455865293f98b323b8a9cb1",
+    "changed": false
+   },
+   "6502-DEV": {
+    "commit": "f8ddc38cdf86f89961d3aabab4777db392be55e2",
+    "changed": false
+   },
+   "6502-KIM": {
+    "commit": "88bfee0467edce394b74f4ff0a29dedc0c17ca01",
+    "changed": false
+   },
+   "6502-VCS": {
+    "commit": "32a9eeff8dc62e29ad65bcf8710e53cb15bbffa9",
+    "changed": false
+   },
+   "6502-WWW": {
+    "commit": "b342b5f78b0daaefbba92c49d7b49c2902320534",
+    "changed": true
+   }
+  }
+ },
+ "cob": {
+  "image": {
+   "file": "tour/cob",
+   "widths": [
+    800,
+    1600
+   ],
+   "width": 1600,
+   "height": 1200,
+   "alt": "The COB from above: two backplanes and a helper full of cards on a plate, and its keyboard in a case in front"
+  },
+  "stops": [
+   {
+    "title": "Processor and memory",
+    "text": "There's no motherboard: the processor is a card, and so are its memory and the ROM with BASIC, each one you can lift out. The RAM Card beside them adds 512 KB for bigger programs.",
+    "x": 38.25,
+    "y": 25.84,
+    "closeup": {
+     "file": "",
+     "alt": "",
+     "placeholder": "Close-up render of this stop"
+    }
+   },
+   {
+    "title": "Video",
+    "text": "The Video Card is a TMS9918A, the graphics chip of the ColecoVision and the MSX, with 16 KB of video memory of its own, for a TV or monitor with a composite input.",
+    "x": 23.9,
+    "y": 26.5,
+    "closeup": {
+     "file": "",
+     "alt": "",
+     "placeholder": "Close-up render of this stop"
+    }
+   },
+   {
+    "title": "Sound",
+    "text": "A stand-in for the Commodore 64's SID sound chip: three voices with real filters, out of the RCA jacks to any powered speaker.",
+    "x": 20.83,
+    "y": 14.91,
+    "closeup": {
+     "file": "",
+     "alt": "",
+     "placeholder": "Close-up render of this stop"
+    }
+   },
+   {
+    "title": "Storage",
+    "text": "Save your programs to a CompactFlash card on the Storage Card.",
+    "x": 47.48,
+    "y": 25.84,
+    "closeup": {
+     "file": "",
+     "alt": "",
+     "placeholder": "Close-up render of this stop"
+    }
+   },
+   {
+    "title": "Keyboard",
+    "text": "The keyboard has a case of its own, on a cable to the encoder at the end of the backplanes. Its back edge has two Atari-style joystick ports.",
+    "x": 43.92,
+    "y": 73.98,
+    "closeup": {
+     "file": "",
+     "alt": "",
+     "placeholder": "Close-up render of this stop"
+    }
+   },
+   {
+    "title": "Room to grow",
+    "text": "Two backplanes and a helper give this COB twelve slots, with two still free. Fit the cards you want in any slot, and the BIOS finds them when it starts.",
+    "x": 58.59,
+    "y": 28.01,
+    "closeup": {
+     "file": "",
+     "alt": "",
+     "placeholder": "Close-up render of this stop"
+    }
+   }
+  ],
+  "_sources": {
+   "6502-ACE": {
+    "commit": "8aa76d69022032754a4d9d5ab1c01cf8218a9ab9",
+    "changed": false
+   },
+   "6502-COB": {
+    "commit": "dd8322d1334c5930d455865293f98b323b8a9cb1",
+    "changed": false
+   },
+   "6502-DEV": {
+    "commit": "f8ddc38cdf86f89961d3aabab4777db392be55e2",
+    "changed": false
+   },
+   "6502-KIM": {
+    "commit": "88bfee0467edce394b74f4ff0a29dedc0c17ca01",
+    "changed": false
+   },
+   "6502-VCS": {
+    "commit": "32a9eeff8dc62e29ad65bcf8710e53cb15bbffa9",
+    "changed": false
+   },
+   "6502-WWW": {
+    "commit": "b342b5f78b0daaefbba92c49d7b49c2902320534",
+    "changed": true
+   }
+  }
+ },
+ "dev": {
+  "image": {
+   "file": "tour/dev",
+   "widths": [
+    800,
+    1600
+   ],
+   "width": 1600,
+   "height": 1200,
+   "alt": "The DEV from above: the DEV Board with its Teensy, and a Backplane beside it, on a plate"
+  },
+  "stops": [
+   {
+    "title": "A processor in software",
+    "text": "There's no 65C02 chip here: a Teensy 4.1 runs one in software, cycle by cycle, with its memory and every card the BIOS looks for. It loads the BIOS, programs and carts from the SD card in its end.",
+    "x": 33.78,
+    "y": 42.29,
+    "closeup": {
+     "file": "",
+     "alt": "",
+     "placeholder": "Close-up render of this stop"
+    }
+   },
+   {
+    "title": "Run, stop and step",
+    "text": "Four buttons stop the processor mid-program, step it one instruction at a time, change its clock speed and reset it, so you can watch exactly what a program does.",
+    "x": 31.36,
+    "y": 69.89,
+    "closeup": {
+     "file": "",
+     "alt": "",
+     "placeholder": "Close-up render of this stop"
+    }
+   },
+   {
+    "title": "In your browser",
+    "text": "Plug it into your network and run it from a web page at 6502.local. With its USB on your laptop, its screen and sound play in Chrome or Edge as it runs.",
+    "x": 40.87,
+    "y": 32.7,
+    "closeup": {
+     "file": "",
+     "alt": "",
+     "placeholder": "Close-up render of this stop"
+    }
+   },
+   {
+    "title": "Keyboards and controllers",
+    "text": "Plug a USB keyboard or an Xbox controller into its USB socket.",
+    "x": 41.51,
+    "y": 70.52,
+    "closeup": {
+     "file": "",
+     "alt": "",
+     "placeholder": "Close-up render of this stop"
+    }
+   },
+   {
+    "title": "Real cards",
+    "text": "The Teensy is wired through level shifters to a real 6502 bus and the Backplane beside it, ready for real cards on a machine you can stop and step.",
+    "x": 70.92,
+    "y": 54.3,
+    "closeup": {
+     "file": "",
+     "alt": "",
+     "placeholder": "Close-up render of this stop"
+    }
+   }
+  ],
+  "_sources": {
+   "6502-ACE": {
+    "commit": "8aa76d69022032754a4d9d5ab1c01cf8218a9ab9",
+    "changed": false
+   },
+   "6502-COB": {
+    "commit": "dd8322d1334c5930d455865293f98b323b8a9cb1",
+    "changed": false
+   },
+   "6502-DEV": {
+    "commit": "f8ddc38cdf86f89961d3aabab4777db392be55e2",
+    "changed": false
+   },
+   "6502-KIM": {
+    "commit": "88bfee0467edce394b74f4ff0a29dedc0c17ca01",
+    "changed": false
+   },
+   "6502-VCS": {
+    "commit": "32a9eeff8dc62e29ad65bcf8710e53cb15bbffa9",
+    "changed": false
+   },
+   "6502-WWW": {
+    "commit": "b342b5f78b0daaefbba92c49d7b49c2902320534",
+    "changed": true
+   }
+  }
+ },
+ "kim": {
+  "image": {
+   "file": "tour/kim",
+   "widths": [
+    800,
+    1600
+   ],
+   "width": 1600,
+   "height": 1200,
+   "alt": "The KIM from above: one board with a keypad, a two-line display and two breadboards, on its plate"
+  },
+  "stops": [
+   {
+    "title": "Processor and memory",
+    "text": "The same 65C02, memory and BIOS as the rest of the family, so BASIC and the family's programs run on it unchanged.",
+    "x": 38.22,
+    "y": 27.84,
+    "closeup": {
+     "file": "",
+     "alt": "",
+     "placeholder": "Close-up render of this stop"
+    }
+   },
+   {
+    "title": "Keypad",
+    "text": "Type a program straight into memory in hex, two keys to a byte, the way the KIM-1 was programmed in 1976, then run it with a key.",
+    "x": 71.95,
+    "y": 65.01,
+    "closeup": {
+     "file": "",
+     "alt": "",
+     "placeholder": "Close-up render of this stop"
+    }
+   },
+   {
+    "title": "Display",
+    "text": "The two-line display shows the address you're at and the byte stored there, where the KIM-1 had six LED digits.",
+    "x": 71.95,
+    "y": 24.47,
+    "closeup": {
+     "file": "",
+     "alt": "",
+     "placeholder": "Close-up render of this stop"
+    }
+   },
+   {
+    "title": "Breadboards",
+    "text": "Two breadboards beside the keypad, with the computer's bus on the header strip above them, for building circuits the 65C02 can talk to: a row of LEDs is a good first one.",
+    "x": 37.93,
+    "y": 64.59,
+    "closeup": {
+     "file": "",
+     "alt": "",
+     "placeholder": "Close-up render of this stop"
+    }
+   },
+   {
+    "title": "Serial port",
+    "text": "Set the KIM ENABLE jumper to BASIC and the KIM starts in BASIC instead, which you use from a terminal on your computer through the serial port.",
+    "x": 55.77,
+    "y": 15.45,
+    "closeup": {
+     "file": "",
+     "alt": "",
+     "placeholder": "Close-up render of this stop"
+    }
+   },
+   {
+    "title": "Expansion",
+    "text": "The whole bus is on the header and the card slot at the left, for more than the breadboards hold.",
+    "x": 19.95,
+    "y": 33.66,
+    "closeup": {
+     "file": "",
+     "alt": "",
+     "placeholder": "Close-up render of this stop"
+    }
+   }
+  ],
+  "_sources": {
+   "6502-ACE": {
+    "commit": "8aa76d69022032754a4d9d5ab1c01cf8218a9ab9",
+    "changed": false
+   },
+   "6502-COB": {
+    "commit": "dd8322d1334c5930d455865293f98b323b8a9cb1",
+    "changed": false
+   },
+   "6502-DEV": {
+    "commit": "f8ddc38cdf86f89961d3aabab4777db392be55e2",
+    "changed": false
+   },
+   "6502-KIM": {
+    "commit": "88bfee0467edce394b74f4ff0a29dedc0c17ca01",
+    "changed": false
+   },
+   "6502-VCS": {
+    "commit": "32a9eeff8dc62e29ad65bcf8710e53cb15bbffa9",
+    "changed": false
+   },
+   "6502-WWW": {
+    "commit": "b342b5f78b0daaefbba92c49d7b49c2902320534",
+    "changed": true
+   }
+  }
+ },
+ "vcs": {
+  "image": {
+   "file": "tour/vcs",
+   "widths": [
+    800,
+    1600
+   ],
+   "width": 1600,
+   "height": 1200,
+   "alt": "The VCS from above: the board with a cartridge in its slot on a plate, and two joysticks in their cases in front"
+  },
+  "stops": [
+   {
+    "title": "Processor and memory",
+    "text": "The 65C02, its 32 KB of memory and the BIOS ROM: the same core as the ACE, so a cartridge written for one plays on the other.",
+    "x": 50.0,
+    "y": 31.27,
+    "closeup": {
+     "file": "",
+     "alt": "",
+     "placeholder": "Close-up render of this stop"
+    }
+   },
+   {
+    "title": "Cartridges",
+    "text": "Games come on cartridges that stand in the slot: push one in, switch on, and it plays. You can write your own in assembly or C and flash it to a cart.",
+    "x": 50.0,
+    "y": 22.73,
+    "closeup": {
+     "file": "",
+     "alt": "",
+     "placeholder": "Close-up render of this stop"
+    }
+   },
+   {
+    "title": "Video",
+    "text": "The video chip drives a VGA monitor, and runs games written for the TMS9918A, the graphics chip of the ColecoVision and the MSX.",
+    "x": 64.43,
+    "y": 30.94,
+    "closeup": {
+     "file": "",
+     "alt": "",
+     "placeholder": "Close-up render of this stop"
+    }
+   },
+   {
+    "title": "Sound",
+    "text": "A stand-in for the Commodore 64's SID sound chip: three voices for music and effects, out of the RCA jacks to any powered speaker.",
+    "x": 76.39,
+    "y": 21.81,
+    "closeup": {
+     "file": "",
+     "alt": "",
+     "placeholder": "Close-up render of this stop"
+    }
+   },
+   {
+    "title": "Joysticks",
+    "text": "Each player has a joystick in its own case, a D-pad and four buttons, on a ribbon cable to a port at the front of the board.",
+    "x": 34.09,
+    "y": 83.06,
+    "closeup": {
+     "file": "",
+     "alt": "",
+     "placeholder": "Close-up render of this stop"
+    }
+   },
+   {
+    "title": "Your own experiments",
+    "text": "The other half of each joystick board, eight LEDs and a second port, is for your own experiments with the 65C22 chip that reads the sticks.",
+    "x": 68.7,
+    "y": 78.33,
+    "closeup": {
+     "file": "",
+     "alt": "",
+     "placeholder": "Close-up render of this stop"
+    }
+   }
+  ],
+  "_sources": {
+   "6502-ACE": {
+    "commit": "8aa76d69022032754a4d9d5ab1c01cf8218a9ab9",
+    "changed": false
+   },
+   "6502-COB": {
+    "commit": "dd8322d1334c5930d455865293f98b323b8a9cb1",
+    "changed": false
+   },
+   "6502-DEV": {
+    "commit": "f8ddc38cdf86f89961d3aabab4777db392be55e2",
+    "changed": false
+   },
+   "6502-KIM": {
+    "commit": "88bfee0467edce394b74f4ff0a29dedc0c17ca01",
+    "changed": false
+   },
+   "6502-VCS": {
+    "commit": "32a9eeff8dc62e29ad65bcf8710e53cb15bbffa9",
+    "changed": false
+   },
+   "6502-WWW": {
+    "commit": "b342b5f78b0daaefbba92c49d7b49c2902320534",
+    "changed": true
+   }
+  }
+ }
+}

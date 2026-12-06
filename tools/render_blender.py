@@ -8,8 +8,8 @@ It imports work/assembly/BUILD/BUILD.glb as it is (Blender's glTF importer reads
 volume and IOR, and the opaque acrylic's clearcoat), lights it with work/assembly/studio.hdr (tools/look.json's
 softboxes), frames each shot by work/assembly/BUILD/cameras.json, and renders on the Mac's GPU (Metal) with film
 transparency and a shadow catcher at the table, so a still is the machine and its shadow on transparent. Each still
-is OUT/<name>-<shot>.png (RGBA), OUT the scratch folder it's given or work/renders/BUILD. No .blend file is kept:
-this script is the scene.
+is OUT/<name>-<shot>.png (RGBA), OUT the scratch folder it's given or work/renders/BUILD, with OUT/<name>-cameras.json,
+the cameras it was rendered with. No .blend file is kept: this script is the scene.
 
 The clear top (--acrylic thin, the default). As imported, the top is refractive glass, and Cycles with its caustics
 off treats refractive glass as opaque to shadow rays: the board under a 3 mm sheet is then lit only indirectly and
@@ -257,6 +257,12 @@ def main():
             tone_port(sc.render.filepath, png)
             os.remove(sc.render.filepath)
         print(f"{shot}: {png} in {times[shot]} s, {o['samples']} samples")
+    # the cameras the stills were rendered with, beside them, so the tour's points (tools/tours.py) are projected
+    # through the very camera that made the picture; a shot not rendered this time keeps the camera it was made with
+    kept = os.path.join(o['out'], f"{o['name']}-cameras.json")
+    shots = json.load(open(kept))['shots'] if os.path.exists(kept) else {}
+    shots.update({k: v for k, v in cams['shots'].items() if k in times})
+    json.dump(dict(cams, shots=shots), open(kept, 'w'), indent=1)
     json.dump({'renderer': 'blender', 'version': bpy.app.version_string, 'samples': o['samples'], 'seconds': times,
                'acrylic': o['acrylic'], 'tone': o['tone'], 'guides': o['guides'], 'table': o['table']},
               open(os.path.join(o['out'], f"{o['name']}-times.json"), 'w'), indent=1)

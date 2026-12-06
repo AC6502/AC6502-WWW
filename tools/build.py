@@ -15,6 +15,11 @@
                                work/assembly/<BUILD>/<BUILD>.glb: the build as one 3D model, every part a named node, with
                                work/assembly/studio.hdr, the renders' light (tools/assemble.py): ACE, COB, DEV, KIM, VCS
   build.py cameras [BUILD ...]  work/assembly/<BUILD>/cameras.json again from its GLB, after tools/cameras.json changes
+  build.py tours [BUILD ...] [--preview DIR]
+                               the landing page's tour (tools/tours.py): each stop of tools/tours.json placed on the
+                               build's top still (work/stills/) from the boards' data, into site/data/generated/tours.json,
+                               with the stills' web copies in site/public/img/tour/; with --preview, each still with its
+                               points drawn on it and a contact sheet, into DIR. Exit 1 on any fault, writing nothing.
   build.py list                what there is to build
 
 Every folder it writes gets a sources.json: what it made and the commit of each KiCad repository it was made from.
@@ -131,6 +136,8 @@ def main(args):
         print('previews:', ', '.join(b[3] for b in BUILDS))
         import assemble as asm
         print('assemble:', ', '.join(asm.BUILDS))
+        import tours
+        print('tours:', ', '.join(tours.DATA['builds']))
         return True
     cmd, rest = args[0], args[1:]
     if cmd == 'hardware':
@@ -150,6 +157,16 @@ def main(args):
         for name in rest or list(asm.BUILDS):
             asm.write_cameras(name)
             print(f'{name}: cameras.json')
+    elif cmd == 'tours':
+        import tours
+        out = None
+        if '--preview' in rest:
+            i = rest.index('--preview')
+            out, rest = rest[i + 1], rest[:i] + rest[i + 2:]
+        faults = tours.make(rest, out)
+        for f in faults:
+            print('FAULT', f)
+        return not faults
     elif cmd == 'check':
         return check(rest[0] if rest else None)
     else:

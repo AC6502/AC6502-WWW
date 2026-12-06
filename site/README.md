@@ -45,7 +45,8 @@ what the page says never means editing a component.
 | `data/site.json` | The site's name and address, the builds in the order the menu shows them, the build `/` opens on, and the footer |
 | `data/page.json` | Every heading, button label and line that isn't about one build: the opening line, each section's title and introduction |
 | `data/links.json` | Links used across the page: GitHub, the documentation, the Tindie store, Discord |
-| `data/builds/ace.json` and the other four | One build each: its name, tagline, the paragraph about what you can do with it, its links, ports, tour stops, Emulation settings and software, and its cartridge paragraph |
+| `data/builds/ace.json` and the other four | One build each: its name, tagline, the paragraph about what you can do with it, its links, ports, Emulation settings and software, and its cartridge paragraph |
+| `data/generated/tours.json` | Each build's tour: its picture and its stops, with their titles and sentences. Written by a script from `tools/tours.json`, never edited here: see [The tour](#the-tour) |
 | `data/software.json` | Every program the Emulation section can load: its name, kind and one line |
 | `data/emulators.json` | The two emulators: where each is hosted, and the parameters every frame of it gets |
 | `data/games.json` | The cards under Games and demos |
@@ -61,9 +62,8 @@ DEV has none, so it has no Emulate button and no downloads) and a build's
 `carts` paragraph (the KIM's is empty, so its page has no Games and cartridges
 section and no Carts link in the header).
 
-**Lines in square brackets are still to be written**, such as the tour stops'
-`[One or two sentences about …]`. Search the `data/` folder for `[` to find
-them all.
+**Lines in square brackets are still to be written**, such as Banked Demo's
+`unavailable` line. Search the `data/` folder for `[` to find them all.
 
 ## Pictures
 
@@ -88,7 +88,7 @@ a change to that entry and nothing else. An entry looks like this:
 - `placeholder` marks a stand-in. On a picture that has a `file`, it is printed
   under the picture. On one with an empty `file`, the page draws a striped box
   with the `placeholder` text written in it. That is how the renders still to
-  come (the tour, the close-ups, the exploded view, the Cart Shell, the label
+  come (the tour's close-ups, the exploded view, the Cart Shell, the label
   art) appear today.
 
 **To put a new picture in**, make its web copies with the image script, then
@@ -105,18 +105,32 @@ Delete the old copies from `public/img/placeholder/` once nothing uses them.
 Keep your original somewhere of your own: only the web copies are tracked here.
 
 The widths to ask for: 640,1280 for the large pictures (the build photos, the
-tour, the exploded view), and 450,900 for the small ones (the cartridge boards,
-the label art).
+exploded view), and 450,900 for the small ones (the cartridge boards, the label
+art). The tour's pictures are made with the tour (below), at 800,1600.
 
 The photos in `public/img/placeholder/` today are the machines on a desk, from
 the design mockup. They stand in until each build is photographed from above
 on the same desk, and the renders come from this repository's render pipeline.
 
-### The tour's points
+### The tour
 
-Each stop in a build's `tour.stops` has an `x` and a `y`: how far across and
-down the tour picture its numbered point sits, in percent. When a tour render
-replaces the striped box, set each stop's `x` and `y` to the part it describes.
+Each build's tour is its render from straight above with five or six numbered
+points on it, and its points are never placed by hand. The tour is written in
+`tools/tours.json`, at the top of the repository: for each stop, its title,
+its sentence, and the parts it points at, named by board and reference (`U1`
+on the ACE Board). `python3 tools/build.py tours`, run from the top of the
+repository, works out where each part lands on the render from the boards'
+own data and the camera the render was made with, and writes the stops, with
+each point's `x` and `y` in percent across and down the picture, into
+`data/generated/tours.json`. It also makes the picture's web copies, into
+`public/img/tour/`.
+
+So to change a title or a sentence, or to point a stop at another part, edit
+`tools/tours.json` and run the script again. It needs the KiCad repositories
+and their Python environment (the top README says how), so its output is
+tracked here and the site's build only reads it. The script refuses, writing
+nothing, when a part it's given doesn't exist, when two points would be too
+close to press on a large screen, or when a point lands off the machine.
 
 ## The emulators
 

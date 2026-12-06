@@ -6,9 +6,16 @@ import emulatorsFile from '../../data/emulators.json'
 import softwareFile from '../../data/software.json'
 import carts from '../../data/carts.json'
 import gamesFile from '../../data/games.json'
-import type { Build, Emulator, Game, Release, Software } from '~/utils/types'
+import tourFile from '../../data/generated/tours.json'
+import type { Build, Emulator, Game, Release, Software, Tour } from '~/utils/types'
 
-const buildFiles = import.meta.glob('../../data/builds/*.json', { eager: true, import: 'default' }) as Record<string, Build>
+const buildFiles = import.meta.glob('../../data/builds/*.json', { eager: true, import: 'default' }) as Record<
+  string,
+  Omit<Build, 'tour'>
+>
+// Each build's tour, written by tools/build.py tours from tools/tours.json: the points are worked out from the
+// boards' data, so this is the only copy the site has.
+const tours = tourFile as unknown as Record<string, Tour>
 // Written by scripts/releases.mjs when the site is built; missing is fine.
 const releaseFiles = import.meta.glob('../../data/generated/releases.json', { eager: true, import: 'default' }) as Record<
   string,
@@ -16,7 +23,11 @@ const releaseFiles = import.meta.glob('../../data/generated/releases.json', { ea
 >
 
 const byId: Record<string, Build> = {}
-for (const build of Object.values(buildFiles)) byId[build.id] = build
+for (const build of Object.values(buildFiles)) {
+  const tour = tours[build.id]
+  if (!tour) throw new Error(`data/generated/tours.json has no tour for "${build.id}": run tools/build.py tours`)
+  byId[build.id] = { ...build, tour }
+}
 const builds: Build[] = site.order.map((id) => {
   const build = byId[id]
   if (!build) throw new Error(`data/site.json names a build "${id}" with no data/builds/${id}.json`)

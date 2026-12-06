@@ -62,7 +62,7 @@ const stops = computed(() => props.build.tour.stops)
             <p class="mt-3 text-neutral-300">{{ s.text }}</p>
             <PicturePlaceholder :picture="s.closeup" dark box-class="mt-5 h-[180px]" img-class="mt-5 block h-auto w-full" sizes="(min-width: 1100px) 420px, 90vw" />
           </div>
-          <p class="mt-3 text-[13px] text-neutral-400">{{ page.tour.note }}</p>
+          <p v-if="page.tour.note" class="mt-3 text-[13px] text-neutral-400">{{ page.tour.note }}</p>
         </div>
       </div>
     </div>
