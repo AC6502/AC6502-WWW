@@ -2,7 +2,7 @@
 
   /Applications/Blender.app/Contents/MacOS/Blender -b -P tools/render_blender.py -- BUILD [--shots hero,top]
       [--samples N] [--scale S] [--out DIR] [--name blender] [--acrylic thin|gltf] [--tone port|blender]
-      [--guides albedo-normal|albedo|none|off]
+      [--guides albedo-normal|albedo|none|off] [--table catcher|lit]
 
 It imports work/assembly/BUILD/BUILD.glb as it is (Blender's glTF importer reads its clear acrylic's transmission,
 volume and IOR, and the opaque acrylic's clearcoat), lights it with work/assembly/studio.hdr (tools/look.json's
@@ -37,7 +37,7 @@ LOOK = json.load(open(os.path.join(HERE, 'look.json')))
 def args():
     a = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
     o = {'build': a[0] if a else 'ACE', 'shots': 'hero,top', 'samples': 512, 'scale': 1.0, 'out': None,
-         'name': 'blender', 'acrylic': 'thin', 'tone': 'port', 'guides': 'albedo-normal'}
+         'name': 'blender', 'acrylic': 'thin', 'tone': 'port', 'guides': 'albedo-normal', 'table': 'catcher'}
     i = 1
     while i < len(a):
         o[a[i].lstrip('-')] = a[i + 1]
@@ -124,10 +124,20 @@ def setup(o):
     nt.links.new(env.outputs['Color'], bg.inputs['Color'])
     bg.inputs['Strength'].default_value = 1.0
 
-    # the table: a shadow catcher
+    # the table: a shadow catcher, seen by the camera (for the shadow) and nothing else (--table catcher). As a plain
+    # catcher it's a white plane lit by the key, which Cycles lets bounce light and show in reflections: the black
+    # plate layer's glossy edge then mirrors a bright table and reads grey, the black Corners and nylon pick up its
+    # bounce, and the whole still lifts. Mitsuba and three.js render the machine with no table under it (a dark
+    # studio floor), and the stills should agree. --table lit keeps the bounce and the reflections.
     bpy.ops.mesh.primitive_plane_add(size=20, location=(0, 0, cams['table']))
-    bpy.context.object.name = 'Table (shadow catcher)'
-    bpy.context.object.is_shadow_catcher = True
+    table = bpy.context.object
+    table.name = 'Table (shadow catcher)'
+    table.is_shadow_catcher = True
+    if o['table'] == 'catcher':
+        table.visible_diffuse = False
+        table.visible_glossy = False
+        table.visible_transmission = False
+        table.visible_volume_scatter = False
 
     # Cycles on the GPU
     sc.render.engine = 'CYCLES'
@@ -247,7 +257,7 @@ def main():
             os.remove(sc.render.filepath)
         print(f"{shot}: {png} in {times[shot]} s, {o['samples']} samples")
     json.dump({'renderer': 'blender', 'version': bpy.app.version_string, 'samples': o['samples'], 'seconds': times,
-               'acrylic': o['acrylic'], 'tone': o['tone'], 'guides': o['guides']},
+               'acrylic': o['acrylic'], 'tone': o['tone'], 'guides': o['guides'], 'table': o['table']},
               open(os.path.join(o['out'], f"{o['name']}-times.json"), 'w'), indent=1)
 
 
