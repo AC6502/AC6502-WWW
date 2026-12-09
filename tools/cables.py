@@ -13,12 +13,15 @@ A cable is made from its ends' measured places and a few steps, so a moved conne
   coloured by its scheme from wire 1, the wire on pin 1, and an IDC plug in each box header, its key on the
   even-numbered pins' side, where the header's notch is. Its route is a list of steps:
     plug      a box header the ribbon is crimped into. The first and the last are its ends; one between is a plug
-              crimped through, which the ribbon goes over and folds back from. leave is the way the ribbon leaves it,
-              how ('mode') is one of: under, the ribbon folded back over the plug's top, down past the header's
-              shroud, round the board's edge and down to the plate (a plug crimped through takes the outer layer
-              over the board's top instead); drop, out level at the plug's top until past a line (past: x, or y on
-              the plate's plan), then straight down; over, up out of the top's opening and over the top; flat, out
-              along the plug's top only (a header standing on a card).
+              crimped through, the ribbon going on through it uncut. The ribbon is crimped between the plug's body
+              and its cover, comes out of the far side, folds back over the cover and leaves from under the strain
+              relief, above the board's top (the owner's cables, 2026-12-09). leave is the way it leaves, how
+              ('mode') one of: under, over the top's edge and down round the board's edge on the kind's drape, to
+              the plate (at a plug crimped through, the ribbon going on through leaves under the top and curves
+              down closer to the board's edge, the kind's apart inside the folded one, so the two read apart);
+              drop, level until past a line (past: x, or y on the plate's plan), then straight down; over, up a
+              little and over the top; flat, out along the plug's top only, not folded (a header standing on a
+              card).
     to        straight on, or round a corner, to where x, y or z is the given value (plan coordinates).
     fold      a flat fold, the way a ribbon turns a corner: at 45°, the rest of the ribbon laid over itself, turning
               towards the given way, which must be across the ribbon; at the given coordinate along the way it
@@ -43,6 +46,12 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import repos
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = json.load(open(os.path.join(HERE, 'cables.json')))
+def _linear(c):
+    """A colour as it's seen (sRGB, as cables.json gives it) as the linear RGB a model's material takes."""
+    return tuple(v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4 for v in c)
+
+
+COLOURS = {k: _linear(v) for k, v in DATA['colours'].items()}
 TOUCH = 0.01        # mm³: less than this is touching
 CLEAR = 0.1         # mm between the ribbon and what it lies on or wraps round
 DIRS = {'east': (1, 0, 0), 'west': (-1, 0, 0), 'back': (0, 1, 0), 'front': (0, -1, 0), 'up': (0, 0, 1), 'down': (0, 0, -1)}
@@ -107,12 +116,22 @@ class Header:
         self.outline = q.outline()
 
 
-def _plug_box(h):
-    """The IDC plug in its header: (centre, axes (along, even, out), sizes)."""
+def _stack(h, t):
+    """The IDC plug's layers, as distances out from the header's board along h.out: the body sits in the box header
+    up to its shroud's top, the ribbon (t thick) is crimped on it, the cover clamps it; a ribbon folded back lies over
+    the cover, and the strain relief clips over that. {'c': the crimped ribbon's middle, 'cover': the cover's top,
+    'f': the folded ribbon's middle, 'relief': the strain relief's top}."""
     P = DATA['plug']
-    length = h.ways / 2 * 2.54 + P['length_extra']
-    c = add(h.centre, mul(h.out, P['floor'] + P['height'] / 2))
-    return c, length
+    body = h.height                                 # flush with the shroud's top, so the ribbon leaves over it
+    c = body + CLEAR + t / 2
+    cover = c + t / 2 + CLEAR + P['cover']
+    f = cover + CLEAR + t / 2
+    return {'body': body, 'c': c, 'cover': cover, 'f': f, 'relief': f + t / 2 + CLEAR + P['relief']}
+
+
+def _plug_box(h):
+    """The IDC plug's length along its header."""
+    return h.ways / 2 * 2.54 + DATA['plug']['length_extra']
 
 
 def _box(centre, ax, sizes):
@@ -125,12 +144,28 @@ def _box(centre, ax, sizes):
 
 
 def plug_solid(h):
+    """The IDC plug: its body in the header, with the polarising key, and the cover over the crimped ribbon; with
+    h.relief (an end the ribbon is folded back from), the strain relief clipped over the fold, a bar with a leg down
+    each end. h.t is the ribbon's thickness, set by the route that crimps it."""
     P = DATA['plug']
-    c, length = _plug_box(h)
-    body = _box(c, (h.along, h.even, h.out), (length, P['width'], P['height']))
+    st = _stack(h, h.t)
+    length = _plug_box(h)
+    ax = (h.along, h.even, h.out)
+
+    def layer(lo, hi, size=None):
+        return _box(add(h.centre, mul(h.out, (lo + hi) / 2)), ax, (size or length, P['width'], hi - lo))
+    s = layer(P['floor'], st['body']) + layer(st['cover'] - P['cover'], st['cover'])
     kl, kd, kh = P['key']
     kc = add(add(h.centre, mul(h.out, P['floor'] + kh / 2)), mul(h.even, P['width'] / 2 + kd / 2))
-    return body + _box(kc, (h.along, h.even, h.out), (kl, kd, kh))
+    s = s + _box(kc, ax, (kl, kd, kh))
+    if getattr(h, 'relief', False):
+        s = s + layer(st['relief'] - P['relief'], st['relief'])
+        leg = P['relief_leg']
+        for e in (-1, 1):
+            lc = add(h.centre, mul(h.along, e * (length / 2 - leg / 2)))
+            lo, hi = st['body'], st['relief'] - P['relief']
+            s = s + _box(add(lc, mul(h.out, (lo + hi) / 2)), ax, (leg, P['width'], hi - lo))
+    return s
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -186,7 +221,6 @@ class Route:
         t = self.k['thickness']
         self.t, self.p, self.N = t, self.k['pitch'], c['ways']
         self.W = self.N * self.p
-        self.Rf = t / 2 + CLEAR                      # the tightest bend, folded back over a plug's top
         self.runs, self.folds, self.headers, self.notes = [], [], [], []
         steps = m['path']
         plugs = [i for i, s in enumerate(steps) if 'plug' in s]
@@ -206,44 +240,60 @@ class Route:
 
     # the ends -------------------------------------------------------------------------------------------------------
 
-    def _side(self, h, s, layer, z_run):
-        """The points from a plug's far edge outwards, in the way s says."""
+    def _side(self, h, s, layer, z_run, through=False):
+        """The points from where the ribbon is crimped in a plug outwards, the way s says (the module's docstring
+        says what each mode does). At an end, the ribbon is cut flush at the near side, crimped between the plug's
+        body and its cover (_stack), out of the far side and folded back round the cover's edge, over it and under
+        the strain relief, then on; flat leaves it straight out of the crimp, cut at the far side. At a plug crimped
+        through (through), layer 0 is the ribbon on through the crimp and out of the near side, and layer 1 the one
+        folded back over the cover; the fold joins them."""
         L = DIRS[s['leave']]
         if abs(dot(L, h.along)) > 1e-6:
             raise SystemExit(f"{self.c['id']}: {h.label} can't be left towards the {s['leave']}: that is along its pins")
-        P, t = DATA['plug'], self.t
+        t = self.t
+        st = _stack(h, t)
         u0 = dot(h.centre, L)
-        top = add(h.centre, mul(h.out, P['floor'] + P['height'] + t / 2 + CLEAR))
-        pw = P['width']
+        pw = DATA['plug']['width']
 
-        def pt(u, z=None):
-            p = add(top, mul(L, u - u0))
+        def at(off):
+            return add(h.centre, mul(h.out, off))
+
+        def pt(u, z=None, off=None):
+            p = add(at(st['c'] if off is None else off), mul(L, u - u0))
             return p if z is None else (p[0], p[1], z)
         mode = s.get('mode', 'under')
         if mode == 'flat':
             return [(pt(u0 - pw / 2), None), (pt(u0 + pw / 2), self.R)]
-        z_in = top[2]
+        z_c, z_f = at(st['c'])[2], at(st['f'])[2]
         shroud = max(dot(b, L) for b in h.body)
-        u_down = shroud + t / 2 + CLEAR
+        u_down = max(shroud, u0 + pw / 2) + t / 2 + CLEAR
         top_face = h.q.z_top + self.sc.std['standoff'] + self.sc.std['sheet']
+        edge = max(dot(p, L) for p in h.outline)
+        r = (z_f - z_c) / 2                                # the fold round the cover's far edge
+        u_fold = u0 - pw / 2 - CLEAR - r
+        fold = [(pt(u_fold, z_c), r), (pt(u_fold, z_f), r)]
+        cut = (pt(u0 + pw / 2, z_c), None)                # cut flush at the plug's near side
+        D, gap = self.k['drape'], self.k['apart']
+        rs = t / 2 + CLEAR + 0.05                          # a small step's bends
+        # the bend at the plate, turning along it: as wide as the drape where the board above leaves room
+        Rb = max(self.R, min(D, h.q.z_top - h.q.thickness - z_run - t - 2 * CLEAR))
         if mode == 'under':
-            edge = max(dot(p, L) for p in h.outline)
-            if layer == 0:
-                z_low = h.q.z_top + self.R
-                return [(pt(u0 - pw / 2, z_in), self.Rf), (pt(u_down, z_in), self.R), (pt(u_down, z_low), self.R),
-                        (pt(edge + self.R, z_low), self.R), (pt(edge + self.R, z_run), self.R)]
-            z_out = max(z_in + 2 * self.Rf + 0.02, top_face + t / 2 + CLEAR)
-            u = edge + self.R + t + CLEAR
-            return [(pt(u0 - pw / 2, z_out), self.Rf), (pt(u, z_out), self.R), (pt(u, z_run), self.R)]
+            if not through:
+                return [cut] + fold + [(pt(edge + D, z_f), D), (pt(edge + D, z_run), Rb)]
+            if layer == 0:                                 # on through the crimp, under the top, inside the fold's
+                Ri = D - t - gap
+                z_ui = z_c - 2 * rs - 0.02
+                return [fold[0], (pt(u_down, z_c), rs), (pt(u_down, z_ui), rs),
+                        (pt(edge + Ri, z_ui), Ri), (pt(edge + Ri, z_run), max(self.R, min(Ri, Rb)))]
+            return [fold[1], (pt(edge + D, z_f), D), (pt(edge + D, z_run), Rb)]
         if mode == 'drop':
             axis = 0 if abs(L[0]) > 0.5 else 1
             past = s['past'] * L[axis] * (-1 if axis == 1 else 1)
             u = past + t / 2 + CLEAR
-            return [(pt(u0 - pw / 2, z_in), None), (pt(u, z_in), self.R), (pt(u, z_run), self.R)]
+            return [cut] + fold + [(pt(u, z_f), self.R), (pt(u, z_run), self.R)]
         if mode == 'over':
-            z_over = top_face + t / 2 + CLEAR
-            r = min(self.R, (z_over - z_in) / 2 - 0.005)
-            out = [(pt(u0 - pw / 2, z_in), None), (pt(u_down, z_in), r), (pt(u_down, z_over), r)]
+            z_over = max(top_face + t / 2 + CLEAR, z_f + 2 * rs + 0.02)
+            out = [cut] + fold + [(pt(u_down, z_f), rs), (pt(u_down, z_over), rs)]
             if 'past' in s:                           # on over the top and down beyond a line, as drop does
                 axis = 0 if abs(L[0]) > 0.5 else 1
                 u = s['past'] * L[axis] * (-1 if axis == 1 else 1) + t / 2 + CLEAR
@@ -265,6 +315,8 @@ class Route:
 
     def _plug(self, s, first, last):
         h = Header(self.sc, s['plug'])
+        h.t = self.t
+        h.relief = s.get('mode', 'under') != 'flat'
         self.headers.append(h)
         if first:
             offs = [h.pin1 * ((self.N - 1) / 2 - i) * self.p for i in range(self.N)]
@@ -287,7 +339,7 @@ class Route:
         # board is the inner one
         L = DIRS[s['leave']]
         edge = max(dot(p, L) for p in h.outline)
-        inner, outer = self._side(h, s, 0, z_run), self._side(h, s, 1, z_run)
+        inner, outer = self._side(h, s, 0, z_run, True), self._side(h, s, 1, z_run, True)
         coming_from_outside = dot(run.pts[-1], L) > edge
         first_, then = (outer, inner) if coming_from_outside else (inner, outer)
         for p, r in first_[::-1]:
@@ -430,7 +482,7 @@ def ribbon_parts(rt):
     colour; at each fold, each wire's two straight pieces up to and from the crease, one product a colour; the plugs."""
     c, k = rt.c, rt.k
     scheme = DATA['schemes'][c['colours']]
-    col = DATA['colours']
+    col = COLOURS
     out = []
     for ri, run in enumerate(rt.runs):
         if len(run.pts) < 2:
@@ -577,7 +629,7 @@ class FFC:
         from build123d import Box, Location
         k, n = self.k, self.c['ways']
         width, t = (n + 1) * k['pitch'], k['thickness']
-        col = DATA['colours']
+        col = COLOURS
         out = [('flat cable', _along(self.pts, self.rads, self.w, ('rect', width, t)), col[DATA['schemes'][self.c['colours']][0]], None)]
         st = k['stiffener']
         for (p0, p1), ins in ((self.pts[:2], self.insert[0]), (self.pts[:-3:-1], self.insert[1])):
@@ -682,7 +734,7 @@ class Round:
         return out
 
     def parts(self):
-        col = DATA['colours']
+        col = COLOURS
         cab = _along(self.pts, self.rads, (0, 0, 1), ('circle', self.k['diameter'], 0))
         return [('cable', cab, col['cable'], None)] + [(l, s, col['hood'], None) for l, s in self.hoods()]
 

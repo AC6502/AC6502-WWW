@@ -3,7 +3,7 @@
   /Applications/Blender.app/Contents/MacOS/Blender -b -P tools/render_blender.py -- BUILD [--shots top,three-quarter,back]
       [--samples N] [--scale S] [--out DIR] [--name blender] [--acrylic thin|gltf] [--tone port|blender]
       [--guides albedo-normal|albedo|none|off] [--table catcher|lit] [--cameras FILE] [--fade yes|no] [--glb FILE]
-      [--frost F] [--edges none|walls|round|pipe] [--border X0,Y0,X1,Y1]
+      [--frost F] [--edges none|walls|round|pipe] [--border X0,Y0,X1,Y1] [--exposure EV] [--studio FILE]
 
 It imports work/assembly/BUILD/BUILD.glb (or --glb FILE, a variant of the build made for one close-up) as it is
 (Blender's glTF importer reads its clear acrylic's transmission, volume and IOR, and the opaque acrylic's clearcoat),
@@ -44,15 +44,20 @@ and travels between them, as in a real sheet, and the edge shows that light, tin
 straight out; a ray that came in through a face still sees the thin sheet. none (the default) is the thin sheet
 alone.
 
+--exposure EV and --studio FILE are trials of the light without changing tools/look.json or the shared studio:
+EV stops in place of look.json's exposure, and FILE a Radiance HDR in place of work/assembly/studio.hdr (one
+tools/assemble.py's studio_hdr wrote from a changed light).
+
 --border X0,Y0,X1,Y1 renders only that box of each shot, in its pixels from the top left, cropped to it: a trial of a
 detail at full resolution, never a still.
 
 The denoiser is Open Image Denoise with albedo and normal guides, prefiltered (--guides). With the thin sheet the
 guides see through the top to the board, as they can't through refractive glass.
 
-The tone (--tone port, the default) is the one the Mitsuba and three.js stills have: Cycles writes the linear render
-as EXR, and tools/composite.py's AgX (three.js's) makes the PNG, so the black mask and the silkscreen read as they do
-there. --tone blender keeps Blender's own AgX, which shows the darks darker.
+The tone (--tone blender, the default) is Blender's own AgX, which shows the darks darker: the black mask reads near
+black, as the made boards do (the owner's pick from the trials, 2026-12-09). --tone port is the one the Mitsuba and
+three.js trial stills have: Cycles writes the linear render as EXR, and tools/composite.py's AgX (three.js's) makes
+the PNG, which lifts the darks.
 """
 import json, math, os, sys, time
 import bpy
@@ -66,14 +71,18 @@ LOOK = json.load(open(os.path.join(HERE, 'look.json')))
 def args():
     a = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
     o = {'build': a[0] if a else 'ACE', 'shots': 'top,three-quarter,back', 'samples': 512, 'scale': 1.0, 'out': None,
-         'name': 'blender', 'acrylic': 'thin', 'tone': 'port', 'guides': 'albedo-normal', 'table': 'catcher',
-         'cameras': None, 'fade': 'yes', 'frost': None, 'glb': None, 'edges': None, 'border': None}
+         'name': 'blender', 'acrylic': 'thin', 'tone': 'blender', 'guides': 'albedo-normal', 'table': 'catcher',
+         'cameras': None, 'fade': 'yes', 'frost': None, 'glb': None, 'edges': None, 'border': None, 'exposure': None,
+         'studio': None}
     i = 1
     while i < len(a):
         o[a[i].lstrip('-')] = a[i + 1]
         i += 2
     o['samples'], o['scale'] = int(o['samples']), float(o['scale'])
     o['frost'] = None if o['frost'] is None else float(o['frost'])
+    if o['exposure'] is not None:
+        LOOK['light']['exposure'] = float(o['exposure'])
+    o['studio'] = o['studio'] or os.path.join(WORK, 'assembly', 'studio.hdr')
     o['glb'] = o['glb'] or os.path.join(WORK, 'assembly', o['build'], f"{o['build']}.glb")
     o['out'] = o['out'] or os.path.join(WORK, 'renders', o['build'])
     o['cameras'] = o['cameras'] or os.path.join(WORK, 'assembly', o['build'], 'cameras.json')
@@ -238,7 +247,7 @@ def setup(o):
     w.use_nodes = True
     nt = w.node_tree
     env = nt.nodes.new('ShaderNodeTexEnvironment')
-    env.image = bpy.data.images.load(os.path.join(WORK, 'assembly', 'studio.hdr'))
+    env.image = bpy.data.images.load(o['studio'])
     bg = nt.nodes['Background']
     nt.links.new(env.outputs['Color'], bg.inputs['Color'])
     bg.inputs['Strength'].default_value = 1.0
@@ -365,6 +374,22 @@ def tone_port(exr, png, fade=True):
     write_png(png, (np.clip(np.dstack([c, a]), 0, 1) * 255 + 0.5).astype(np.uint8))
 
 
+def fade_png(png):
+    """A PNG Blender wrote (--tone blender) with its alpha faded at the frame's edge, as tone_port fades it."""
+    import numpy as np
+    sys.path.insert(0, HERE)
+    import composite
+    img = bpy.data.images.load(png)
+    img.colorspace_settings.name = 'Non-Color'
+    W, H = img.size
+    px = np.empty(W * H * 4, np.float32)
+    img.pixels.foreach_get(px)
+    bpy.data.images.remove(img)
+    px = px.reshape(H, W, 4)[::-1].astype(np.float64)
+    px[..., 3] = composite.edge_fade(np.clip(px[..., 3], 0, 1))
+    write_png(png, (np.clip(px, 0, 1) * 255 + 0.5).astype(np.uint8))
+
+
 def main():
     o = args()
     os.makedirs(o['out'], exist_ok=True)
@@ -383,6 +408,8 @@ def main():
         if o['tone'] == 'port':
             tone_port(sc.render.filepath, png, o['fade'] != 'no')
             os.remove(sc.render.filepath)
+        elif o['fade'] != 'no' and not o['border']:
+            fade_png(png)
         print(f"{shot}: {png} in {times[shot]} s, {o['samples']} samples")
     # the cameras the stills were rendered with, beside them, so the tour's points (tools/tours.py) are projected
     # through the very camera that made the picture; a shot not rendered this time keeps the camera it was made with

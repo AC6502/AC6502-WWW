@@ -5,7 +5,10 @@
    "what": "flat ribbon cable at 1.27 mm pitch, 28 AWG, its wires side by side, each a round-edged strip",
    "pitch": 1.27,
    "thickness": 0.9,
-   "_source": "the 2.54 mm box headers' IDC plugs take 1.27 mm ribbon; the 0.9 thickness is 28 AWG PVC ribbon's usual, not measured"
+   "drape": 6.0,
+   "apart": 3.0,
+   "_source": "the 2.54 mm box headers' IDC plugs take 1.27 mm ribbon; the 0.9 thickness is 28 AWG PVC ribbon's usual, not measured",
+   "_drape": "drape, the radius the ribbon curves down round a board's edge on, out of a plug, as a ribbon falls on its own (the owner's photos of the KIM, 2026-12-09); apart, the gap between the two ribbons out of a plug crimped through, the one going on through curving inside the folded one, so they read as two"
   },
   "ffc 0.5": {
    "what": "flat flexible cable (FFC), 0.5 mm pitch, contacts on the same side at both ends, a stiffener on the other side at each end",
@@ -35,18 +38,21 @@
   }
  },
  "plug": {
-  "what": "the IDC socket crimped on a ribbon, in a box header: a black block with its polarising key on the side of the even-numbered pins, where the box header's notch is",
+  "what": "the IDC socket crimped on a ribbon, in a box header, with a strain relief where the ribbon is folded back: a black body in the header, up to its shroud's top, with its polarising key on the side of the even-numbered pins, where the box header's notch is; the ribbon crimped on the body; the cover clamping it; and at an end, the ribbon folded back round the cover's far edge, over the cover, and the strain relief clipped over the fold, a bar with a leg down each end. A plug crimped through (the middle one of three) has the ribbon going on through it, and no strain relief.",
   "length_extra": 5.08,
   "width": 6.0,
-  "height": 9.2,
+  "cover": 3.0,
+  "relief": 2.5,
+  "relief_leg": 1.0,
   "key": [
    4.5,
    1.0,
    5.0
   ],
-  "_source": "the box header's own 3D model (Models/6502 Bus Connector.step, measured 2026-12-04): the cavity 56.36 × 6.36, its floor 2.35 above the board, the shroud 8.85 tall; BOM.md: 'the notch faces the even-numbered pins'. The plug's length (pitch rows × 2.54 + 5.08, 55.88 for 40 ways), width 6.0, height 9.2 above the cavity's floor and the key's 4.5 × 1.0 × 5.0 are typical IDC sockets', not measured. The ribbon is folded back over the plug's top, as the VCS photo shows it.",
+  "_source": "the box header's own 3D model (Models/6502 Bus Connector.step, measured 2026-12-04): the cavity 56.36 × 6.36, its floor 2.35 above the board, the shroud 8.85 tall; BOM.md: 'the notch faces the even-numbered pins'. The plug's length (pitch rows × 2.54 + 5.08, 55.88 for 40 ways), width 6.0, the cover's 3.0 (so the folded ribbon and the strain relief stand above a 3 mm top on 10 mm standoffs, as in the owner's photos of the KIM), the strain relief's 2.5 and its legs' 1.0, and the key's 4.5 × 1.0 × 5.0 are typical IDC sockets', not measured. The body's top is the header's measured shroud top, so the crimped ribbon leaves over the shroud. The owner's cables (2026-12-09): folded back over the plug's top with a strain relief, flowing out over the top and curving round under the board; one ribbon through every plug of a multi-board build, not cut at the middle one.",
   "floor": 2.35
  },
+ "_colours": "Each colour as it is seen, in sRGB, 0 to 1 (a wire's red as a photo shows it). tools/cables.py turns them into linear RGB for the models' materials, as glTF's baseColorFactor and the renderers take them; given to the model as they were, they came out pale (a red wire read salmon) and the black plugs grey (owner, 2026-12-09: the ribbons looked blown out).",
  "colours": {
   "brown": [
    0.42,
