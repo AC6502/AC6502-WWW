@@ -69,8 +69,9 @@
       },
       {
         "id": "banked-demo",
-        "params": null,
-        "unavailable": "[Banked Demo in the browser: to come, once its Flash Cart image is published.]"
+        "params": {
+          "cart": "https://raw.githubusercontent.com/acwright/6502-ASM/main/BankedDemo/BankedDemo-128K.crt"
+        }
       },
       {
         "id": "hello-world",
