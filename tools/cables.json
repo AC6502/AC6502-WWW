@@ -381,7 +381,7 @@
     "rainbow; no set length (owner, 2026-12-04)"
    ],
    "unknowns": [
-    "'to the left, seen from the front' read as seen from the card's front, its parts' side, which faces the KEH: from there the left is towards the front of the machine. So each ribbon leaves its plug towards the front along the plug's top, folds upwards where it lines up with its KEH header, rises above the card (to 94 mm above the plate's underside, the card's top being at 85.8), bends over towards the KEH and comes down into its plug through the notch in the KEH's top. Folded downwards instead, wire 1 would reach the KEH's pin 12; folded up and over, as cob.jpg shows the ribbons looping above the card, it reaches pin 1",
+    "'to the left, seen from the front' read as seen from the card's front, its parts' side, which faces the KEH: from there the left is towards the front of the machine. So each ribbon leaves its plug towards the front along the plug's top, folds upwards where it lines up with its KEH header, rises only a few millimetres, to stay below the card's top (85.8; the owner, 2026-12-09: the loops above the card drew the eye), bends over towards the KEH and comes down into its plug through the notch in the KEH's top. Folded downwards instead, wire 1 would reach the KEH's pin 12; folded up and over, it reaches pin 1 (cob.jpg shows the real ribbons hanging from the plugs at the card's top, twisted a quarter turn, which the model's folds can't do)",
     "the card's height in its slot: its edge 8.0 into the slot (tools/scene.json)"
    ],
    "model": {
@@ -404,7 +404,7 @@
      },
      {
       "to": {
-       "z": 94.0
+       "z": 82.0
       }
      },
      {
@@ -452,7 +452,7 @@
     "rainbow; no set length (owner, 2026-12-04)"
    ],
    "unknowns": [
-    "'to the left, seen from the front' read as seen from the card's front, its parts' side, which faces the KEH: from there the left is towards the front of the machine. So each ribbon leaves its plug towards the front along the plug's top, folds upwards where it lines up with its KEH header, rises above the card (to 94 mm above the plate's underside, the card's top being at 85.8), bends over towards the KEH and comes down into its plug through the notch in the KEH's top. Folded downwards instead, wire 1 would reach the KEH's pin 12; folded up and over, as cob.jpg shows the ribbons looping above the card, it reaches pin 1",
+    "'to the left, seen from the front' read as seen from the card's front, its parts' side, which faces the KEH: from there the left is towards the front of the machine. So each ribbon leaves its plug towards the front along the plug's top, folds upwards where it lines up with its KEH header, rises only a few millimetres, to stay below the card's top (85.8; the owner, 2026-12-09: the loops above the card drew the eye), bends over towards the KEH and comes down into its plug through the notch in the KEH's top. Folded downwards instead, wire 1 would reach the KEH's pin 12; folded up and over, it reaches pin 1 (cob.jpg shows the real ribbons hanging from the plugs at the card's top, twisted a quarter turn, which the model's folds can't do)",
     "the card's height in its slot: its edge 8.0 into the slot (tools/scene.json)"
    ],
    "model": {
@@ -475,7 +475,7 @@
      },
      {
       "to": {
-       "z": 94.0
+       "z": 59.0
       }
      },
      {
