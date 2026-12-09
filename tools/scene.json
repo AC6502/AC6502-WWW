@@ -100,6 +100,37 @@
     }
    ]
   },
+  "DEV|DEV": {
+   "_cards": "A DEV is the DEV Board with a Backplane, and on it a VGA Card and a Sound Card for picture and sound (6502-DEV README, since the DB Controller drives the bus, 2026-12-08); owner, 2026-12-09: show the cards. Each card is the newest revision, standing at the COB cards' seating depth, parts east. The slots are an assumption, not ruled: there's no photo of a DEV with its Backplane, so they follow the COB's photo, the Sound Card and then the video card from the left (the Backplane is turned round on the plate, so J5 is its left slot, beside the ribbon from the DEV Board).",
+   "boards": [
+    {
+     "board": "Sound Card",
+     "repo": "COB",
+     "rev": "1.1",
+     "place": {
+      "how": "slot",
+      "board": "Backplane",
+      "ref": "J5",
+      "edge": "J1",
+      "seat": 8.0,
+      "face": "east"
+     }
+    },
+    {
+     "board": "VGA Card",
+     "repo": "COB",
+     "rev": "1.1",
+     "place": {
+      "how": "slot",
+      "board": "Backplane",
+      "ref": "J4",
+      "edge": "J1",
+      "seat": 8.0,
+      "face": "east"
+     }
+    }
+   ]
+  },
   "VCS|VCS Board": {
    "boards": [
     {

@@ -57,8 +57,18 @@ def models(sc, work, cables_dir, cable_ids):
                           sc.cart_shells()] +
         [(l, s, COLOURS['printed'], None) for l, s, *_ in adapters] +
         [(l, s, COLOURS['pressed'], None) for l, s in sc.top_printed_parts()])
-    for _, _, path, at, deg in adapters:
-        out.append((path, at, deg, None))
+    for label, _, path, at, R in adapters:
+        if abs(R[2][2] - 1) < 1e-9:                    # flat: KiCad's model offset and turn
+            out.append((path, at, math.degrees(math.atan2(R[1][0], R[0][0])), None))
+        else:                                           # standing on a card: a STEP of it placed, as a card is
+            p = os.path.join(work, f"{label.replace(':', '')} placed.step")
+            if not os.path.exists(p) or os.path.getmtime(p) < os.path.getmtime(path):
+                from OCP.gp import gp_Trsf
+                t = gp_Trsf()
+                t.SetValues(R[0][0], R[0][1], R[0][2], at[0], R[1][0], R[1][1], R[1][2], at[1],
+                            R[2][0], R[2][1], R[2][2], at[2])
+                stepfile.wrap(path, p, t)
+            out.append((p, (0, 0, 0), 0, None))
     pieces = {}
     for p in sc.hardware:
         pieces.setdefault(p.name, []).append(_trsf(p.x, -p.y, p.z, p.angle, not p.up))

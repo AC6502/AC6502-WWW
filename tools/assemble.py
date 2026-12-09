@@ -577,14 +577,14 @@ def assemble(name, variant=None):
             solid('Printed parts', _corner_name(X, Y, W), s, 'Printed, black', 'small')
         else:
             solid('Printed parts', label, s, 'Printed, black', 'small')
-    for label, hold, path, at, deg in sc.video_adapters():
+    for label, hold, path, at, R in sc.video_adapters():
         board, holder = label.split(': the ')
         solid('Printed parts', f'{holder} holder', hold, 'Printed, black', 'small')
         model = os.path.splitext(os.path.basename(path))[0]
         p = os.path.join(parts, model + '.glb')
         if _stale(p, path):
             step_glb(path, p)
-        M.place(M.load(p, made), model, M.group('Video adapters'), _mul(_mat(t=at), _rz(deg)))
+        M.place(M.load(p, made), model, M.group('Video adapters'), _mat(R, at))
         log.append(('Video adapters', model))
     for label, s in sc.top_printed_parts():                # pressed by the user, so white (tools/look.json)
         solid('Printed parts', label, s, 'Printed, white', 'small')

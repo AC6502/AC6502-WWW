@@ -718,9 +718,11 @@ class Scene:
         return out
 
     def video_adapters(self):
-        """[(label, holder, model file, (x, y, z), degrees anticlockwise)]: the pico9918's video adapter each board is
-        built with (its default, by the KiCad repositories' Tools/cad/adapters.json), in its printed holder, for the
-        pictures. The cables' fit takes them from the adapters' own solids (tools/cables.py)."""
+        """[(label, holder, model file, (x, y, z), R)]: the pico9918's video adapter each board is built with (its
+        default, by the KiCad repositories' Tools/cad/adapters.json), in its printed holder, for the pictures, on a
+        board lying flat or standing in a slot (the DEV's VGA Card). The model goes at (x, y, z), turned by R (3 x 3):
+        the board's own turn, then the adapter's turn about the board's face (adapters.scene's pose.angle). The cables'
+        fit takes them from the adapters' own solids (tools/cables.py)."""
         import adapters
         out = []
         for q in self.boards:
@@ -728,12 +730,12 @@ class Scene:
                 if e['board'] != q.name or q.rev not in e['revs']:
                     continue
                 pose, brd, hold, ad, x = adapters.scene(q.repo, e, q.rev, e['default'])
-                turn = q.flat_turn()
-                if turn is None:
-                    continue
+                Rb, _ = _affine(lambda X, Y, Z: q.to(X, -Y, Z))
+                c, s = math.cos(math.radians(pose.angle)), math.sin(math.radians(pose.angle))
+                Rz = ((c, -s, 0), (s, c, 0), (0, 0, 1))
+                R = [[sum(Rb[i][k] * Rz[k][j] for k in range(3)) for j in range(3)] for i in range(3)]
                 path = os.path.join(repos.repo_dir(q.repo), 'Models', f'{pose.model}.step')
-                out.append((f'{q.label}: the {pose.holder}', q.place(hold), path, q.to(pose.x, pose.y, pose.z),
-                            (turn[3] + pose.angle) % 360))
+                out.append((f'{q.label}: the {pose.holder}', q.place(hold), path, q.to(pose.x, pose.y, pose.z), R))
         return out
 
     def solids(self, near=None, skip=()):
