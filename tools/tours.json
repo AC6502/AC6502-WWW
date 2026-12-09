@@ -121,15 +121,15 @@
    "stops": [
     {"title": "A processor in software",
      "parts": [{"board": "DEV Board", "refs": ["U4"]}],
-     "text": "There's no 65C02 chip here: a Teensy 4.1 runs one in software, cycle by cycle, with its memory and every card the BIOS looks for. It loads the BIOS, programs and carts from the SD card in its end.",
+     "text": "There's no 65C02 chip here: a Teensy 4.1 runs one in software, cycle by cycle, with the memory and most of the cards inside it. It loads the BIOS, programs and carts from the SD card in its end.",
      "closeup": {"alt": "Close-up of the Teensy 4.1, a small green board with a microSD card in its end, plugged into the DEV Board, with the Ethernet socket behind it, a card slot and the ribbon cable in front, and the coin cell holder at the left"}},
     {"title": "Run, stop and step",
      "parts": [{"board": "DEV Board", "refs": ["SW1", "SW2", "SW3", "SW4"]}],
      "text": "Four buttons stop the processor mid-program, step it one instruction at a time, change its clock speed and reset it, so you can watch exactly what a program does.",
      "closeup": {"alt": "Close-up of four white buttons in a row along the front edge of the board, labelled Reset, Clock, Step and Run/Stop, each standing on a small switch and rising through the clear top, with a pin header behind them"}},
-    {"title": "In your browser",
+    {"title": "On your network",
      "parts": [{"board": "DEV Board", "refs": ["J8"]}],
-     "text": "Plug it into your network and run it from a web page at 6502.local. With its USB on your laptop, its screen and sound play in Chrome or Edge as it runs.",
+     "text": "Plug it into your network and run it from a web page at 6502.local: stop it, step it, set its clock, and load programs and carts from any browser.",
      "closeup": {"alt": "Close-up of the Ethernet socket, a silver metal box at the back edge of the board, beside the end of the Teensy with its USB socket"}},
     {"title": "Keyboards and controllers",
      "parts": [{"board": "DEV Board", "refs": ["J6"]}],
@@ -138,7 +138,7 @@
     {"title": "Real cards",
      "parts": [{"board": "DEV Board", "refs": ["J4", "J5", "U1", "U2", "U3", "U5", "U6"]}, {"board": "Backplane"}],
      "anchor": {"board": "Backplane", "refs": ["J1..J5"]},
-     "text": "The Teensy is wired through level shifters to a real 6502 bus and the Backplane beside it, ready for real cards on a machine you can stop and step.",
+     "text": "The Teensy drives a real 6502 bus through level shifters. The video and sound cards are real, on the Backplane beside it, and any card you add joins them on a machine you can stop and step.",
      "closeup": {"parts": [{"board": "Backplane", "refs": ["J1..J6"]}],
                  "alt": "Close-up of the Backplane beside the DEV Board: five empty card slots, the ribbon cable from the DEV Board in the bus header at its left, and a second bus header along its back"}}
    ]

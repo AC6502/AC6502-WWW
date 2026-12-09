@@ -243,7 +243,8 @@ def check_still(alpha, s, bounds):
 
 def stale(name, kind='stills', what='the still', again='render it again'):
     """(faults, notes): what changed in the KiCad repositories since the commits the still (or the close-ups, kind
-    'closeups') were rendered from."""
+    'closeups') were rendered from. A deleted file isn't counted: a board retired from a repo is in no build, and a
+    build that used one would no longer assemble."""
     rec = os.path.join(repos.WORK, kind, name, 'sources.json')
     plural = what.endswith('s')
     if not os.path.exists(rec):
@@ -258,8 +259,8 @@ def stale(name, kind='stills', what='the still', again='render it again'):
         what_ = what + (' are' if plural else ' is')
         for paths, out, data in ((['CAD/Boards', 'CAD/Parts'], faults, "boards' measured data or plates' data"),
                                  (['Hardware'], notes, 'PCB files')):
-            changed = subprocess.run(['git', '-C', repos.repo_dir(r), 'diff', '--name-only', c, '--', *paths],
-                                     capture_output=True, text=True).stdout.split()
+            changed = subprocess.run(['git', '-C', repos.repo_dir(r), 'diff', '--name-only', '--diff-filter=d', c, '--', *paths],
+                                     capture_output=True, text=True).stdout.splitlines()
             if changed:
                 out.append(f'{name}: {what_} older than 6502-{r}\'s {data} ({len(changed)} files changed since '
                            f'{c[:7]}, e.g. {changed[0]}): {again}')

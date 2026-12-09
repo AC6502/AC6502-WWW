@@ -111,27 +111,27 @@
   ],
   "_sources": {
    "6502-ACE": {
-    "commit": "f7dbb814295b12a728a5d94ff29a8130843350a7",
+    "commit": "b8757c4976889b3ad95f61228432c6fdbf737bcb",
     "changed": false
    },
    "6502-COB": {
-    "commit": "6f7a58a95ecd6a2dd4fb9212992b67dcae8e98a8",
+    "commit": "7b1292216e217b87ddf7c768e435f19c08771bcb",
     "changed": false
    },
    "6502-DEV": {
-    "commit": "0293c636cee3798b599e75f43b0159832c7ad2d2",
+    "commit": "3b3851ac168fb06acb823de6fcdfe2a6b3e75f3b",
     "changed": false
    },
    "6502-KIM": {
-    "commit": "1f0b9fff279fa5557f7e343c883158c1760e922c",
+    "commit": "9a28da2aaa5ff5c9a0e6213b7fd9acde167444a1",
     "changed": false
    },
    "6502-VCS": {
-    "commit": "ee089edf2e1ba3d0339e652e288a07bd4d880879",
+    "commit": "af194ae896a1eed8a18d7ea2d1fbe349821844e2",
     "changed": false
    },
    "6502-WWW": {
-    "commit": "57c554c6c7253eefda8fe54b37dd2227287613d4",
+    "commit": "6d2a32dbbbe5d6e0c31068d91daba5b6ef80f59a",
     "changed": true
    }
   }
@@ -247,27 +247,27 @@
   ],
   "_sources": {
    "6502-ACE": {
-    "commit": "f7dbb814295b12a728a5d94ff29a8130843350a7",
+    "commit": "b8757c4976889b3ad95f61228432c6fdbf737bcb",
     "changed": false
    },
    "6502-COB": {
-    "commit": "6f7a58a95ecd6a2dd4fb9212992b67dcae8e98a8",
+    "commit": "7b1292216e217b87ddf7c768e435f19c08771bcb",
     "changed": false
    },
    "6502-DEV": {
-    "commit": "0293c636cee3798b599e75f43b0159832c7ad2d2",
+    "commit": "3b3851ac168fb06acb823de6fcdfe2a6b3e75f3b",
     "changed": false
    },
    "6502-KIM": {
-    "commit": "1f0b9fff279fa5557f7e343c883158c1760e922c",
+    "commit": "9a28da2aaa5ff5c9a0e6213b7fd9acde167444a1",
     "changed": false
    },
    "6502-VCS": {
-    "commit": "ee089edf2e1ba3d0339e652e288a07bd4d880879",
+    "commit": "af194ae896a1eed8a18d7ea2d1fbe349821844e2",
     "changed": false
    },
    "6502-WWW": {
-    "commit": "57c554c6c7253eefda8fe54b37dd2227287613d4",
+    "commit": "6d2a32dbbbe5d6e0c31068d91daba5b6ef80f59a",
     "changed": true
    }
   }
@@ -286,7 +286,7 @@
   "stops": [
    {
     "title": "A processor in software",
-    "text": "There's no 65C02 chip here: a Teensy 4.1 runs one in software, cycle by cycle, with its memory and every card the BIOS looks for. It loads the BIOS, programs and carts from the SD card in its end.",
+    "text": "There's no 65C02 chip here: a Teensy 4.1 runs one in software, cycle by cycle, with the memory and most of the cards inside it. It loads the BIOS, programs and carts from the SD card in its end.",
     "x": 33.78,
     "y": 42.29,
     "closeup": {
@@ -317,12 +317,12 @@
     }
    },
    {
-    "title": "In your browser",
-    "text": "Plug it into your network and run it from a web page at 6502.local. With its USB on your laptop, its screen and sound play in Chrome or Edge as it runs.",
+    "title": "On your network",
+    "text": "Plug it into your network and run it from a web page at 6502.local: stop it, step it, set its clock, and load programs and carts from any browser.",
     "x": 40.87,
     "y": 32.7,
     "closeup": {
-     "file": "tour/dev-in-your-browser",
+     "file": "tour/dev-on-your-network",
      "widths": [
       600,
       1200
@@ -350,7 +350,7 @@
    },
    {
     "title": "Real cards",
-    "text": "The Teensy is wired through level shifters to a real 6502 bus and the Backplane beside it, ready for real cards on a machine you can stop and step.",
+    "text": "The Teensy drives a real 6502 bus through level shifters. The video and sound cards are real, on the Backplane beside it, and any card you add joins them on a machine you can stop and step.",
     "x": 70.92,
     "y": 54.3,
     "closeup": {
@@ -367,27 +367,27 @@
   ],
   "_sources": {
    "6502-ACE": {
-    "commit": "f7dbb814295b12a728a5d94ff29a8130843350a7",
+    "commit": "b8757c4976889b3ad95f61228432c6fdbf737bcb",
     "changed": false
    },
    "6502-COB": {
-    "commit": "6f7a58a95ecd6a2dd4fb9212992b67dcae8e98a8",
+    "commit": "7b1292216e217b87ddf7c768e435f19c08771bcb",
     "changed": false
    },
    "6502-DEV": {
-    "commit": "0293c636cee3798b599e75f43b0159832c7ad2d2",
+    "commit": "3b3851ac168fb06acb823de6fcdfe2a6b3e75f3b",
     "changed": false
    },
    "6502-KIM": {
-    "commit": "1f0b9fff279fa5557f7e343c883158c1760e922c",
+    "commit": "9a28da2aaa5ff5c9a0e6213b7fd9acde167444a1",
     "changed": false
    },
    "6502-VCS": {
-    "commit": "ee089edf2e1ba3d0339e652e288a07bd4d880879",
+    "commit": "af194ae896a1eed8a18d7ea2d1fbe349821844e2",
     "changed": false
    },
    "6502-WWW": {
-    "commit": "57c554c6c7253eefda8fe54b37dd2227287613d4",
+    "commit": "6d2a32dbbbe5d6e0c31068d91daba5b6ef80f59a",
     "changed": true
    }
   }
@@ -503,27 +503,27 @@
   ],
   "_sources": {
    "6502-ACE": {
-    "commit": "f7dbb814295b12a728a5d94ff29a8130843350a7",
+    "commit": "b8757c4976889b3ad95f61228432c6fdbf737bcb",
     "changed": false
    },
    "6502-COB": {
-    "commit": "6f7a58a95ecd6a2dd4fb9212992b67dcae8e98a8",
+    "commit": "7b1292216e217b87ddf7c768e435f19c08771bcb",
     "changed": false
    },
    "6502-DEV": {
-    "commit": "0293c636cee3798b599e75f43b0159832c7ad2d2",
+    "commit": "3b3851ac168fb06acb823de6fcdfe2a6b3e75f3b",
     "changed": false
    },
    "6502-KIM": {
-    "commit": "1f0b9fff279fa5557f7e343c883158c1760e922c",
+    "commit": "9a28da2aaa5ff5c9a0e6213b7fd9acde167444a1",
     "changed": false
    },
    "6502-VCS": {
-    "commit": "ee089edf2e1ba3d0339e652e288a07bd4d880879",
+    "commit": "af194ae896a1eed8a18d7ea2d1fbe349821844e2",
     "changed": false
    },
    "6502-WWW": {
-    "commit": "57c554c6c7253eefda8fe54b37dd2227287613d4",
+    "commit": "6d2a32dbbbe5d6e0c31068d91daba5b6ef80f59a",
     "changed": true
    }
   }
@@ -639,27 +639,27 @@
   ],
   "_sources": {
    "6502-ACE": {
-    "commit": "f7dbb814295b12a728a5d94ff29a8130843350a7",
+    "commit": "b8757c4976889b3ad95f61228432c6fdbf737bcb",
     "changed": false
    },
    "6502-COB": {
-    "commit": "6f7a58a95ecd6a2dd4fb9212992b67dcae8e98a8",
+    "commit": "7b1292216e217b87ddf7c768e435f19c08771bcb",
     "changed": false
    },
    "6502-DEV": {
-    "commit": "0293c636cee3798b599e75f43b0159832c7ad2d2",
+    "commit": "3b3851ac168fb06acb823de6fcdfe2a6b3e75f3b",
     "changed": false
    },
    "6502-KIM": {
-    "commit": "1f0b9fff279fa5557f7e343c883158c1760e922c",
+    "commit": "9a28da2aaa5ff5c9a0e6213b7fd9acde167444a1",
     "changed": false
    },
    "6502-VCS": {
-    "commit": "ee089edf2e1ba3d0339e652e288a07bd4d880879",
+    "commit": "af194ae896a1eed8a18d7ea2d1fbe349821844e2",
     "changed": false
    },
    "6502-WWW": {
-    "commit": "57c554c6c7253eefda8fe54b37dd2227287613d4",
+    "commit": "6d2a32dbbbe5d6e0c31068d91daba5b6ef80f59a",
     "changed": true
    }
   }

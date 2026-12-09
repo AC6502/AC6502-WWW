@@ -33,7 +33,7 @@
       },
       {
         "name": "Monitor",
-        "text": "[To be written.]"
+        "text": "VGA, from the VGA Card on the Backplane."
       },
       {
         "name": "Expansion",
@@ -54,11 +54,35 @@
     }
   },
   "emulation": {
-    "emulator": "",
-    "params": {},
-    "caption": "[How the DEV fits with the emulators, in a sentence: to be written.]",
-    "note": "[What the DEV offers here: to be written.]",
-    "software": []
+    "emulator": "emulator",
+    "params": {
+      "vdp": "tms9918a"
+    },
+    "caption": "The DEV runs the same BIOS, programs and carts as the COB, so the emulator runs them too: here with picture and sound, or over serial in the desktop app.",
+    "note": "",
+    "software": [
+      {
+        "id": "basic",
+        "params": {}
+      },
+      {
+        "id": "wizards-lab",
+        "params": {
+          "cart": "https://raw.githubusercontent.com/acwright/WIZARDSLAB/main/AC6502/WizardsLab.crt"
+        }
+      },
+      {
+        "id": "banked-demo",
+        "params": null,
+        "unavailable": "[Banked Demo in the browser: to come, once its Flash Cart image is published.]"
+      },
+      {
+        "id": "hello-world",
+        "params": {
+          "cart": "https://raw.githubusercontent.com/acwright/6502-ASM/main/HelloWorldCart/HelloWorldCart.crt"
+        }
+      }
+    ]
   },
   "carts": "No slot needed: the DEV loads cartridge images from its SD card, so you can test a game without flashing a chip."
 }

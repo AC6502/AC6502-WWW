@@ -270,7 +270,8 @@ site/
     router.options.ts     switching builds keeps the scroll position
     assets/css/main.css   Tailwind, the fonts and the shared button styles
   data/                   everything the page says and shows
-  public/                 fonts, pictures and the favicon, served as they are
+  public/                 fonts, pictures and the icons, served as they are: favicon.ico and
+                          apple-touch-icon.png are the Emulator's 6502 icon (6502-EMULATOR build/6502.png)
   scripts/
     images.mjs            makes a picture's web copies
     releases.mjs          looks up the emulators' latest releases
