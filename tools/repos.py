@@ -62,9 +62,61 @@ def sources():
     return out
 
 
-def record(folder, made):
-    """Write folder/sources.json: what was made there and from which commits."""
+# what a 3D model reads in a KiCad repository, as git pathspecs: the PCBs, their libraries and models, the CAD data and
+# the two tools that make models (Tools/board-images' stackup, Tools/cad's parts). A commit that changes nothing here (a
+# README, a photo, the board images, a drawing, the bench log, the BOM tools) leaves every model made from it as it is.
+MODEL_PATHS = ('Hardware', 'Models', 'Libraries', 'CAD', 'Tools/board-images', 'Tools/cad',
+               ':(exclude)CAD/Images', ':(exclude)CAD/Drawings', ':(exclude)CAD/Logos', ':(exclude,glob)CAD/**/*.png',
+               ':(exclude,glob)CAD/**/*.svg', ':(exclude,glob)**/*.md')
+
+
+def meaning(data, name):
+    """What a file says, without what only a reader uses (data: its bytes, name: its name, for the kind): a JSON
+    file's data without its notes (the keys that start with '_'), a Python file's code without its comments or layout
+    (its syntax tree). Anything else as it is. A file that won't parse is taken as it is."""
+    try:
+        if name.endswith('.json'):
+            def bare(v):
+                if isinstance(v, dict):
+                    return {k: bare(x) for k, x in v.items() if not k.startswith('_')}
+                return [bare(x) for x in v] if isinstance(v, list) else v
+            return json.dumps(bare(json.loads(data)), sort_keys=True).encode()
+        if name.endswith('.py'):
+            import ast
+            return ast.dump(ast.parse(data)).encode()
+    except (ValueError, SyntaxError):
+        pass
+    return data
+
+
+def models_changed(was):
+    """The KiCad repositories whose model inputs (MODEL_PATHS) changed since the commits a sources.json's 'from'
+    recorded (was), or whose recorded commit can't be read: a list of '6502-XXX'."""
+    out = []
+    for r in REPOS:
+        k = f'6502-{r}'
+        c = was.get(k, {}).get('commit')
+        if not c or not os.path.isdir(repo_dir(r)):
+            continue
+        d = subprocess.run(['git', '-C', repo_dir(r), 'diff', '--name-only', '-z', c, '--', *MODEL_PATHS],
+                           capture_output=True, text=True)
+        if d.returncode:
+            out.append(k)
+            continue
+        for f in filter(None, d.stdout.split('\0')):
+            old = subprocess.run(['git', '-C', repo_dir(r), 'show', f'{c}:{f}'], capture_output=True)
+            path = os.path.join(repo_dir(r), f)
+            if old.returncode or not os.path.exists(path) or \
+                    meaning(old.stdout, f) != meaning(open(path, 'rb').read(), f):
+                out.append(k)
+                break
+    return out
+
+
+def record(folder, made, extra=None):
+    """Write folder/sources.json: what was made there and from which commits, and anything else the maker keeps there
+    (extra: assemble.py's made_from fingerprint)."""
     os.makedirs(folder, exist_ok=True)
     with open(os.path.join(folder, 'sources.json'), 'w') as f:
-        json.dump({'made': sorted(made), 'from': sources()}, f, indent=1)
+        json.dump({'made': sorted(made), 'from': sources(), **(extra or {})}, f, indent=1)
         f.write('\n')

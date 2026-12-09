@@ -640,12 +640,39 @@ def assemble(name, variant=None):
         with open(os.path.join(folder, 'variant.json'), 'w') as f:
             json.dump(variant, f, indent=1)
         made.append('variant.json')
-    repos.record(folder, made)
+    repos.record(folder, made, {'made_from': made_from()})
     return out, log
 
 
-# what a variant's GLB is made from, besides the KiCad repositories: when one is newer, the variant is made again
+# what a variant's GLB is made from, besides the KiCad repositories: when what one says changes, the variant is made again
 MADE_FROM = ('scene.py', 'scene.json', 'assemble.py', 'look.json', 'hardware.py', 'hardware.json', 'cables.json')
+
+
+def _meaning(path):
+    """What a file says, without its notes and comments (repos.meaning)."""
+    return repos.meaning(open(path, 'rb').read(), path)
+
+
+def made_from(at=None):
+    """A fingerprint of what MADE_FROM says (_meaning), so that a note, a comment or a file's date changes nothing; with
+    at, of the files as they were at that 6502-WWW commit (None if git can't give them)."""
+    h = hashlib.sha256()
+    for f in MADE_FROM:
+        path = os.path.join(HERE, f)
+        if at:
+            r = subprocess.run(['git', '-C', repos.WWW, 'show', f'{at}:tools/{f}'], capture_output=True)
+            if r.returncode:
+                return None
+            with tempfile.NamedTemporaryFile(suffix=os.path.splitext(f)[1], delete=False) as t:
+                t.write(r.stdout)
+            try:
+                meaning = _meaning(t.name)
+            finally:
+                os.unlink(t.name)
+        else:
+            meaning = _meaning(path)
+        h.update(f.encode() + b'\0' + meaning + b'\0')
+    return h.hexdigest()
 
 
 def variant_slug(variant):
@@ -665,17 +692,30 @@ def variant_slug(variant):
 def variant_glb(name, variant):
     """A variant of the build for one close-up (a card lifted, or its neighbours left out: tools/tours.py), kept in
     work/assembly/<name>/variants/<slug>/ so it is made once: made again only when it's missing, older than the build's
-    own GLB or than the tools and data it's made from (MADE_FROM), or made from other commits of the KiCad
-    repositories. Its path."""
+    own GLB, when what the tools and data it's made from say has changed (MADE_FROM, by made_from's fingerprint: a
+    note, a comment or a file's date isn't a change), or made from other commits of the KiCad repositories. Its path."""
     folder = os.path.join(repos.WORK, 'assembly', name, 'variants', variant_slug(variant))
     out = os.path.join(folder, f'{name}.glb')
     rec = os.path.join(folder, 'sources.json')
-    stale = not os.path.exists(out) or not os.path.exists(rec) or _stale(out, os.path.join(repos.WORK, 'assembly', name, f'{name}.glb'),
-                                                                        *[os.path.join(HERE, f) for f in MADE_FROM])
+    stale = not os.path.exists(out) or not os.path.exists(rec) or _stale(out, os.path.join(repos.WORK, 'assembly', name, f'{name}.glb'))
     if not stale:
-        was = json.load(open(rec))['from']
-        now = repos.sources()
-        stale = any(was.get(k, {}).get('commit') != now[k]['commit'] for k in now if k != '6502-WWW')
+        kept = json.load(open(rec))
+        now_print = made_from()
+        if 'made_from' in kept:
+            stale = kept['made_from'] != now_print
+        else:
+            # made before the fingerprint: judged by the fingerprint of the files at the 6502-WWW commit it was made
+            # from (when that tree was clean), and if that matches it takes the fingerprint, so a variant isn't made
+            # again only to record one
+            www = kept['from'].get('6502-WWW', {})
+            stale = www.get('changed', True) or made_from(www.get('commit')) != now_print
+            if not stale:
+                kept['made_from'] = now_print
+                with open(rec, 'w') as f:
+                    json.dump(kept, f, indent=1)
+                    f.write('\n')
+    if not stale:
+        stale = bool(repos.models_changed(json.load(open(rec))['from']))
     if stale:
         assemble(name, variant)
     return out
