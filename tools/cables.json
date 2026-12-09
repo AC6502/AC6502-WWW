@@ -26,11 +26,12 @@
    "diameter": 6.5,
    "hood": {
     "shell": 6.0,
-    "depth": 40.0,
-    "length": 55.0,
-    "thickness": 16.0
+    "straight": 12.0,
+    "taper": 10.0,
+    "boot": [16.0, 10.0],
+    "round": 2.0
    },
-   "_source": "The KEH Controller README: 'Its J7 DB-25 takes the whole keyboard cable from KEH's J4'; both footprints are DSUB-25_Pins (male). The cable's 6.5 diameter and the hood's 55 x 16 x 40 are a typical moulded DB-25 cable's, and the male shell's 6.0 from its tip to its flange a typical connector's; none is measured."
+   "_source": "The KEH Controller README: 'Its J7 DB-25 takes the whole keyboard cable from KEH's J4'; both footprints are DSUB-25_Pins (male). The cable's 6.5 diameter is a typical moulded DB-25 cable's, and the male shell's 6.0 from its tip to its flange a typical connector's; neither is measured. The hood is as wide as the board connector's flange and as tall as the connector, from its measured data (53.1 x 12.6 for the DSUB-25s), its edges rounded 2.0, for 12.0, then tapering over 10.0 into a 16.0 x 10.0 boot round the cable: smaller than a typical moulded hood's 55 x 16 x 40, so it doesn't draw the eye from the computer (owner, 2026-12-09)."
   },
   "jumper wire": {
    "what": "single female-to-female jumper wires",

@@ -706,18 +706,22 @@ class Round:
             if dot(mouth, f3) < edge:
                 mouth = add(mouth, mul(f3, edge - dot(mouth, f3)))
             long = unit(q.vec(1, 0, 0) if face[1] else q.vec(0, 1, 0))
-            self.ends.append(dict(q=q, ref=end['ref'], face=f3, mouth=mouth, long=long, out=unit(q.vec(0, 0, 1))))
+            # the hood as wide as the connector's flange and as tall as the connector, from its measured data
+            width = (bx1 - bx0) if face[1] else (by1 - by0)
+            self.ends.append(dict(q=q, ref=end['ref'], face=f3, mouth=mouth, long=long, out=unit(q.vec(0, 0, 1)),
+                                  width=width, height=p['height']))
         self.own = {f"the hood on {e['q'].label} {e['ref']}": f"{e['q'].label} {e['ref']}" for e in self.ends}
         z_table = self.sc.z_table
         r = self.k['diameter'] / 2
         pts = []
         a, b = self.ends
-        pts.append(add(a['mouth'], mul(a['face'], H['depth'])))
-        pts.append(add(a['mouth'], mul(a['face'], H['depth'] + m['lead'])))
+        depth = H['straight'] + H['taper']
+        pts.append(add(a['mouth'], mul(a['face'], depth)))
+        pts.append(add(a['mouth'], mul(a['face'], depth + m['lead'])))
         for x, y, z in m['via']:
             pts.append((x, -y, z_table + r + CLEAR if z == 'table' else z))
-        pts.append(add(b['mouth'], mul(b['face'], H['depth'] + m['lead'])))
-        pts.append(add(b['mouth'], mul(b['face'], H['depth'])))
+        pts.append(add(b['mouth'], mul(b['face'], depth + m['lead'])))
+        pts.append(add(b['mouth'], mul(b['face'], depth)))
         self.pts = pts
         self.rads = [None] + [m['bend']] * (len(pts) - 2) + [None]
 
@@ -725,12 +729,22 @@ class Round:
         return _path_length(self.pts, self.rads)
 
     def hoods(self):
+        """Each end's moulded hood: the connector's own width and height, its edges rounded, for the kind's straight,
+        then tapering over its taper into a boot round the cable."""
+        from build123d import BuildSketch, Plane, RectangleRounded, extrude, loft
         H = self.k['hood']
         out = []
         for e in self.ends:
-            centre = add(e['mouth'], mul(e['face'], H['depth'] / 2))
-            ax = (e['face'], e['long'], unit(cross(e['face'], e['long'])))
-            out.append((f"the hood on {e['q'].label} {e['ref']}", _box(centre, ax, (H['depth'], H['length'], H['thickness']))))
+            def section(at, w, h):
+                pl = Plane(origin=add(e['mouth'], mul(e['face'], at)), x_dir=e['long'], z_dir=e['face'])
+                with BuildSketch(pl) as sk:
+                    RectangleRounded(w, h, min(H['round'], w / 2 - 0.01, h / 2 - 0.01))
+                return sk.sketch
+            body = section(0, e['width'], e['height'])
+            bw, bh = H['boot']
+            s = extrude(body, amount=H['straight']) + \
+                loft([section(H['straight'], e['width'], e['height']), section(H['straight'] + H['taper'], bw, bh)])
+            out.append((f"the hood on {e['q'].label} {e['ref']}", s))
         return out
 
     def parts(self):
