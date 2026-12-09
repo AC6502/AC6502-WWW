@@ -25,7 +25,7 @@
      ],
      "width": 1200,
      "height": 900,
-     "alt": "The processor and memory chips seen from the front left, with the ROM in its green lever socket beyond them, the video module between, and the first keys of the keyboard in the corner"
+     "alt": "The processor and memory chips seen from the front right, with the ROM in its green lever socket beyond them, the video and sound modules beside it, and the first keys of the keyboard in the near corner"
     }
    },
    {
@@ -105,7 +105,7 @@
      ],
      "width": 1200,
      "height": 900,
-     "alt": "Close-up of the left end of the keyboard: white keys Q to T, A to G and Z to V, beside dark grey Tab, Caps Lock, Shift, Ctrl and Alt keys"
+     "alt": "Close-up of the left end of the keyboard: white keys from Q, A and Z, beside dark grey Tab, Caps Lock, Shift, Ctrl, Menu and Alt keys"
     }
    }
   ],
@@ -131,7 +131,7 @@
     "changed": false
    },
    "6502-WWW": {
-    "commit": "6d2a32dbbbe5d6e0c31068d91daba5b6ef80f59a",
+    "commit": "4eccebd102ca97407ef8c15f3be38537d013cc22",
     "changed": true
    }
   }
@@ -267,7 +267,7 @@
     "changed": false
    },
    "6502-WWW": {
-    "commit": "6d2a32dbbbe5d6e0c31068d91daba5b6ef80f59a",
+    "commit": "4eccebd102ca97407ef8c15f3be38537d013cc22",
     "changed": true
    }
   }
@@ -281,7 +281,7 @@
    ],
    "width": 1600,
    "height": 1200,
-   "alt": "The DEV from above: the DEV Board with its Teensy, and a Backplane beside it, on a plate"
+   "alt": "The DEV from above: the DEV Board with its Teensy, and beside it a Backplane holding a Sound Card and a VGA Card, on a plate"
   },
   "stops": [
    {
@@ -297,7 +297,7 @@
      ],
      "width": 1200,
      "height": 900,
-     "alt": "Close-up of the Teensy 4.1, a small green board with a microSD card in its end, plugged into the DEV Board, with the Ethernet socket behind it, a card slot and the ribbon cable in front, and the coin cell holder at the left"
+     "alt": "Close-up of the Teensy 4.1, a small green board with a microSD card in its end, plugged into the DEV Board, with the coin cell holder behind it, the Ethernet socket beside its far end, and a card slot with the ribbon cable at the left"
     }
    },
    {
@@ -313,7 +313,7 @@
      ],
      "width": 1200,
      "height": 900,
-     "alt": "Close-up of four white buttons in a row along the front edge of the board, labelled Reset, Clock, Step and Run/Stop, each standing on a small switch and rising through the clear top, with a pin header behind them"
+     "alt": "Close-up of four white buttons in a row along the front edge of the board, labelled Reset, Clock, Step and Run/Stop, each standing on a small switch and rising through the clear top, with the USB-C socket at the end of the row"
     }
    },
    {
@@ -345,7 +345,7 @@
      ],
      "width": 1200,
      "height": 900,
-     "alt": "Close-up of the USB-C socket for a keyboard or controller, small and silver, at the front edge of the board beside the pin header marked USB HOST"
+     "alt": "Close-up of the USB-C socket for a keyboard or controller, small and silver, at the front edge of the board, with USB Host printed beside it"
     }
    },
    {
@@ -361,7 +361,7 @@
      ],
      "width": 1200,
      "height": 900,
-     "alt": "Close-up of the Backplane beside the DEV Board: five empty card slots, the ribbon cable from the DEV Board in the bus header at its left, and a second bus header along its back"
+     "alt": "Close-up of the VGA Card standing in the Backplane, seen from the front right: its name, the module marked PICO9918 and the blue VGA socket at its back edge, the Sound Card behind it with its red and white audio jacks, and empty card slots in front of it"
     }
    }
   ],
@@ -387,7 +387,7 @@
     "changed": false
    },
    "6502-WWW": {
-    "commit": "6d2a32dbbbe5d6e0c31068d91daba5b6ef80f59a",
+    "commit": "4eccebd102ca97407ef8c15f3be38537d013cc22",
     "changed": true
    }
   }
@@ -417,7 +417,7 @@
      ],
      "width": 1200,
      "height": 900,
-     "alt": "The processor and memory chips, marked W65C02S and HM62256LP-70 on the board, with the ROM in its green lever socket beyond them, the bus header and cartridge slot at the front left, and the end of the breadboards at the right"
+     "alt": "The processor and memory chips, marked W65C02S and HM62256LP-70 on the board, with the ROM in its green lever socket beside them, the bus header and cartridge slot behind them at the left, and the breadboards in front"
     }
    },
    {
@@ -465,7 +465,7 @@
      ],
      "width": 1200,
      "height": 900,
-     "alt": "Close-up of the breadboards' left end, white boards of holes with red and blue rails, and the black header strip along their back edge, with the computer's chips beyond"
+     "alt": "Close-up of the breadboards, white boards of holes with red and blue rails, and the black header strip along their back edge, with the computer's chips beyond"
     }
    },
    {
@@ -481,7 +481,7 @@
      ],
      "width": 1200,
      "height": 900,
-     "alt": "Close-up of the serial port, a black D-sub socket at the back edge of the board, with the R6551AP serial chip in front of it, the ROM in its green lever socket at the left and a corner of the display at the top right"
+     "alt": "Close-up of the serial port, a black D-sub socket at the back edge of the board, with the R6551AP serial chip in front of it, the ROM in its green lever socket at the left and a corner of the display at the bottom right"
     }
    },
    {
@@ -497,7 +497,7 @@
      ],
      "width": 1200,
      "height": 900,
-     "alt": "Close-up of the left edge of the board: the bus header, its pins labelled from GND and A0 to VCC, and the cartridge slot beside it, with the power switch and socket behind and the processor beyond"
+     "alt": "Close-up of the left edge of the board: the bus header, its pins labelled from GND and A0 to VCC, and the cartridge slot beside it, with the power switch and socket behind them, the processor at the right and the end of the breadboards in front"
     }
    }
   ],
@@ -523,7 +523,7 @@
     "changed": false
    },
    "6502-WWW": {
-    "commit": "6d2a32dbbbe5d6e0c31068d91daba5b6ef80f59a",
+    "commit": "4eccebd102ca97407ef8c15f3be38537d013cc22",
     "changed": true
    }
   }
@@ -553,7 +553,7 @@
      ],
      "width": 1200,
      "height": 900,
-     "alt": "The processor and memory chips behind the ROM in its green lever socket, with the cartridge standing in its slot beyond them, the joysticks' ribbon cables at the right and the white Reset Button at the front left"
+     "alt": "The processor and memory chips beside the ROM in its green lever socket, with the cartridge standing in its slot beyond them, the joysticks' ribbon cables running over the front edge and the white Reset Button at the left"
     }
    },
    {
@@ -569,7 +569,7 @@
      ],
      "width": 1200,
      "height": 900,
-     "alt": "Close-up of a cartridge in a plain dark grey shell, standing in its slot in the middle of the board, with the video and sound modules, marked PICO9918 and ARMSID, beside it"
+     "alt": "Close-up of a cartridge in a plain dark grey shell, standing in its slot in the middle of the board, with the ROM in its green lever socket at the left, and the video module, marked PICO9918, and the blue VGA socket at the right"
     }
    },
    {
@@ -585,7 +585,7 @@
      ],
      "width": 1200,
      "height": 900,
-     "alt": "Close-up of the video chip, a black module marked PICO9918 in a socket, with the sound module marked ARMSID beside it and the blue VGA socket beyond the cartridge at the top left"
+     "alt": "Close-up of the video chip, a black module marked PICO9918 in a socket, with the sound module marked ARMSID beside it and the blue VGA socket at the back edge beyond them"
     }
    },
    {
@@ -601,7 +601,7 @@
      ],
      "width": 1200,
      "height": 900,
-     "alt": "Close-up of the sound chip, a black module marked ARMSID in a socket, with the red and white audio jacks at the back edge of the board and the video module in front of it"
+     "alt": "Close-up of the sound chip, a black module marked ARMSID in a socket, with the red and white audio jacks at the back edge of the board and the video module beside it"
     }
    },
    {
@@ -659,7 +659,7 @@
     "changed": false
    },
    "6502-WWW": {
-    "commit": "6d2a32dbbbe5d6e0c31068d91daba5b6ef80f59a",
+    "commit": "4eccebd102ca97407ef8c15f3be38537d013cc22",
     "changed": true
    }
   }
