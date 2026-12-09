@@ -1,5 +1,5 @@
 {
-  "_about": "One build. Every line here is shown on the page; an empty value hides what uses it (no Tindie listing, no emulator, no carts). Pictures: an entry with a `file` is a WebP in public/img made by `npm run images`; one without shows its `placeholder` text in a striped box, and a `placeholder` on an entry with a `file` is shown under the picture to mark it as a stand-in. A program whose `params` is null is listed but can't be loaded yet, and its `unavailable` line says so. The tour isn't here: it is tools/tours.json, which tools/build.py tours places on the build's top render and writes into data/generated/tours.json.",
+  "_about": "One build. Every line here is shown on the page; an empty value hides what uses it (no Tindie listing, no emulator, no carts). Pictures: an entry with a `file` is a WebP in public/img made by `npm run images`; one without shows its `placeholder` text in a striped box, and a `placeholder` on an entry with a `file` is shown under the picture to mark it as a stand-in. The `photo` is the build's three-quarter render (made from work/stills/ by `npm run images`) until the owner's photo replaces it: `npm run photo -- cob <picture>` does that in one step. A program whose `params` is null is listed but can't be loaded yet, and its `unavailable` line says so. The tour isn't here: it is tools/tours.json, which tools/build.py tours places on the build's top render and writes into data/generated/tours.json.",
   "id": "cob",
   "name": "COB",
   "line": "A computer built from cards, one for each job.",
@@ -12,15 +12,14 @@
     "tindie": "https://www.tindie.com/stores/acwrightdesign/"
   },
   "photo": {
-    "file": "placeholder/cob-photo",
+    "file": "builds/cob-render",
     "widths": [
       640,
       1280
     ],
     "width": 1280,
-    "height": 960,
-    "alt": "The COB, a backplane full of cards",
-    "placeholder": "Placeholder for the owner's new top-down photo, all five on the same desk."
+    "height": 853,
+    "alt": "The COB: a backplane full of cards, and its keyboard"
   },
   "ports": {
     "items": [

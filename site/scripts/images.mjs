@@ -17,10 +17,7 @@
 // It prints the "file", "widths", "width" and "height" to paste into the
 // picture's data entry. The original stays where it is: only the copies are
 // tracked, so keep the original somewhere of your own.
-import sharp from 'sharp'
-import { mkdir } from 'node:fs/promises'
-import { dirname, join } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { makeCopies } from './lib/webp.mjs'
 
 const args = process.argv.slice(2)
 const at = args.indexOf('--background')
@@ -31,21 +28,5 @@ if (!input || !name || (at >= 0 && !background)) {
   process.exit(1)
 }
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..', 'public', 'img')
-const meta = await sharp(input).metadata()
-const asked = list.split(',').map(Number).filter(Boolean).sort((a, b) => a - b)
-const widths = asked.filter((w) => w <= meta.width)
-if (!widths.length) widths.push(meta.width)
-
-await mkdir(dirname(join(root, name)), { recursive: true })
-let height = 0
-for (const w of widths) {
-  const out = join(root, `${name}-${w}.webp`)
-  let image = sharp(input).rotate().resize({ width: w })
-  if (background) image = image.flatten({ background })
-  const info = await image.webp({ quality: 78, alphaQuality: 90 }).toFile(out)
-  height = info.height
-  console.error(`wrote ${out} (${info.width}×${info.height}, ${Math.round(info.size / 1024)} KB)`)
-}
-
-console.log(JSON.stringify({ file: name, widths, width: widths.at(-1), height }, null, 2))
+const widths = list.split(',').map(Number).filter(Boolean)
+console.log(JSON.stringify(await makeCopies(input, name, widths, background), null, 2))

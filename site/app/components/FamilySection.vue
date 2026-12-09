@@ -19,12 +19,15 @@ const { page, builds } = useContent()
           :aria-current="b.id === props.build.id ? 'true' : undefined"
           @click.prevent="emit('choose', b.id)"
         >
-          <PicturePlaceholder
-            :picture="b.photo"
-            box-class="aspect-[4/3]"
-            img-class="block aspect-[4/3] w-full object-cover"
-            sizes="(min-width: 1100px) 240px, 90vw"
-          />
+          <div class="aspect-[5/4] bg-neutral-950">
+            <PicturePlaceholder
+              :picture="b.photo"
+              dark
+              box-class="h-full"
+              img-class="block h-full w-full object-contain"
+              sizes="(min-width: 1100px) 240px, 50vw"
+            />
+          </div>
           <span
             class="display mt-2.5 block text-[28px] group-hover:underline sm:text-[34px]"
             :class="b.id === props.build.id ? 'underline decoration-2 underline-offset-4' : ''"

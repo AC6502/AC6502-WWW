@@ -72,21 +72,20 @@ a change to that entry and nothing else. An entry looks like this:
 
 ```json
 "photo": {
-  "file": "placeholder/ace-photo",
+  "file": "builds/ace-render",
   "widths": [640, 1280],
   "width": 1280,
-  "height": 997,
-  "alt": "The ACE, a single-board computer with a built-in keyboard",
-  "placeholder": "Placeholder for the owner's new top-down photo, all five on the same desk."
+  "height": 853,
+  "alt": "The ACE, a single-board computer with a built-in keyboard"
 }
 ```
 
 - `file` is where the picture is under `public/img/`, without its width or
-  extension. The page loads `public/img/placeholder/ace-photo-640.webp` or
+  extension. The page loads `public/img/builds/ace-render-640.webp` or
   `-1280.webp`, whichever suits the screen.
 - `alt` describes the picture for someone who can't see it.
-- `placeholder` marks a stand-in. On a picture that has a `file`, it is printed
-  under the picture. On one with an empty `file`, the page draws a striped box
+- `placeholder`, when there is one, marks a stand-in. On a picture that has a
+  `file`, it is printed under the picture. On one with an empty `file`, the page draws a striped box
   with the `placeholder` text written in it. That is how the renders still to
   come (the close-ups of the tours not yet rendered, the exploded view, the
   Cart Shell, the label art) appear today.
@@ -101,7 +100,7 @@ npm run images -- ~/Pictures/ace-top.jpg photos/ace 640,1280
 That writes `public/img/photos/ace-640.webp` and `public/img/photos/ace-1280.webp`
 and prints the `file`, `widths`, `width` and `height`. Put those into the entry,
 check the `alt` still describes the picture, and delete the `placeholder` line.
-Delete the old copies from `public/img/placeholder/` once nothing uses them.
+Delete the old copies under `public/img/` once nothing uses them.
 Keep your original somewhere of your own: only the web copies are tracked here.
 
 The widths to ask for: 640,1280 for the large pictures (the build photos, the
@@ -109,9 +108,38 @@ exploded view), and 450,900 for the small ones (the cartridge boards, the label
 art). The tour's pictures are made with the tour (below), at 800,1600, and
 its close-ups at 600,1200.
 
-The photos in `public/img/placeholder/` today are the machines on a desk, from
-the design mockup. They stand in until each build is photographed from above
-on the same desk, and the renders come from this repository's render pipeline.
+### The build photos
+
+Each build's picture at the top of the page, on its card in The family, and in
+the link preview when the page is shared, is its `photo`. Until the owner
+photographs a build, its `photo` is the build's three-quarter render
+(`builds/<build>-render`, made from `work/stills/` at the top of the
+repository). A render isn't marked as a stand-in: it is an exact picture of the
+build. The photos come at their own pace, each replacing its render on the day
+it is taken:
+
+```sh
+npm run photo -- kim ~/Pictures/kim.jpg
+```
+
+That makes `public/img/builds/kim-photo-640.webp` and `-1280.webp`, points the
+KIM's `photo` entry in `data/builds/kim.json` at them, drops any stand-in
+marking, and deletes the render's copies if nothing else shows them. It keeps
+the entry's `alt`, and prints it: check it still describes the photo. Keep the
+original somewhere of your own.
+
+The photos are taken the same way, so the five look like one set:
+- **The same camera position and zoom for all five,** straight down from a
+  fixed point above the same desk.
+- **A black background,** under the same lighting and **one white balance**.
+- **5:4, at least 2000 px wide** (2000 × 1600, as the KIM's first photo was).
+  The script notes a picture that is smaller or another shape, and makes it
+  anyway.
+- **The build centred, with similar margins** on every side.
+
+The page shows each photo whole, in a 5:4 frame on black: a long build such as
+the COB has black above and below it, which runs into the frame's own with no
+edge.
 
 ### The tour
 

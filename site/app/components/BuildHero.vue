@@ -21,8 +21,19 @@ const { page } = useContent()
         {{ page.hero.tindieLead }} <a :href="build.links.tindie" class="underline hover:text-neutral-950">{{ page.hero.tindie }}</a>.
       </p>
     </div>
+    <!-- The photo's frame is 5:4 on black, the owner's photos' shape and background: a long build's photo, or
+         a render, is shown whole, and its black runs into the frame's with no edge. -->
     <figure class="m-0 min-w-0 flex-[1_1_520px]">
-      <PicturePlaceholder :picture="build.photo" sizes="(min-width: 1100px) 640px, 90vw" eager box-class="aspect-[4/3]" />
+      <div class="aspect-[5/4] bg-neutral-950">
+        <PicturePlaceholder
+          :picture="build.photo"
+          sizes="(min-width: 1100px) 690px, 90vw"
+          eager
+          dark
+          box-class="h-full"
+          img-class="block h-full w-full object-contain"
+        />
+      </div>
       <figcaption v-if="build.photo.file && build.photo.placeholder" class="mt-2 text-[13px] text-neutral-600">
         {{ build.photo.placeholder }}
       </figcaption>
