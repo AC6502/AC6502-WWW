@@ -1,7 +1,7 @@
 """The KiCad repositories this repository reads, and the tools it borrows from them.
 
 The five AC6502 KiCad repositories are cloned side by side in a Kicad folder beside this repository's parent folder:
-../../Kicad/6502-ACE and the rest, from here. This repository reads them and never copies their data. It also imports
+../../Kicad/AC6502-ACE and the rest, from here. This repository reads them and never copies their data. It also imports
 their CAD tools as they are (Tools/cad/assembly.py, plate.py, boards.py and the rest), from one repository, 6502-ACE,
 since Tools/ is the same in all five, and runs them under 6502-ACE's Python environment (Tools/work/venv, which
 6502-ACE's Tools/forge/setup.sh builds), which has build123d. Nothing here writes into a KiCad repository.
@@ -18,7 +18,7 @@ import json, os, subprocess, sys
 WWW = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 KICAD = os.path.normpath(os.path.join(WWW, '..', '..', 'Kicad'))
 REPOS = ('ACE', 'COB', 'DEV', 'KIM', 'VCS')
-TOOLS = os.path.join(KICAD, '6502-ACE', 'Tools')
+TOOLS = os.path.join(KICAD, 'AC6502-ACE', 'Tools')
 PYTHON = os.path.join(TOOLS, 'work', 'venv', 'bin', 'python')
 WORK = os.path.join(WWW, 'work')
 KICAD_CLI = '/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli'
@@ -30,7 +30,7 @@ for d in (TOOLS, os.path.join(TOOLS, 'cad')):
 
 
 def repo_dir(r):
-    return os.path.join(KICAD, f'6502-{r}')
+    return os.path.join(KICAD, f'AC6502-{r}')
 
 
 def use_venv():

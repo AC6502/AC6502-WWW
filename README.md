@@ -22,7 +22,7 @@ are all made from that one model, so they can't disagree.
 
 **The KiCad repositories are the source.** This repository reads 6502-ACE,
 6502-COB, 6502-DEV, 6502-KIM and 6502-VCS, cloned side by side in a `Kicad`
-folder beside this repository's parent folder (`../../Kicad/6502-ACE` from
+folder beside this repository's parent folder (`../../Kicad/AC6502-ACE` from
 here). It records the commit of each that a picture was made from, and it never
 copies a board, a plate or a part.
 
