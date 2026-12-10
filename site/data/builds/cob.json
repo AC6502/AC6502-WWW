@@ -7,7 +7,7 @@
   "blurb": "See how a computer really works by building it one card at a time. Pull a card and find out what it did, swap in another, or design your own card for the bus.",
   "links": {
     "repo": "https://github.com/AC6502/AC6502-COB",
-    "docs": "https://acwright.github.io/6502-DOCS/family/cob",
+    "docs": "https://docs.ac6502.org/family/cob",
     "buildGuide": "https://github.com/AC6502/AC6502-COB/blob/main/Docs/Build%20Guide/Rev%201.1/COB%20Build%20Guide.pdf",
     "boardFiles": "https://github.com/AC6502/AC6502-COB",
     "tindie": "https://www.tindie.com/stores/acwrightdesign/"

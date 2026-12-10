@@ -202,8 +202,8 @@ from three sets of parameters, each overriding the one before:
    `keys`, `breadboard` and `panels`).
 
 Each parameter is one the emulator documents: see `docs/EMBEDDING.md` in
-[6502-EMULATOR](https://github.com/acwright/6502-EMULATOR/blob/main/docs/EMBEDDING.md)
-and [6502-KIMULATOR](https://github.com/acwright/6502-KIMULATOR/blob/main/docs/EMBEDDING.md).
+[AC6502-EMULATOR](https://github.com/AC6502/AC6502-EMULATOR/blob/main/docs/EMBEDDING.md)
+and [AC6502-KIMULATOR](https://github.com/AC6502/AC6502-KIMULATOR/blob/main/docs/EMBEDDING.md).
 A program the emulator fetches must be at an `https://` address that allows
 other sites to read it. Files on `raw.githubusercontent.com` do, which is why
 the programs are loaded from there.
@@ -272,7 +272,7 @@ site/
     assets/css/main.css   Tailwind, the fonts and the shared button styles
   data/                   everything the page says and shows
   public/                 fonts, pictures and the icons, served as they are: favicon.ico and
-                          apple-touch-icon.png are the Emulator's 6502 icon (6502-EMULATOR build/6502.png)
+                          apple-touch-icon.png are the Emulator's 6502 icon (AC6502-EMULATOR build/6502.png)
   scripts/
     images.mjs            makes a picture's web copies
     releases.mjs          looks up the emulators' latest releases

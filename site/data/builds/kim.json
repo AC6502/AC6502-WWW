@@ -7,7 +7,7 @@
   "blurb": "Learn the 65C02 from the ground up: key in machine code on a 24-key keypad, run it, and wire your own circuits on the breadboards beside it. When you outgrow the keypad, set it aside, add a backplane, and the KIM becomes an ACE, a COB or a VCS.",
   "links": {
     "repo": "https://github.com/AC6502/AC6502-KIM",
-    "docs": "https://acwright.github.io/6502-DOCS/addons/kim",
+    "docs": "https://docs.ac6502.org/addons/kim",
     "buildGuide": "https://github.com/AC6502/AC6502-KIM/blob/main/Docs/Build%20Guide/Rev%201.1/KIM%20Build%20Guide.pdf",
     "boardFiles": "https://github.com/AC6502/AC6502-KIM",
     "tindie": "https://www.tindie.com/stores/acwrightdesign/"

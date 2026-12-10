@@ -7,7 +7,7 @@
   "blurb": "Built for developing. Run, stop and single-step the processor from buttons on the board, change its clock speed, and load programs and cartridges from an SD card. Add cards on a backplane as your project grows.",
   "links": {
     "repo": "https://github.com/AC6502/AC6502-DEV",
-    "docs": "https://acwright.github.io/6502-DOCS/family/dev",
+    "docs": "https://docs.ac6502.org/family/dev",
     "buildGuide": "https://github.com/AC6502/AC6502-DEV/blob/main/Docs/Build%20Guide/Rev%201.1/DEV%20Build%20Guide.pdf",
     "boardFiles": "https://github.com/AC6502/AC6502-DEV",
     "tindie": ""

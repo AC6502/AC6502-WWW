@@ -7,7 +7,7 @@
   "blurb": "A games machine you build yourself. Plug in a cartridge, hand a joystick to a friend, and play on a TV or monitor. Then write your own game and put it on a cart.",
   "links": {
     "repo": "https://github.com/AC6502/AC6502-VCS",
-    "docs": "https://acwright.github.io/6502-DOCS/family/vcs",
+    "docs": "https://docs.ac6502.org/family/vcs",
     "buildGuide": "https://github.com/AC6502/AC6502-VCS/blob/main/Docs/Build%20Guide/Rev%201.1/VCS%20Build%20Guide.pdf",
     "boardFiles": "https://github.com/AC6502/AC6502-VCS",
     "tindie": ""

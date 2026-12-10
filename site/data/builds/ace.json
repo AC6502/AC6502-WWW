@@ -7,7 +7,7 @@
   "blurb": "An 8-bit home computer you build yourself. Switch it on and it starts in BASIC: write programs, save them to an SD card, plug in a cartridge and two joysticks and play.",
   "links": {
     "repo": "https://github.com/AC6502/AC6502-ACE",
-    "docs": "https://acwright.github.io/6502-DOCS/the-ace",
+    "docs": "https://docs.ac6502.org/the-ace",
     "buildGuide": "https://github.com/AC6502/AC6502-ACE/blob/main/Docs/Build%20Guide/Rev%201.1/ACE%20Build%20Guide.pdf",
     "boardFiles": "https://github.com/AC6502/AC6502-ACE",
     "tindie": ""
