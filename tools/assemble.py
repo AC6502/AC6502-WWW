@@ -251,7 +251,7 @@ class Model:
     """The GLB being put together: nodes, meshes (each part's primitives merged by material), shared materials."""
 
     def __init__(self, name):
-        self.j = {'asset': {'version': '2.0', 'generator': '6502-WWW tools/assemble.py'}, 'scene': 0,
+        self.j = {'asset': {'version': '2.0', 'generator': 'AC6502-WWW tools/assemble.py'}, 'scene': 0,
                   'scenes': [{'name': name, 'nodes': [0]}], 'nodes': [{'name': name, 'children': []}],
                   'meshes': [], 'materials': [], 'accessors': [], 'bufferViews': [], 'buffers': [{'byteLength': 0}]}
         self.bin = bytearray()
@@ -815,7 +815,7 @@ def _meaning(path):
 
 def made_from(at=None):
     """A fingerprint of what MADE_FROM says (_meaning), so that a note, a comment or a file's date changes nothing; with
-    at, of the files as they were at that 6502-WWW commit (None if git can't give them)."""
+    at, of the files as they were at that AC6502-WWW commit (None if git can't give them)."""
     h = hashlib.sha256()
     for f in MADE_FROM:
         path = os.path.join(HERE, f)
@@ -870,10 +870,10 @@ def variant_glb(name, variant):
         if 'made_from' in kept:
             stale = kept['made_from'] != now_print
         else:
-            # made before the fingerprint: judged by the fingerprint of the files at the 6502-WWW commit it was made
+            # made before the fingerprint: judged by the fingerprint of the files at the AC6502-WWW commit it was made
             # from (when that tree was clean), and if that matches it takes the fingerprint, so a variant isn't made
             # again only to record one
-            www = kept['from'].get('6502-WWW', {})
+            www = kept['from'].get('AC6502-WWW', {})
             stale = www.get('changed', True) or made_from(www.get('commit')) != now_print
             if not stale:
                 kept['made_from'] = now_print

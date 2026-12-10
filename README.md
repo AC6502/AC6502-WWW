@@ -1,4 +1,4 @@
-# 6502-WWW
+# AC6502-WWW
 
 The website of the AC6502 family of 65C02 computers, live at
 **[ac6502.org](https://ac6502.org)**, and the tools that make the pictures it
@@ -20,8 +20,8 @@ top and printed parts from their data; and the nylon hardware and cables the
 build uses. The stills, the points on the tour and any model a visitor can turn
 are all made from that one model, so they can't disagree.
 
-**The KiCad repositories are the source.** This repository reads 6502-ACE,
-6502-COB, 6502-DEV, 6502-KIM and 6502-VCS, cloned side by side in a `Kicad`
+**The KiCad repositories are the source.** This repository reads AC6502-ACE,
+AC6502-COB, AC6502-DEV, AC6502-KIM and AC6502-VCS, cloned side by side in a `Kicad`
 folder beside this repository's parent folder (`../../Kicad/AC6502-ACE` from
 here). It records the commit of each that a picture was made from, and it never
 copies a board, a plate or a part.
@@ -69,10 +69,10 @@ or one cable's only. `check` exits with 1 on any fault, and `check hardware`,
 **It borrows the KiCad repositories' own tools.** The plates, the boards'
 measured data, the printed parts and the tops are all read by the tools in the
 KiCad repositories' `Tools/cad/`, so this repository imports those, from
-6502-ACE (`Tools/` is the same in all five), rather than keep a second copy that
-could drift. It runs under 6502-ACE's Python environment, which has build123d
+AC6502-ACE (`Tools/` is the same in all five), rather than keep a second copy that
+could drift. It runs under AC6502-ACE's Python environment, which has build123d
 for the 3D models: `build.py` starts itself again under that Python when it is
-run with another. Build the environment once, in 6502-ACE, with
+run with another. Build the environment once, in AC6502-ACE, with
 `zsh Tools/forge/setup.sh`. `tools/repos.py` is the one place that says where
 the KiCad repositories and that environment are.
 

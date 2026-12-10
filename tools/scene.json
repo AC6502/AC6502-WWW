@@ -13,7 +13,7 @@
      "repo": "COB",
      "rev": "1.1",
      "place": {"how": "breadboard", "breadboard": "back", "ref": "J2", "row": "D", "first": 9, "last": 28, "lift": 2.54},
-     "_place": "On the back breadboard across its centre channel, J1 to the right (owner, 2026-12-04: the README photo's placement is right). Its two pin rows, J2 and J3, are 12.7 apart on its PCB, so they sit in rows D and G. The columns are read from the owner's top-down photo (6502-KIM Images/Photos/Rev 1.0/KIM from above.jpg): its pins run from column 28 to column 9, J2's pin 1 (beside J1) in column 9, so J1's pins fall in columns 3 and 4. The photo shows a Rev 1.0; Rev 1.1, the newest, has the same pins and J1 in the same place, and its J1 is the box header the photo shows. lift: the board stands on its pin headers' plastic, 2.54 above the breadboard (a typical header's, not measured)."
+     "_place": "On the back breadboard across its centre channel, J1 to the right (owner, 2026-12-04: the README photo's placement is right). Its two pin rows, J2 and J3, are 12.7 apart on its PCB, so they sit in rows D and G. The columns are read from the owner's top-down photo (AC6502-KIM Images/Photos/Rev 1.0/KIM from above.jpg): its pins run from column 28 to column 9, J2's pin 1 (beside J1) in column 9, so J1's pins fall in columns 3 and 4. The photo shows a Rev 1.0; Rev 1.1, the newest, has the same pins and J1 in the same place, and its J1 is the box header the photo shows. lift: the board stands on its pin headers' plastic, 2.54 above the breadboard (a typical header's, not measured)."
     }
    ]
   },
@@ -25,21 +25,21 @@
      "repo": "COB",
      "rev": "1.1",
      "place": {"how": "slot", "board": "Backplane", "ref": "J5", "edge": "J1", "seat": 8.0, "face": "east"},
-     "_place": "Read from the owner's photo of the COB (6502-COB Images/Photos/Rev 1.0/COB with Backplane Pro.png), not ruled: the left Backplane holds the Serial Card Pro, the Sound Card and the Video Card, from the left, in its first three slots (J5, J4, J3: the Backplane is turned round on the plate, so J5 is its left slot)."
+     "_place": "Read from the owner's photo of the COB (AC6502-COB Images/Photos/Rev 1.0/COB with Backplane Pro.png), not ruled: the left Backplane holds the Serial Card Pro, the Sound Card and the Video Card, from the left, in its first three slots (J5, J4, J3: the Backplane is turned round on the plate, so J5 is its left slot)."
     },
     {
      "board": "Sound Card",
      "repo": "COB",
      "rev": "1.1",
      "place": {"how": "slot", "board": "Backplane", "ref": "J4", "edge": "J1", "seat": 8.0, "face": "east"},
-     "_place": "Read from the owner's photo of the COB (6502-COB Images/Photos/Rev 1.0/COB with Backplane Pro.png), not ruled: second on the left Backplane."
+     "_place": "Read from the owner's photo of the COB (AC6502-COB Images/Photos/Rev 1.0/COB with Backplane Pro.png), not ruled: second on the left Backplane."
     },
     {
      "board": "Video Card",
      "repo": "COB",
      "rev": "1.1",
      "place": {"how": "slot", "board": "Backplane", "ref": "J3", "edge": "J2", "seat": 8.0, "face": "east"},
-     "_place": "Read from the owner's photo of the COB (6502-COB Images/Photos/Rev 1.0/COB with Backplane Pro.png), not ruled: third on the left Backplane; the photo's card has the yellow composite jack, so it's the Video Card, not the VGA Card."
+     "_place": "Read from the owner's photo of the COB (AC6502-COB Images/Photos/Rev 1.0/COB with Backplane Pro.png), not ruled: third on the left Backplane; the photo's card has the yellow composite jack, so it's the Video Card, not the VGA Card."
     },
     {
      "board": "Clock Card",
@@ -53,35 +53,35 @@
      "repo": "COB",
      "rev": "1.1",
      "place": {"how": "slot", "board": "Backplane", "n": 2, "ref": "J5", "edge": "J1", "seat": 8.0, "face": "east"},
-     "_place": "Read from the owner's photo of the COB (6502-COB Images/Photos/Rev 1.0/COB with Backplane Pro.png), not ruled: the right Backplane is full: the CPU Card, the Memory Card, the RAM Card, the Storage Card and the RTC Card, from the left."
+     "_place": "Read from the owner's photo of the COB (AC6502-COB Images/Photos/Rev 1.0/COB with Backplane Pro.png), not ruled: the right Backplane is full: the CPU Card, the Memory Card, the RAM Card, the Storage Card and the RTC Card, from the left."
     },
     {
      "board": "Memory Card",
      "repo": "COB",
      "rev": "1.1",
      "place": {"how": "slot", "board": "Backplane", "n": 2, "ref": "J4", "edge": "J1", "seat": 8.0, "face": "east"},
-     "_place": "Read from the owner's photo of the COB (6502-COB Images/Photos/Rev 1.0/COB with Backplane Pro.png), not ruled: second on the right Backplane."
+     "_place": "Read from the owner's photo of the COB (AC6502-COB Images/Photos/Rev 1.0/COB with Backplane Pro.png), not ruled: second on the right Backplane."
     },
     {
      "board": "RAM Card",
      "repo": "COB",
      "rev": "1.1",
      "place": {"how": "slot", "board": "Backplane", "n": 2, "ref": "J3", "edge": "J1", "seat": 8.0, "face": "east"},
-     "_place": "Read from the owner's photo of the COB (6502-COB Images/Photos/Rev 1.0/COB with Backplane Pro.png), not ruled: third on the right Backplane."
+     "_place": "Read from the owner's photo of the COB (AC6502-COB Images/Photos/Rev 1.0/COB with Backplane Pro.png), not ruled: third on the right Backplane."
     },
     {
      "board": "Storage Card",
      "repo": "COB",
      "rev": "1.1",
      "place": {"how": "slot", "board": "Backplane", "n": 2, "ref": "J2", "edge": "J1", "seat": 8.0, "face": "east"},
-     "_place": "Read from the owner's photo of the COB (6502-COB Images/Photos/Rev 1.0/COB with Backplane Pro.png), not ruled: fourth on the right Backplane; the Storage Card (CompactFlash), not the Storage Card Pro, as the photo's."
+     "_place": "Read from the owner's photo of the COB (AC6502-COB Images/Photos/Rev 1.0/COB with Backplane Pro.png), not ruled: fourth on the right Backplane; the Storage Card (CompactFlash), not the Storage Card Pro, as the photo's."
     },
     {
      "board": "RTC Card",
      "repo": "COB",
      "rev": "1.1",
      "place": {"how": "slot", "board": "Backplane", "n": 2, "ref": "J1", "edge": "J1", "seat": 8.0, "face": "east"},
-     "_place": "Read from the owner's photo of the COB (6502-COB Images/Photos/Rev 1.0/COB with Backplane Pro.png), not ruled: fifth on the right Backplane."
+     "_place": "Read from the owner's photo of the COB (AC6502-COB Images/Photos/Rev 1.0/COB with Backplane Pro.png), not ruled: fifth on the right Backplane."
     },
     {
      "board": "GPIO Card",
@@ -101,7 +101,7 @@
    ]
   },
   "DEV|DEV": {
-   "_cards": "A DEV is the DEV Board with a Backplane, and on it a VGA Card and a Sound Card for picture and sound (6502-DEV README, since the DB Controller drives the bus, 2026-12-08); owner, 2026-12-09: show the cards. Each card is the newest revision, standing at the COB cards' seating depth, parts east. The slots are an assumption, not ruled: there's no photo of a DEV with its Backplane, so they follow the COB's photo, the Sound Card and then the video card from the left (the Backplane is turned round on the plate, so J5 is its left slot, beside the ribbon from the DEV Board).",
+   "_cards": "A DEV is the DEV Board with a Backplane, and on it a VGA Card and a Sound Card for picture and sound (AC6502-DEV README, since the DB Controller drives the bus, 2026-12-08); owner, 2026-12-09: show the cards. Each card is the newest revision, standing at the COB cards' seating depth, parts east. The slots are an assumption, not ruled: there's no photo of a DEV with its Backplane, so they follow the COB's photo, the Sound Card and then the video card from the left (the Backplane is turned round on the plate, so J5 is its left slot, beside the ribbon from the DEV Board).",
    "boards": [
     {
      "board": "Sound Card",
@@ -152,7 +152,7 @@
      "_place": "As player 1's; player 2 on PORT B, on the right."
     }
    ],
-   "_carts": "A ROM Cart 1.1 in the Cart Shell (6502-VCS CAD/Parts/Cart Shell), in the VCS Board's cart slot, J9: an assumption for the picture, not ruled (which cart, and whether one shows at all). The slot's pins turn its front, with the label, to the front of the machine; its end wall rests on the slot's top, as the shell is drawn, so its edge goes in by the rest of its length. The shell's two screws aren't shown.",
+   "_carts": "A ROM Cart 1.1 in the Cart Shell (AC6502-VCS CAD/Parts/Cart Shell), in the VCS Board's cart slot, J9: an assumption for the picture, not ruled (which cart, and whether one shows at all). The slot's pins turn its front, with the label, to the front of the machine; its end wall rests on the slot's top, as the shell is drawn, so its edge goes in by the rest of its length. The shell's two screws aren't shown.",
    "carts": [
     {
      "board": "ROM Cart",

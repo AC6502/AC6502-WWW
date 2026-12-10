@@ -2,11 +2,11 @@
 
 The five AC6502 KiCad repositories are cloned side by side in a Kicad folder beside this repository's parent folder:
 ../../Kicad/AC6502-ACE and the rest, from here. This repository reads them and never copies their data. It also imports
-their CAD tools as they are (Tools/cad/assembly.py, plate.py, boards.py and the rest), from one repository, 6502-ACE,
-since Tools/ is the same in all five, and runs them under 6502-ACE's Python environment (Tools/work/venv, which
-6502-ACE's Tools/forge/setup.sh builds), which has build123d. Nothing here writes into a KiCad repository.
+their CAD tools as they are (Tools/cad/assembly.py, plate.py, boards.py and the rest), from one repository, AC6502-ACE,
+since Tools/ is the same in all five, and runs them under AC6502-ACE's Python environment (Tools/work/venv, which
+AC6502-ACE's Tools/forge/setup.sh builds), which has build123d. Nothing here writes into a KiCad repository.
 
-  KICAD, TOOLS, PYTHON       the Kicad folder, 6502-ACE's Tools/, and the Python that has build123d
+  KICAD, TOOLS, PYTHON       the Kicad folder, AC6502-ACE's Tools/, and the Python that has build123d
   KICAD_CLI, BLENDER         KiCad's command-line tool and Blender, the renderer of the stills and close-ups
   repo_dir(r)                a KiCad repository's folder: repo_dir('COB')
   use_venv()                 run this script again under PYTHON when build123d isn't importable here
@@ -34,12 +34,12 @@ def repo_dir(r):
 
 
 def use_venv():
-    """Re-run the calling script under 6502-ACE's environment if this Python has no build123d."""
+    """Re-run the calling script under AC6502-ACE's environment if this Python has no build123d."""
     try:
         import build123d  # noqa: F401
     except ImportError:
         if not os.path.exists(PYTHON):
-            raise SystemExit(f'No {PYTHON}: run zsh {TOOLS}/forge/setup.sh once, in 6502-ACE')
+            raise SystemExit(f'No {PYTHON}: run zsh {TOOLS}/forge/setup.sh once, in AC6502-ACE')
         if os.path.realpath(sys.executable) == os.path.realpath(PYTHON):
             raise
         os.execv(PYTHON, [PYTHON] + sys.argv)
@@ -54,8 +54,8 @@ def sources():
     out = {}
     for r in REPOS:
         if os.path.isdir(repo_dir(r)):
-            out[f'6502-{r}'] = {'commit': _git(r, 'rev-parse', 'HEAD'), 'changed': bool(_git(r, 'status', '--porcelain'))}
-    out['6502-WWW'] = {'commit': subprocess.run(['git', '-C', WWW, 'rev-parse', 'HEAD'], capture_output=True,
+            out[f'AC6502-{r}'] = {'commit': _git(r, 'rev-parse', 'HEAD'), 'changed': bool(_git(r, 'status', '--porcelain'))}
+    out['AC6502-WWW'] = {'commit': subprocess.run(['git', '-C', WWW, 'rev-parse', 'HEAD'], capture_output=True,
                                                  text=True).stdout.strip(),
                        'changed': bool(subprocess.run(['git', '-C', WWW, 'status', '--porcelain'], capture_output=True,
                                                       text=True).stdout.strip())}
@@ -94,7 +94,7 @@ def models_changed(was):
     recorded (was), or whose recorded commit can't be read: a list of '6502-XXX'."""
     out = []
     for r in REPOS:
-        k = f'6502-{r}'
+        k = f'AC6502-{r}'
         c = was.get(k, {}).get('commit')
         if not c or not os.path.isdir(repo_dir(r)):
             continue

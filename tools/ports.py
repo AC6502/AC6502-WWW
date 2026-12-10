@@ -4,7 +4,7 @@
 
 Each build is drawn in plan, to scale, as tools/scene.py places it: the plate's outline, each board's outline and every
 part's courtyard faint, so the keys and chips read, and the ports in use filled. Round it, out past the edge each port
-faces, a tile for what plugs in, drawn as the cartridge symbols are (6502-VCS Tools/cad/symbols.py: white on ink, the
+faces, a tile for what plugs in, drawn as the cartridge symbols are (AC6502-VCS Tools/cad/symbols.py: white on ink, the
 same icons), and its name under or over it; a line from each port to its tile, square-cornered, the lines kept from
 crossing. tools/ports.json says which ports each build shows and what goes in them.
 

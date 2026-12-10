@@ -261,7 +261,7 @@ def stale(name, kind='stills', what='the still', again='render it again'):
     made = json.load(open(rec))['from']
     faults, notes = [], []
     for r in repos.REPOS:
-        c = made.get(f'6502-{r}', {}).get('commit')
+        c = made.get(f'AC6502-{r}', {}).get('commit')
         if not c:
             continue
         what_ = what + (' are' if plural else ' is')
@@ -270,7 +270,7 @@ def stale(name, kind='stills', what='the still', again='render it again'):
             changed = subprocess.run(['git', '-C', repos.repo_dir(r), 'diff', '--name-only', '--diff-filter=d', c, '--', *paths],
                                      capture_output=True, text=True).stdout.splitlines()
             if changed:
-                out.append(f'{name}: {what_} older than 6502-{r}\'s {data} ({len(changed)} files changed since '
+                out.append(f'{name}: {what_} older than AC6502-{r}\'s {data} ({len(changed)} files changed since '
                            f'{c[:7]}, e.g. {changed[0]}): {again}')
     return faults, notes
 
