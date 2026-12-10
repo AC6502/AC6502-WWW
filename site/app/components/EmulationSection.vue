@@ -95,10 +95,7 @@ function focusFrame() {
           />
           <div v-else class="flex size-full flex-col items-center justify-center gap-4 p-6 text-center text-neutral-400">
             <p class="display text-[40px] text-white">{{ current?.name ?? fill(text.emptyScreen, { name: build.name }) }}</p>
-            <template v-if="loadable">
-              <button type="button" class="btn btn-light" @click="emit('power', true)">{{ text.powerOn }}</button>
-              <p class="text-[13px]">{{ text.powerNote }}</p>
-            </template>
+            <button v-if="loadable" type="button" class="btn btn-light" @click="emit('power', true)">{{ text.powerOn }}</button>
             <p v-else-if="current?.unavailable" class="max-w-[420px] text-[15px] text-neutral-300">{{ current.unavailable }}</p>
           </div>
         </div>

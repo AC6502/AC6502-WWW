@@ -78,7 +78,6 @@
     "menuLabel": "Software to load on the {name}",
     "emptyScreen": "The {name}",
     "powerOn": "Power on",
-    "powerNote": "The emulator loads only when pressed, so the page stays fast.",
     "powerOff": "Power off",
     "frameTitle": "{software} on the AC6502 {app}",
     "download": "Download the {app}",
