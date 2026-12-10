@@ -6,10 +6,10 @@
   "line": "Stop the 65C02, step it, and see what it is doing.",
   "blurb": "Built for developing. Run, stop and single-step the processor from buttons on the board, change its clock speed, and load programs and cartridges from an SD card. Add cards on a backplane as your project grows.",
   "links": {
-    "repo": "https://github.com/acwright/6502-DEV",
+    "repo": "https://github.com/AC6502/AC6502-DEV",
     "docs": "https://acwright.github.io/6502-DOCS/family/dev",
-    "buildGuide": "https://github.com/acwright/6502-DEV/blob/main/Docs/Build%20Guide/Rev%201.1/DEV%20Build%20Guide.pdf",
-    "boardFiles": "https://github.com/acwright/6502-DEV",
+    "buildGuide": "https://github.com/AC6502/AC6502-DEV/blob/main/Docs/Build%20Guide/Rev%201.1/DEV%20Build%20Guide.pdf",
+    "boardFiles": "https://github.com/AC6502/AC6502-DEV",
     "tindie": ""
   },
   "photo": {
@@ -81,13 +81,13 @@
       {
         "id": "banked-demo",
         "params": {
-          "cart": "https://raw.githubusercontent.com/acwright/6502-ASM/main/BankedDemo/BankedDemo-128K.crt"
+          "cart": "https://raw.githubusercontent.com/AC6502/AC6502-ASM/main/BankedDemo/BankedDemo-128K.crt"
         }
       },
       {
         "id": "hello-world",
         "params": {
-          "cart": "https://raw.githubusercontent.com/acwright/6502-ASM/main/HelloWorldCart/HelloWorldCart.crt"
+          "cart": "https://raw.githubusercontent.com/AC6502/AC6502-ASM/main/HelloWorldCart/HelloWorldCart.crt"
         }
       }
     ]

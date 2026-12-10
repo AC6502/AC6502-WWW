@@ -14,7 +14,7 @@
       "kind": "Demo",
       "line": "Eight full-screen pictures, one in each bank of a Flash Cart, to show cartridge banking at work.",
       "software": "banked-demo",
-      "link": { "label": "Source", "url": "https://github.com/acwright/6502-ASM/tree/main/BankedDemo" },
+      "link": { "label": "Source", "url": "https://github.com/AC6502/AC6502-ASM/tree/main/BankedDemo" },
       "art": { "file": "games/banked-demo", "widths": [480, 960], "width": 960, "height": 480, "alt": "The Banked Demo cart label: its eight pictures, banks 0 to 7, beside the title, and its symbols, TMS or VDP, with JOY or KEY and SER if fitted" }
     },
     {
@@ -22,7 +22,7 @@
       "kind": "Demo",
       "line": "A screen of tiles scrolling diagonally while one palette color cycles.",
       "software": "vdp-tiles",
-      "link": { "label": "Source", "url": "https://github.com/acwright/6502-ASM/tree/main/VdpTiles" },
+      "link": { "label": "Source", "url": "https://github.com/AC6502/AC6502-ASM/tree/main/VdpTiles" },
       "art": { "file": "games/vdp-tiles", "widths": [640, 1280], "width": 1280, "height": 960, "alt": "VDP Tiles running: a screen of brightly colored tiles in diagonal bands" }
     },
     {
@@ -30,7 +30,7 @@
       "kind": "Make your own",
       "line": "Start from the cartridge template in assembly or C, then flash it to a cart.",
       "software": "",
-      "link": { "label": "Cart template", "url": "https://github.com/acwright/6502-CRT" },
+      "link": { "label": "Cart template", "url": "https://github.com/AC6502/AC6502-CRT" },
       "art": { "file": "games/your-game", "widths": [480, 960], "width": 960, "height": 498, "alt": "A blank cart label from the template: the artwork area, the white strip for the symbols, and the cut, bleed and safe lines" }
     }
   ]

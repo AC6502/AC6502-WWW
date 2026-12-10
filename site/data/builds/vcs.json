@@ -6,10 +6,10 @@
   "line": "Plug in a cartridge, pick up a joystick.",
   "blurb": "A games machine you build yourself. Plug in a cartridge, hand a joystick to a friend, and play on a TV or monitor. Then write your own game and put it on a cart.",
   "links": {
-    "repo": "https://github.com/acwright/6502-VCS",
+    "repo": "https://github.com/AC6502/AC6502-VCS",
     "docs": "https://acwright.github.io/6502-DOCS/family/vcs",
-    "buildGuide": "https://github.com/acwright/6502-VCS/blob/main/Docs/Build%20Guide/Rev%201.1/VCS%20Build%20Guide.pdf",
-    "boardFiles": "https://github.com/acwright/6502-VCS",
+    "buildGuide": "https://github.com/AC6502/AC6502-VCS/blob/main/Docs/Build%20Guide/Rev%201.1/VCS%20Build%20Guide.pdf",
+    "boardFiles": "https://github.com/AC6502/AC6502-VCS",
     "tindie": ""
   },
   "photo": {
@@ -77,13 +77,13 @@
       {
         "id": "banked-demo",
         "params": {
-          "cart": "https://raw.githubusercontent.com/acwright/6502-ASM/main/BankedDemo/BankedDemo-128K.crt"
+          "cart": "https://raw.githubusercontent.com/AC6502/AC6502-ASM/main/BankedDemo/BankedDemo-128K.crt"
         }
       },
       {
         "id": "hello-world",
         "params": {
-          "cart": "https://raw.githubusercontent.com/acwright/6502-ASM/main/HelloWorldCart/HelloWorldCart.crt"
+          "cart": "https://raw.githubusercontent.com/AC6502/AC6502-ASM/main/HelloWorldCart/HelloWorldCart.crt"
         }
       }
     ]
