@@ -16,7 +16,13 @@ const { page } = useContent()
         <p class="mt-2 text-base text-neutral-700">{{ port.text }}</p>
       </li>
     </ul>
-    <PicturePlaceholder :picture="build.ports.diagram" box-class="mt-6 h-[260px]" img-class="mx-auto mt-10 block h-auto max-w-full" />
+    <!-- On a phone the drawing keeps its own size, where its names are readable, in a strip that runs to the screen's
+         edges and swipes sideways; on a wider screen it fits the column. -->
+    <div class="mt-10 max-sm:-mx-[5vw] max-sm:overflow-x-auto">
+      <div class="max-sm:w-max max-sm:px-[5vw]">
+        <PicturePlaceholder :picture="build.ports.diagram" box-class="h-[260px]" img-class="mx-auto block h-auto max-w-full max-sm:max-w-none" />
+      </div>
+    </div>
     </div>
   </section>
 </template>
