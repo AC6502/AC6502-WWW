@@ -68,8 +68,8 @@ DEV has none, so it has no Emulate button and no downloads) and a build's
 `carts` paragraph (the KIM's is empty, so its page has no Games and cartridges
 section and no Carts link in the header).
 
-**Lines in square brackets are still to be written**, such as Banked Demo's
-`unavailable` line. Search the `data/` folder for `[` to find them all.
+**A line not written yet goes in square brackets,** so a search of the `data/`
+folder for `[` finds every one. None is left.
 
 ## Pictures
 
@@ -251,15 +251,10 @@ and paragraph in its data file. `/` uses the title and description in
 
 The workflow `.github/workflows/site.yml`, at the top of the repository, builds
 the site on every push and pull request, so a build that breaks shows before it
-is merged. It deploys to GitHub Pages only when run by hand: Actions → Site →
-Run workflow. Pages from a private repository needs a paid GitHub plan, so the
-first deploy waits until the repository goes public. At that point:
-
-1. In the repository's Settings → Pages, set the source to GitHub Actions and
-   the custom domain to `ac6502.org`.
-2. To deploy on every push to `main`, change the deploy job's `if:` to
-   `github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main')`,
-   and the same on the upload step.
+is merged, and deploys it to GitHub Pages from every push to `main`. Actions →
+Site → Run workflow deploys it by hand. The repository's Settings → Pages has
+the source set to GitHub Actions, the custom domain `ac6502.org`, and HTTPS
+enforced; `www.ac6502.org` redirects to it.
 
 The site expects to be served from the root of its domain. Each build's page is
 written as a file of its own (`ace.html`), which GitHub Pages serves at `/ace`
