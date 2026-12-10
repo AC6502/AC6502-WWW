@@ -37,7 +37,7 @@ function playable(id: string) {
       <h3 class="display mt-16 text-[44px]">{{ page.carts.gamesTitle }}</h3>
       <ul class="mt-5 grid grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-5">
         <li v-for="game in games" :key="game.name" class="flex flex-col border border-neutral-700">
-          <PicturePlaceholder :picture="game.art" dark box-class="aspect-[4/3]" sizes="(min-width: 1100px) 300px, 90vw" />
+          <PicturePlaceholder :picture="game.art" dark box-class="aspect-[4/3]" img-class="block aspect-[4/3] w-full object-contain p-4" sizes="(min-width: 1100px) 300px, 90vw" />
           <div class="flex grow flex-col gap-2 p-4">
             <h4 class="display text-[30px]">{{ game.name }}</h4>
             <p class="text-[13px] tracking-[0.1em] text-neutral-400 uppercase">{{ game.kind }}</p>
