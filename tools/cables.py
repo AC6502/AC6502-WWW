@@ -1,8 +1,8 @@
 """The cables inside each computer: the survey, a 3D model of each cable from its ends and its route, and its fit.
 The survey and every number are cables.json's. Needs build123d (repos.use_venv).
 
-  cables.py                    every cable, as cables.json has it, and each modelled one's ends and length
-  cables.py --fit              each modelled cable built as solids with everything near it: the overlaps, in mm³
+  cables.py                    every cable, as cables.json has it, and each modeled one's ends and length
+  cables.py --fit              each modeled cable built as solids with everything near it: the overlaps, in mm³
   make(c, folder)              one cable's model, gzipped STEP in its build's frame (tools/scene.py), into folder
   route(c)                     the cable's path, its wires' places and its plugs, in its build's frame
 
@@ -10,7 +10,7 @@ A cable is made from its ends' measured places and a few steps, so a moved conne
 
 - A ribbon ('ribbon 1.27'): its wires side by side, each an oval the pitch wide and the kind's thickness (an ellipse,
   which keeps the file half the size of a slot's straight sides and round ends, and looks the same),
-  coloured by its scheme from wire 1, the wire on pin 1, and an IDC plug in each box header, its key on the
+  colored by its scheme from wire 1, the wire on pin 1, and an IDC plug in each box header, its key on the
   even-numbered pins' side, where the header's notch is. Its route is a list of steps:
     plug      a box header the ribbon is crimped into. The first and the last are its ends; one between is a plug
               crimped through, the ribbon going on through it uncut. The ribbon is crimped between the plug's body
@@ -27,13 +27,13 @@ A cable is made from its ends' measured places and a few steps, so a moved conne
               towards the given way, which must be across the ribbon; at the given coordinate along the way it
               goes, or, with none, where it lines up with the next plug.
   Every corner that isn't a fold is a bend about the ribbon's width, of radius bend (at a plug's top, the least the
-  thickness allows), and a bend round an edge has the edge at its centre, so the ribbon clears it.
+  thickness allows), and a bend round an edge has the edge at its center, so the ribbon clears it.
 - A flat flexible cable ('ffc 0.5'): one thin strip with a stiffener at each end, from the pico9918's socket to its
   video adapter's, level, then down into the adapter's (the pilot's route, unchanged).
 - A round cable ('db-25'): a black round cable along the given points, its bends of radius bend, with a DB-25 hood
   on each end's connector.
 
-Every wire's model is made once for each colour and placed as often as that colour comes (tools/stepfile.py), so a
+Every wire's model is made once for each color and placed as often as that color comes (tools/stepfile.py), so a
 40-way ribbon is ten wires' geometry, not forty.
 
 The fit (--fit) builds the cable as one strip its full width, its plugs, and everything of its build near it
@@ -47,11 +47,11 @@ import repos
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = json.load(open(os.path.join(HERE, 'cables.json')))
 def _linear(c):
-    """A colour as it's seen (sRGB, as cables.json gives it) as the linear RGB a model's material takes."""
+    """A color as it's seen (sRGB, as cables.json gives it) as the linear RGB a model's material takes."""
     return tuple(v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4 for v in c)
 
 
-COLOURS = {k: _linear(v) for k, v in DATA['colours'].items()}
+COLORS = {k: _linear(v) for k, v in DATA['colors'].items()}
 TOUCH = 0.01        # mm³: less than this is touching
 CLEAR = 0.1         # mm between the ribbon and what it lies on or wraps round
 DIRS = {'east': (1, 0, 0), 'west': (-1, 0, 0), 'back': (0, 1, 0), 'front': (0, -1, 0), 'up': (0, 0, 1), 'down': (0, 0, -1)}
@@ -101,14 +101,14 @@ class Header:
             raise SystemExit(f"{q.name} Rev {q.rev} has no {end['ref']}")
         self.q, self.part, self.label = q, p, f"{q.label} {end['ref']}"
         x0, y0, x1, y1 = p['pads']
-        self.centre = q.to((x0 + x1) / 2, (y0 + y1) / 2, 0)
+        self.center = q.to((x0 + x1) / 2, (y0 + y1) / 2, 0)
         self.out = unit(q.vec(0, 0, 1))
         long = (x1 - x0, 0) if x1 - x0 > y1 - y0 else (0, y1 - y0)
         self.along = unit(q.vec(1 if long[0] else 0, 1 if long[1] else 0, 0))
         p1 = q.to(p['x'], p['y'], 0)
-        self.pin1 = 1 if dot(sub(p1, self.centre), self.along) > 0 else -1
+        self.pin1 = 1 if dot(sub(p1, self.center), self.along) > 0 else -1
         across = unit(cross(self.out, self.along))
-        self.even = across if dot(sub(self.centre, p1), across) > 0 else mul(across, -1)
+        self.even = across if dot(sub(self.center, p1), across) > 0 else mul(across, -1)
         self.ways = len(p.get('pins') or {}) or round(((y1 - y0 if long[1] else x1 - x0) / 2.54 + 1) * 2)
         bx0, by0, bx1, by1 = p['body']
         self.body = [q.to(x, y, 0) for x in (bx0, bx1) for y in (by0, by1)]
@@ -134,17 +134,17 @@ def _plug_box(h):
     return h.ways / 2 * 2.54 + DATA['plug']['length_extra']
 
 
-def _box(centre, ax, sizes):
-    """A box centred on centre, its edges along the three unit vectors ax, of the given sizes."""
+def _box(center, ax, sizes):
+    """A box centered on center, its edges along the three unit vectors ax, of the given sizes."""
     from build123d import Box, Location, Plane
-    pl = Plane(origin=centre, x_dir=ax[0], z_dir=ax[2])
+    pl = Plane(origin=center, x_dir=ax[0], z_dir=ax[2])
     s = Box(*sizes)
     # Plane's y is z × x: the box's second size goes along it, which is ±ax[1]; a box is symmetric, so either does
     return Location(pl) * s
 
 
 def plug_solid(h):
-    """The IDC plug: its body in the header, with the polarising key, and the cover over the crimped ribbon; with
+    """The IDC plug: its body in the header, with the polarizing key, and the cover over the crimped ribbon; with
     h.relief (an end the ribbon is folded back from), the strain relief clipped over the fold, a bar with a leg down
     each end. h.t is the ribbon's thickness, set by the route that crimps it."""
     P = DATA['plug']
@@ -153,16 +153,16 @@ def plug_solid(h):
     ax = (h.along, h.even, h.out)
 
     def layer(lo, hi, size=None):
-        return _box(add(h.centre, mul(h.out, (lo + hi) / 2)), ax, (size or length, P['width'], hi - lo))
+        return _box(add(h.center, mul(h.out, (lo + hi) / 2)), ax, (size or length, P['width'], hi - lo))
     s = layer(P['floor'], st['body']) + layer(st['cover'] - P['cover'], st['cover'])
     kl, kd, kh = P['key']
-    kc = add(add(h.centre, mul(h.out, P['floor'] + kh / 2)), mul(h.even, P['width'] / 2 + kd / 2))
+    kc = add(add(h.center, mul(h.out, P['floor'] + kh / 2)), mul(h.even, P['width'] / 2 + kd / 2))
     s = s + _box(kc, ax, (kl, kd, kh))
     if getattr(h, 'relief', False):
         s = s + layer(st['relief'] - P['relief'], st['relief'])
         leg = P['relief_leg']
         for e in (-1, 1):
-            lc = add(h.centre, mul(h.along, e * (length / 2 - leg / 2)))
+            lc = add(h.center, mul(h.along, e * (length / 2 - leg / 2)))
             lo, hi = st['body'], st['relief'] - P['relief']
             s = s + _box(add(lc, mul(h.out, (lo + hi) / 2)), ax, (leg, P['width'], hi - lo))
     return s
@@ -252,11 +252,11 @@ class Route:
             raise SystemExit(f"{self.c['id']}: {h.label} can't be left towards the {s['leave']}: that is along its pins")
         t = self.t
         st = _stack(h, t)
-        u0 = dot(h.centre, L)
+        u0 = dot(h.center, L)
         pw = DATA['plug']['width']
 
         def at(off):
-            return add(h.centre, mul(h.out, off))
+            return add(h.center, mul(h.out, off))
 
         def pt(u, z=None, off=None):
             p = add(at(st['c'] if off is None else off), mul(L, u - u0))
@@ -304,7 +304,7 @@ class Route:
     def _check(self, h, run):
         """Does the ribbon's middle line up with the header, and wire 1 with pin 1?"""
         cur = run.pts[-1]
-        off = dot(sub(h.centre, cur), run.w)
+        off = dot(sub(h.center, cur), run.w)
         if abs(off) > 0.5:
             self.notes.append(f'{h.label}: {off:.2f} mm off the ribbon\'s middle')
         wire1 = run.offs[0] * dot(run.w, h.along)
@@ -373,7 +373,7 @@ class Route:
             cur, k = run.pts[-1], 0
         else:
             h = Header(self.sc, nxt['plug'])
-            k = dot(sub(h.centre, cur), dA) - self.W / 2
+            k = dot(sub(h.center, cur), dA) - self.W / 2
         F = add(cur, mul(dA, k))
         run.go(F, self.R)
         gap = self.t + 0.02
@@ -394,7 +394,7 @@ class Route:
 # solids along a path: straight pieces and bends, each a profile moved or turned
 
 def _corners(pts, rads):
-    """[(kind, data)]: 'line' (a, b) and 'arc' (start, centre, axis, degrees) along a polyline with its corners rounded."""
+    """[(kind, data)]: 'line' (a, b) and 'arc' (start, center, axis, degrees) along a polyline with its corners rounded."""
     out, prev = [], pts[0]
     for k in range(1, len(pts) - 1):
         r = rads[k] or 0
@@ -407,9 +407,9 @@ def _corners(pts, rads):
         a, b = sub(pts[k], mul(d0, T)), add(pts[k], mul(d1, T))
         if norm(sub(a, prev)) < -1e-6 or dot(sub(a, prev), d0) < -1e-4:
             raise SystemExit(f'a bend of {r} at {pts[k]} doesn\'t fit: the straight before it is too short')
-        centre = add(pts[k], mul(unit(sub(d1, d0)), r / math.cos(th / 2)))
+        center = add(pts[k], mul(unit(sub(d1, d0)), r / math.cos(th / 2)))
         out.append(('line', (prev, a)))
-        out.append(('arc', (a, centre, unit(cross(d0, d1)), math.degrees(th), d0)))
+        out.append(('arc', (a, center, unit(cross(d0, d1)), math.degrees(th), d0)))
         prev = b
     if dot(sub(pts[-1], prev), unit(sub(pts[-1], pts[-2]))) < -1e-4:
         raise SystemExit(f'a bend before {pts[-1]} doesn\'t fit: the last straight is too short')
@@ -451,9 +451,9 @@ def _along(pts, rads, w, shape):
             x = w if abs(dot(w, dd)) < 1e-6 else unit(cross(dd, (0, 0, 1) if abs(dd[2]) < 0.9 else (1, 0, 0)))
             parts.append(extrude(_profile(a, x, dd, shape), amount=norm(sub(b, a))))
         else:
-            a, centre, ax, deg, d0 = d
+            a, center, ax, deg, d0 = d
             x = w if abs(dot(w, d0)) < 1e-6 else unit(cross(d0, ax))
-            parts.append(revolve(_profile(a, x, d0, shape), axis=Axis(centre, ax), revolution_arc=deg))
+            parts.append(revolve(_profile(a, x, d0, shape), axis=Axis(center, ax), revolution_arc=deg))
     if len(parts) == 1:
         return parts[0]
     try:                                          # one solid: no end caps between the pieces, a third the faces
@@ -478,11 +478,11 @@ def _trsf_axes(origin, x, y, z):
 
 
 def ribbon_parts(rt):
-    """[(label, shape, colour, placements)] of a ribbon: each run's wire once a colour, placed for each wire of that
-    colour; at each fold, each wire's two straight pieces up to and from the crease, one product a colour; the plugs."""
+    """[(label, shape, color, placements)] of a ribbon: each run's wire once a color, placed for each wire of that
+    color; at each fold, each wire's two straight pieces up to and from the crease, one product a color; the plugs."""
     c, k = rt.c, rt.k
-    scheme = DATA['schemes'][c['colours']]
-    col = COLOURS
+    scheme = DATA['schemes'][c['colors']]
+    col = COLORS
     out = []
     for ri, run in enumerate(rt.runs):
         if len(run.pts) < 2:
@@ -495,7 +495,7 @@ def ribbon_parts(rt):
     from build123d import Compound, extrude
     for fi, f in enumerate(rt.folds):
         W = rt.W
-        by_colour = {}
+        by_color = {}
         for i, o in enumerate(f['offs']):
             ci = o * f['cA']                      # the wire's place across the square, along dB, from its middle
             a = ci + W / 2                        # how far it goes along dA before the crease
@@ -505,8 +505,8 @@ def ribbon_parts(rt):
                     (add(f['F'], mul(f['wA'], o)), f['dA'], f['wA'], a),
                     (add(add(add(f['F'], mul(f['dA'], a)), mul(f['dB'], ci)), mul(f['n'], f['gap'])), f['dB'], f['dA'], W / 2 - ci)):
                 if length > 1e-6:
-                    by_colour.setdefault(name, []).append(extrude(_profile(start, x, d, ('ellipse', rt.p, rt.t)), amount=length))
-        for name, pieces in by_colour.items():
+                    by_color.setdefault(name, []).append(extrude(_profile(start, x, d, ('ellipse', rt.p, rt.t)), amount=length))
+        for name, pieces in by_color.items():
             out.append((f'fold {fi + 1}, {name} wires', Compound(children=pieces), col[name], None))
     for h in rt.headers:
         out.append((f'plug in {h.label}', plug_solid(h), col['plug'], None))
@@ -629,16 +629,16 @@ class FFC:
         from build123d import Box, Location
         k, n = self.k, self.c['ways']
         width, t = (n + 1) * k['pitch'], k['thickness']
-        col = COLOURS
-        out = [('flat cable', _along(self.pts, self.rads, self.w, ('rect', width, t)), col[DATA['schemes'][self.c['colours']][0]], None)]
+        col = COLORS
+        out = [('flat cable', _along(self.pts, self.rads, self.w, ('rect', width, t)), col[DATA['schemes'][self.c['colors']][0]], None)]
         st = k['stiffener']
         for (p0, p1), ins in ((self.pts[:2], self.insert[0]), (self.pts[:-3:-1], self.insert[1])):
             d = unit(sub(p1, p0))
             length = ins + st['out']
             nrm = unit(cross(d, self.w))
             nrm = nrm if nrm[2] >= 0 else mul(nrm, -1)
-            centre = add(add(p0, mul(d, length / 2)), mul(nrm, t / 2 + st['thickness'] / 2))
-            out.append(('stiffener', Location(_trsf_axes(centre, self.w, unit(cross(nrm, self.w)), nrm)) *
+            center = add(add(p0, mul(d, length / 2)), mul(nrm, t / 2 + st['thickness'] / 2))
+            out.append(('stiffener', Location(_trsf_axes(center, self.w, unit(cross(nrm, self.w)), nrm)) *
                         Box(width, length, st['thickness']), col['stiffener'], None))
         return out
 
@@ -658,7 +658,7 @@ class FFC:
         e = next(e for e in adapters._entries(q.repo) if e['board'] == q.name and q.rev in e['revs'])
         pose, brd, hold, ad, x = adapters.scene(q.repo, e, q.rev, e['default'])
         out = [(f'the {pose.holder}', q.place(hold))]
-        for colour, label, s in adapters._solids(x['model']):
+        for color, label, s in adapters._solids(x['model']):
             if 'flat cable' not in label:
                 out.append((f'the {pose.adapter} adapter: {label}', q.place(Pos(pose.x, -pose.y, pose.z) * Rot(0, 0, pose.angle) * s)))
         mod = m['a']['module']
@@ -667,7 +667,7 @@ class FFC:
         d = json.load(open(os.path.join(repos.repo_dir(q.repo), 'Models', f'{name}.json')))
         pcb = os.path.join(repos.repo_dir(q.repo), 'Hardware', q.name, f'Rev {q.rev}', f'{q.name}.kicad_pcb')
         seat = _model_offset(pcb, mod, f'{name}.step')[2]
-        for colour, label, s in modules._solids(d):
+        for color, label, s in modules._solids(d):
             if 'flat cable' not in label:
                 out.append((f'{mod}, the module: {label}', q.place(Pos(part['x'], -part['y'], seat) * Rot(0, 0, part['rot']) * s)))
         sock = q.bands(dict(part, height=min(part['height'], seat)))
@@ -729,7 +729,7 @@ class Round:
         return _path_length(self.pts, self.rads)
 
     def hoods(self):
-        """Each end's moulded hood: the connector's own width and height, its edges rounded, for the kind's straight,
+        """Each end's molded hood: the connector's own width and height, its edges rounded, for the kind's straight,
         then tapering over its taper into a boot round the cable."""
         from build123d import BuildSketch, Plane, RectangleRounded, extrude, loft
         H = self.k['hood']
@@ -748,7 +748,7 @@ class Round:
         return out
 
     def parts(self):
-        col = COLOURS
+        col = COLORS
         cab = _along(self.pts, self.rads, (0, 0, 1), ('circle', self.k['diameter'], 0))
         return [('cable', cab, col['cable'], None)] + [(l, s, col['hood'], None) for l, s in self.hoods()]
 
@@ -837,7 +837,7 @@ def _report(do_fit):
         print(f"{c['id']}: {c['kind']}, {c['ways']} ways, {c.get('count', 1)} of it; {'page build' if c['page'] else 'other build'}; {ends or 'no cable'}")
         if c.get('model'):
             rt = route(c)
-            print(f"  modelled in the {c['model']['build']} build's frame: {rt.length():.1f} mm along its middle")
+            print(f"  modeled in the {c['model']['build']} build's frame: {rt.length():.1f} mm along its middle")
             for n in getattr(rt, 'notes', []):
                 print(f'  NOTE {n}')
             if do_fit:

@@ -3,10 +3,10 @@
   write(path, name, parts)   parts: [(label, shape, (r, g, b), [placement, ...])], each placement a gp_Trsf, a
                              build123d Location, or None for where the shape is; gzipped when path ends .stpZ
 
-Each (shape, colour) is one product in the file, and each placement an instance of it, so a ribbon's 40 wires cost one
-wire's geometry per colour, not 40. The colour is the product's: OpenCASCADE's STEP writer (the one build123d uses)
-writes a colour on a product but not one on a single placement (tried on a component's label and on a SHUO, 2026-12-04),
-and one shape is one product, so a shape placed in two colours is written as two copies.
+Each (shape, color) is one product in the file, and each placement an instance of it, so a ribbon's 40 wires cost one
+wire's geometry per color, not 40. The color is the product's: OpenCASCADE's STEP writer (the one build123d uses)
+writes a color on a product but not one on a single placement (tried on a component's label and on a SHUO, 2026-12-04),
+and one shape is one product, so a shape placed in two colors is written as two copies.
 """
 import contextlib, gzip, os, sys, tempfile
 
@@ -56,20 +56,20 @@ def write(path, name, parts):
     top = st.NewShape()
     TDataStd_Name.Set_s(top, TCollection_ExtendedString(name))
     seen = set()
-    for label, shape, colour, places in parts:
+    for label, shape, color, places in parts:
         s = getattr(shape, 'wrapped', shape)
-        if s.TShape() in seen:                         # one shape is one product: a second colour needs a copy
+        if s.TShape() in seen:                         # one shape is one product: a second color needs a copy
             from OCP.BRepBuilderAPI import BRepBuilderAPI_Copy
             s = BRepBuilderAPI_Copy(s).Shape().Located(s.Location())
         seen.add(s.TShape())
-        # a shape's own location goes into its placements: a colour on a located shape isn't written
+        # a shape's own location goes into its placements: a color on a located shape isn't written
         loc = s.Location().Transformation()
         s = s.Located(TopLoc_Location())
         places = [(p if isinstance(p, gp_Trsf) else p.wrapped.Transformation()).Multiplied(loc) if p is not None else loc
                   for p in (places or [None])]
         proto = st.AddShape(s, False)
         TDataStd_Name.Set_s(proto, TCollection_ExtendedString(label))
-        col = Quantity_Color(*colour, Quantity_TOC_RGB)
+        col = Quantity_Color(*color, Quantity_TOC_RGB)
         ct.SetColor(proto, col, XCAFDoc_ColorGen)
         ct.SetColor(proto, col, XCAFDoc_ColorSurf)
         ex = TopExp_Explorer(s, TopAbs_SOLID)          # each solid too: what KiCad's 3D viewer reads
@@ -101,7 +101,7 @@ def write(path, name, parts):
 
 
 def move(x=0, y=0, z=0, rz=0, rx=0):
-    """A placement: turned rx degrees about x, then rz degrees anticlockwise about z, then moved."""
+    """A placement: turned rx degrees about x, then rz degrees counterclockwise about z, then moved."""
     import math
     from OCP.gp import gp_Trsf, gp_Vec, gp_Ax1, gp_Pnt, gp_Dir
     t = gp_Trsf()
@@ -119,7 +119,7 @@ def move(x=0, y=0, z=0, rz=0, rx=0):
 
 
 def wrap(src, dst, trsf):
-    """A STEP file that holds src's model, its names and colours kept, placed by trsf: for a model KiCad's footprint
+    """A STEP file that holds src's model, its names and colors kept, placed by trsf: for a model KiCad's footprint
     offset can't turn the way it needs (a card standing upright)."""
     from OCP.TDocStd import TDocStd_Document
     from OCP.XCAFApp import XCAFApp_Application

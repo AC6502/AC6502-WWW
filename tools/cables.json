@@ -1,5 +1,5 @@
 {
- "_about": "The cables inside each computer (tools/cables.py surveys, models and fits them): every cable of each page build (the one build that stands for each machine on the landing page, the owner's ruling of 2026-12-03) and of the other documented builds, with its kind, its two ends, its length where a document gives one, its colours, and where each fact comes from. A cable with a model is made from its ends' measured places and a few steps, so a moved connector moves the cable; the owner ruled no set lengths (2026-12-04), so a length is the route's. Everything outside the computer (the power supply, the monitor's, serial, audio and joystick cables in the photos' everything-connected.jpg) is not here, but for the keyboard's and the joysticks' cables the page builds show. Millimetres; positions on the plate's plan, x to the right and y towards the front from its back-left corner.",
+ "_about": "The cables inside each computer (tools/cables.py surveys, models and fits them): every cable of each page build (the one build that stands for each machine on the landing page, the owner's ruling of 2026-12-03) and of the other documented builds, with its kind, its two ends, its length where a document gives one, its colors, and where each fact comes from. A cable with a model is made from its ends' measured places and a few steps, so a moved connector moves the cable; the owner ruled no set lengths (2026-12-04), so a length is the route's. Everything outside the computer (the power supply, the monitor's, serial, audio and joystick cables in the photos' everything-connected.jpg) is not here, but for the keyboard's and the joysticks' cables the page builds show. Millimeters; positions on the plate's plan, x to the right and y towards the front from its back-left corner.",
  "kinds": {
   "ribbon 1.27": {
    "what": "flat ribbon cable at 1.27 mm pitch, 28 AWG, its wires side by side, each a round-edged strip",
@@ -31,15 +31,15 @@
     "boot": [16.0, 10.0],
     "round": 2.0
    },
-   "_source": "The KEH Controller README: 'Its J7 DB-25 takes the whole keyboard cable from KEH's J4'; both footprints are DSUB-25_Pins (male). The cable's 6.5 diameter is a typical moulded DB-25 cable's, and the male shell's 6.0 from its tip to its flange a typical connector's; neither is measured. The hood is as wide as the board connector's flange and as tall as the connector, from its measured data (53.1 x 12.6 for the DSUB-25s), its edges rounded 2.0, for 12.0, then tapering over 10.0 into a 16.0 x 10.0 boot round the cable: smaller than a typical moulded hood's 55 x 16 x 40, so it doesn't draw the eye from the computer (owner, 2026-12-09)."
+   "_source": "The KEH Controller README: 'Its J7 DB-25 takes the whole keyboard cable from KEH's J4'; both footprints are DSUB-25_Pins (male). The cable's 6.5 diameter is a typical molded DB-25 cable's, and the male shell's 6.0 from its tip to its flange a typical connector's; neither is measured. The hood is as wide as the board connector's flange and as tall as the connector, from its measured data (53.1 x 12.6 for the DSUB-25s), its edges rounded 2.0, for 12.0, then tapering over 10.0 into a 16.0 x 10.0 boot round the cable: smaller than a typical molded hood's 55 x 16 x 40, so it doesn't draw the eye from the computer (owner, 2026-12-09)."
   },
   "jumper wire": {
    "what": "single female-to-female jumper wires",
-   "_source": "the DEV's BOM.md, Option 2 (no test on record). Not modelled."
+   "_source": "the DEV's BOM.md, Option 2 (no test on record). Not modeled."
   }
  },
  "plug": {
-  "what": "the IDC socket crimped on a ribbon, in a box header, with a strain relief where the ribbon is folded back: a black body in the header, up to its shroud's top, with its polarising key on the side of the even-numbered pins, where the box header's notch is; the ribbon crimped on the body; the cover clamping it; and at an end, the ribbon folded back round the cover's far edge, over the cover, and the strain relief clipped over the fold, a bar with a leg down each end. A plug crimped through (the middle one of three) has the ribbon going on through it, and no strain relief.",
+  "what": "the IDC socket crimped on a ribbon, in a box header, with a strain relief where the ribbon is folded back: a black body in the header, up to its shroud's top, with its polarizing key on the side of the even-numbered pins, where the box header's notch is; the ribbon crimped on the body; the cover clamping it; and at an end, the ribbon folded back round the cover's far edge, over the cover, and the strain relief clipped over the fold, a bar with a leg down each end. A plug crimped through (the middle one of three) has the ribbon going on through it, and no strain relief.",
   "length_extra": 5.08,
   "width": 6.0,
   "cover": 3.0,
@@ -53,8 +53,8 @@
   "_source": "the box header's own 3D model (Models/6502 Bus Connector.step, measured 2026-12-04): the cavity 56.36 × 6.36, its floor 2.35 above the board, the shroud 8.85 tall; BOM.md: 'the notch faces the even-numbered pins'. The plug's length (pitch rows × 2.54 + 5.08, 55.88 for 40 ways), width 6.0, the cover's 3.0 (so the folded ribbon and the strain relief stand above a 3 mm top on 10 mm standoffs, as in the owner's photos of the KIM), the strain relief's 2.5 and its legs' 1.0, and the key's 4.5 × 1.0 × 5.0 are typical IDC sockets', not measured. The body's top is the header's measured shroud top, so the crimped ribbon leaves over the shroud. The owner's cables (2026-12-09): folded back over the plug's top with a strain relief, flowing out over the top and curving round under the board; one ribbon through every plug of a multi-board build, not cut at the middle one.",
   "floor": 2.35
  },
- "_colours": "Each colour as it is seen, in sRGB, 0 to 1 (a wire's red as a photo shows it). tools/cables.py turns them into linear RGB for the models' materials, as glTF's baseColorFactor and the renderers take them; given to the model as they were, they came out pale (a red wire read salmon) and the black plugs grey (owner, 2026-12-09: the ribbons looked blown out).",
- "colours": {
+ "_colors": "Each color as it is seen, in sRGB, 0 to 1 (a wire's red as a photo shows it). tools/cables.py turns them into linear RGB for the models' materials, as glTF's baseColorFactor and the renderers take them; given to the model as they were, they came out pale (a red wire read salmon) and the black plugs gray (owner, 2026-12-09: the ribbons looked blown out).",
+ "colors": {
   "brown": [
    0.42,
    0.24,
@@ -90,7 +90,7 @@
    0.2,
    0.7
   ],
-  "grey": [
+  "gray": [
    0.55,
    0.55,
    0.57
@@ -131,7 +131,7 @@
    0.015
   ]
  },
- "_schemes": "The wires' colours, wire 1 (pin 1) first, repeating: rainbow is the standard ribbon's order, as every ribbon in the photos (cob.jpg, vcs.jpg, kim.jpg) shows it and as the owner ruled for every ribbon (2026-12-04); ffc the made ACE's white cable with blue stiffeners (ace.jpg), which the owner kept.",
+ "_schemes": "The wires' colors, wire 1 (pin 1) first, repeating: rainbow is the standard ribbon's order, as every ribbon in the photos (cob.jpg, vcs.jpg, kim.jpg) shows it and as the owner ruled for every ribbon (2026-12-04); ffc the made ACE's white cable with blue stiffeners (ace.jpg), which the owner kept.",
  "schemes": {
   "rainbow": [
    "brown",
@@ -141,7 +141,7 @@
    "green",
    "blue",
    "violet",
-   "grey",
+   "gray",
    "white",
    "black"
   ],
@@ -149,7 +149,7 @@
    "ffc"
   ]
  },
- "_cables": "Each cable: repo is the repository whose computer it belongs to; builds the plate builds (or the single board) it's in; page true for the page builds; kind and ways; ends, each a board, its revision, the connector's reference, the repository the board is in when it isn't repo's, and pin 1's side where it's known; length a document's, or null; colours a scheme; sources where each fact comes from, photos included; unknowns what no document says; rulings the owner's. model, for a cable that has one: the plate and build whose frame it's in (tools/scene.py), its route (ribbon, ffc or round) and the route's steps, which tools/cables.py's docstring explains. A board the plate's data doesn't place is tools/scene.json's. Every guessed number of a route is in its unknowns.",
+ "_cables": "Each cable: repo is the repository whose computer it belongs to; builds the plate builds (or the single board) it's in; page true for the page builds; kind and ways; ends, each a board, its revision, the connector's reference, the repository the board is in when it isn't repo's, and pin 1's side where it's known; length a document's, or null; colors a scheme; sources where each fact comes from, photos included; unknowns what no document says; rulings the owner's. model, for a cable that has one: the plate and build whose frame it's in (tools/scene.py), its route (ribbon, ffc or round) and the route's steps, which tools/cables.py's docstring explains. A board the plate's data doesn't place is tools/scene.json's. Every guessed number of a route is in its unknowns.",
  "cables": [
   {
    "id": "ACE pico9918 flat cable",
@@ -160,7 +160,7 @@
    "page": true,
    "kind": "ffc 0.5",
    "ways": 12,
-   "colours": "ffc",
+   "colors": "ffc",
    "ends": [
     {
      "board": "ACE Board",
@@ -215,7 +215,7 @@
    "page": true,
    "kind": "ribbon 1.27",
    "ways": 40,
-   "colours": "rainbow",
+   "colors": "rainbow",
    "ends": [
     {
      "board": "Backplane",
@@ -277,7 +277,7 @@
    "page": true,
    "kind": "ribbon 1.27",
    "ways": 40,
-   "colours": "rainbow",
+   "colors": "rainbow",
    "ends": [
     {
      "board": "Backplane",
@@ -356,7 +356,7 @@
    "page": true,
    "kind": "ribbon 1.27",
    "ways": 12,
-   "colours": "rainbow",
+   "colors": "rainbow",
    "ends": [
     {
      "board": "GPIO Card",
@@ -381,7 +381,7 @@
     "rainbow; no set length (owner, 2026-12-04)"
    ],
    "unknowns": [
-    "'to the left, seen from the front' read as seen from the card's front, its parts' side, which faces the KEH: from there the left is towards the front of the machine. So each ribbon leaves its plug towards the front along the plug's top, folds upwards where it lines up with its KEH header, rises only a few millimetres, to stay below the card's top (85.8; the owner, 2026-12-09: the loops above the card drew the eye), bends over towards the KEH and comes down into its plug through the notch in the KEH's top. Folded downwards instead, wire 1 would reach the KEH's pin 12; folded up and over, it reaches pin 1 (cob.jpg shows the real ribbons hanging from the plugs at the card's top, twisted a quarter turn, which the model's folds can't do)",
+    "'to the left, seen from the front' read as seen from the card's front, its parts' side, which faces the KEH: from there the left is towards the front of the machine. So each ribbon leaves its plug towards the front along the plug's top, folds upwards where it lines up with its KEH header, rises only a few millimeters, to stay below the card's top (85.8; the owner, 2026-12-09: the loops above the card drew the eye), bends over towards the KEH and comes down into its plug through the notch in the KEH's top. Folded downwards instead, wire 1 would reach the KEH's pin 12; folded up and over, it reaches pin 1 (cob.jpg shows the real ribbons hanging from the plugs at the card's top, twisted a quarter turn, which the model's folds can't do)",
     "the card's height in its slot: its edge 8.0 into the slot (tools/scene.json)"
    ],
    "model": {
@@ -427,7 +427,7 @@
    "page": true,
    "kind": "ribbon 1.27",
    "ways": 12,
-   "colours": "rainbow",
+   "colors": "rainbow",
    "ends": [
     {
      "board": "GPIO Card",
@@ -452,7 +452,7 @@
     "rainbow; no set length (owner, 2026-12-04)"
    ],
    "unknowns": [
-    "'to the left, seen from the front' read as seen from the card's front, its parts' side, which faces the KEH: from there the left is towards the front of the machine. So each ribbon leaves its plug towards the front along the plug's top, folds upwards where it lines up with its KEH header, rises only a few millimetres, to stay below the card's top (85.8; the owner, 2026-12-09: the loops above the card drew the eye), bends over towards the KEH and comes down into its plug through the notch in the KEH's top. Folded downwards instead, wire 1 would reach the KEH's pin 12; folded up and over, it reaches pin 1 (cob.jpg shows the real ribbons hanging from the plugs at the card's top, twisted a quarter turn, which the model's folds can't do)",
+    "'to the left, seen from the front' read as seen from the card's front, its parts' side, which faces the KEH: from there the left is towards the front of the machine. So each ribbon leaves its plug towards the front along the plug's top, folds upwards where it lines up with its KEH header, rises only a few millimeters, to stay below the card's top (85.8; the owner, 2026-12-09: the loops above the card drew the eye), bends over towards the KEH and comes down into its plug through the notch in the KEH's top. Folded downwards instead, wire 1 would reach the KEH's pin 12; folded up and over, it reaches pin 1 (cob.jpg shows the real ribbons hanging from the plugs at the card's top, twisted a quarter turn, which the model's folds can't do)",
     "the card's height in its slot: its edge 8.0 into the slot (tools/scene.json)"
    ],
    "model": {
@@ -498,7 +498,7 @@
    "page": true,
    "kind": "db-25",
    "ways": 25,
-   "colours": null,
+   "colors": null,
    "ends": [
     {
      "board": "Keyboard Encoder Helper",
@@ -517,7 +517,7 @@
     "the owner, 2026-12-03: the Keyboard Helper, in its enclosure, joins the Keyboard Encoder Helper by its DB-25, and is in the pictures"
    ],
    "unknowns": [
-    "where the Keyboard Helper's enclosure stands in front of the plate: not settled; tools/scene.json proposes centred on the plate, 70 mm in front of it",
+    "where the Keyboard Helper's enclosure stands in front of the plate: not settled; tools/scene.json proposes centered on the plate, 70 mm in front of it",
     "the route: out of the KEH's J4 to the right, down to the table past the plate's right end, along the table between the plate and the keyboard, and up into the Keyboard Helper's J7 at its back; the cable's diameter and the hoods' size are typical, not measured",
     "the Keyboard Helper's J7 stands 0.8 mm inside its board's edge and the enclosure's wall is 2 mm outside it, and the KEH's J4 a little past its board's edge: each hood is drawn from the connector's flange, but never inside its board's edge or enclosure's wall"
    ],
@@ -567,7 +567,7 @@
    "page": true,
    "kind": "ffc 0.5",
    "ways": 12,
-   "colours": "ffc",
+   "colors": "ffc",
    "ends": [
     {
      "board": "VCS Board",
@@ -617,7 +617,7 @@
    "page": true,
    "kind": "ribbon 1.27",
    "ways": 12,
-   "colours": "rainbow",
+   "colors": "rainbow",
    "ends": [
     {
      "board": "VCS Board",
@@ -691,7 +691,7 @@
    "page": true,
    "kind": "ribbon 1.27",
    "ways": 12,
-   "colours": "rainbow",
+   "colors": "rainbow",
    "ends": [
     {
      "board": "VCS Board",
@@ -765,7 +765,7 @@
    "page": true,
    "kind": null,
    "ways": null,
-   "colours": null,
+   "colors": null,
    "ends": [],
    "length": null,
    "sources": [
@@ -784,7 +784,7 @@
    "page": false,
    "kind": "ribbon 1.27",
    "ways": 12,
-   "colours": "rainbow",
+   "colors": "rainbow",
    "ends": [
     {
      "board": "ACE Board",
@@ -813,7 +813,7 @@
    "page": false,
    "kind": "ribbon 1.27",
    "ways": 40,
-   "colours": "rainbow",
+   "colors": "rainbow",
    "ends": [
     {
      "board": "ACE Board",
@@ -842,7 +842,7 @@
    "page": false,
    "kind": "ribbon 1.27",
    "ways": 40,
-   "colours": "rainbow",
+   "colors": "rainbow",
    "ends": [
     {
      "board": "Output Board",
@@ -913,7 +913,7 @@
    "page": false,
    "kind": "ribbon 1.27 and db-25",
    "ways": null,
-   "colours": "rainbow",
+   "colors": "rainbow",
    "ends": [
     {
      "board": "Input Board",
@@ -943,7 +943,7 @@
    "page": false,
    "kind": "ffc 0.5",
    "ways": 12,
-   "colours": "ffc",
+   "colors": "ffc",
    "ends": [
     {
      "board": "Output Board",
@@ -974,7 +974,7 @@
    "page": false,
    "kind": "ffc 0.5",
    "ways": 12,
-   "colours": "ffc",
+   "colors": "ffc",
    "ends": [
     {
      "board": "VGA Card",
@@ -1003,7 +1003,7 @@
    "page": false,
    "kind": "ribbon 1.27",
    "ways": 40,
-   "colours": "rainbow",
+   "colors": "rainbow",
    "ends": [
     {
      "board": "Backplane Helper",
@@ -1040,7 +1040,7 @@
    ],
    "rulings": [
     "one cable: from the Main Board to the Backplane Helper, on under the Cable Bridge, a right turn (folded), down to the upper breadboard, and a second right turn into the Breadboard Helper on it (owner, 2026-12-04)",
-    "the breadboards centred on the marked space at the owner's sizes (owner, 2026-12-04); the Breadboard Helper's place in the README photo is right (owner, 2026-12-04)",
+    "the breadboards centered on the marked space at the owner's sizes (owner, 2026-12-04); the Breadboard Helper's place in the README photo is right (owner, 2026-12-04)",
     "rainbow; no set length (owner, 2026-12-04)"
    ],
    "model": {
@@ -1093,7 +1093,7 @@
    "page": false,
    "kind": "ribbon 1.27",
    "ways": 12,
-   "colours": "rainbow",
+   "colors": "rainbow",
    "count": 3,
    "ends": [
     {
@@ -1122,7 +1122,7 @@
    "page": false,
    "kind": "jumper wire",
    "ways": 12,
-   "colours": null,
+   "colors": null,
    "ends": [
     {
      "board": "DEV Board",
@@ -1149,7 +1149,7 @@
    "page": false,
    "kind": "ribbon 1.27",
    "ways": null,
-   "colours": "rainbow",
+   "colors": "rainbow",
    "ends": [
     {
      "board": "Joystick Helper J1, PS2 Helper J1/J2/J4, DB25 Helper J1/J2, GPIO Breadboard Helper J1/J4, GPIO Helper J1/J2 (12-way); Breadboard Helper J1, Mega Helper J1, VERA Helper J1 (40-way)",

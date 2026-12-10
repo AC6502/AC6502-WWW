@@ -2,7 +2,7 @@
 """Builds the renders' pieces from the five KiCad repositories, into work/, and checks them.
 
   build.py hardware            work/hardware/: a STEP of every piece of nylon hardware and every rubber foot
-  build.py cables [ID ...]     work/cables/: each modelled cable (or those named), gzipped STEP in its build's frame
+  build.py cables [ID ...]     work/cables/: each modeled cable (or those named), gzipped STEP in its build's frame
   build.py previews [BUILD ...] [--out DIR]
                                a 3/4 view and a top view of each build with cables (or those named), rendered by KiCad,
                                into work/previews/ or DIR
@@ -11,7 +11,7 @@
                                counts, in all seven builds, and each enclosure's in the builds against its base's
                                drawing's count; printed: every printed part a top's data calls for (a Reset Button, a
                                joystick's Buttons and D-pad) placed on its switch, through its hole without touching
-                               the top and standing above it; cables: each modelled cable fitted against its build, no
+                               the top and standing above it; cables: each modeled cable fitted against its build, no
                                overlap allowed. All three with no name. Exit 1 on any fault.
   build.py assemble [BUILD ...]
                                work/assembly/<BUILD>/<BUILD>.glb: the build as one 3D model, every part a named node, with
@@ -247,16 +247,16 @@ def check(what):
         print(f'printed parts in the tops: {n} placed in the {len(BUILDS)} builds, {len(f)} faults')
     if what in (None, 'cables'):
         import cables as cb
-        modelled = [c for c in cb.cables() if c.get('model')]
+        modeled = [c for c in cb.cables() if c.get('model')]
         n = 0
-        for c in modelled:
-            others = [o for o in modelled if o is not c and o['repo'] == c['repo'] and o['model']['build'] == c['model']['build']]
+        for c in modeled:
+            others = [o for o in modeled if o is not c and o['repo'] == c['repo'] and o['model']['build'] == c['model']['build']]
             f = {k: v for k, v in cb.fit(c, others).items() if not k.startswith('in its socket')}
             for k, v in f.items():
                 print(f"FAULT {c['id']}: {v:.3f} mm³, {k}")
             n += len(f)
         bad += n
-        print(f'cables: {len(modelled)} modelled, {n} overlaps')
+        print(f'cables: {len(modeled)} modeled, {n} overlaps')
     return bad == 0
 
 

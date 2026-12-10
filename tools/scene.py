@@ -69,7 +69,7 @@ class Board:
         return t
 
     def flat_turn(self):
-        """(dx, dy, dz, degrees anticlockwise) when the board lies flat face up, for KiCad's model offset; else None."""
+        """(dx, dy, dz, degrees counterclockwise) when the board lies flat face up, for KiCad's model offset; else None."""
         th = self.thickness
         R, T = _affine(lambda X, Y, Z: self.to(X, -Y, Z - th))
         if abs(R[2][2] - 1) > 1e-9:
@@ -273,12 +273,12 @@ class Scene:
             ch = m['terminals']['channel']
 
             def hole(col, row):
-                """A tie point in the scene: the model's frame is centred, row A towards +y (the back), column 1 to +x."""
+                """A tie point in the scene: the model's frame is centered, row A towards +y (the back), column 1 to +x."""
                 i = rows.index(row)
                 yy = (ch / 2 + (4 - i) * pitch) if i < 5 else -(ch / 2 + (i - 5) * pitch)
                 xx = ((m['terminals']['columns'] + 1) / 2 - col) * pitch
                 a = math.radians(bb.get('angle', 0))
-                return (bb['centre'][0] + xx * math.cos(a) - yy * math.sin(a), -bb['centre'][1] + xx * math.sin(a) + yy * math.cos(a))
+                return (bb['center'][0] + xx * math.cos(a) - yy * math.sin(a), -bb['center'][1] + xx * math.sin(a) + yy * math.cos(a))
             pins = next(p for p in d['parts'] if p['ref'] == how['ref'])['pins']
             n = len(pins)
             (ax, ay), (bx, by) = pins['1'], pins[str(n)]
@@ -295,7 +295,7 @@ class Scene:
         if how['how'] == 'slot':
             # standing in a card slot, by the pins: the card's front (its parts' side) faces the slot's row of odd
             # pins, as pin 1 of its edge is on its front, and its edge's pin 1 end is at the slot's pin 1; its edge
-            # goes seat into the slot, centred in it
+            # goes seat into the slot, centered in it
             host = self.board(how['board'], how.get('n', 1))
             slot = host.parts[how['ref']]
             P = {k: host.to(*slot['pins'][k], 0) for k in ('1', '2', '39')}
@@ -458,8 +458,8 @@ class Scene:
         part says so by name ('the reset button, under the printed Reset Button', 'a push switch, under a printed
         Button'); an opening the top's spec cuts for one says it in its why ('the printed D-pad over SW1 to SW4'). The
         part is that name's data file: the board's own, beside its enclosure (CAD/Enclosures/<board>/Button.json), or
-        else the machine's (CAD/Parts/Reset Button/Reset Button.json). It is centred on its hole or opening as the top
-        is cut, which the KiCad repositories' Tools/cad/tops.py centred on the switch, and turned as the top is; its
+        else the machine's (CAD/Parts/Reset Button/Reset Button.json). It is centered on its hole or opening as the top
+        is cut, which the KiCad repositories' Tools/cad/tops.py centered on the switch, and turned as the top is; its
         data's z 0, its underside, rests on the switch's measured top (on the tallest of the switches under an
         opening). Each placed part is a dict: label, solid, the part's name, its board, the top's label, the switches'
         references, and the heights of the top's underside and its upper face. A part named that has no data file, or
@@ -488,7 +488,7 @@ class Scene:
                 px, py = X - ox, -Y - oy
                 return ((W - px, H - py) if half else (px, py))
 
-            wanted = []                           # (what it's for, the part's name, centre on the top, its shape there)
+            wanted = []                           # (what it's for, the part's name, center on the top, its shape there)
             for h in t.get('holes', []):
                 m = PRINTED.search(h.get('for', ''))
                 if m and not h.get('mount'):
@@ -517,7 +517,7 @@ class Scene:
                     faults.append(f"{top_label}: '{why}', but {d['name']} is for Rev {', '.join(d['revs'])}, not {q.rev}")
                     continue
                 # the switches under it: a part on the board's top whose middle (its top, body or pads, as tops.py
-                # centres a hole) is inside the hole or the opening, as the top lies over the board
+                # centers a hole) is inside the hole or the opening, as the top lies over the board
                 X, Y = scene_xy(cx, cy)
                 under = []
                 for p in q.data['parts']:
@@ -707,7 +707,7 @@ class Scene:
         out = []
         for bb in self.breadboards:
             sx, sy, sz = bb['data']['body']['size']
-            out.append((f"the {bb['name']} breadboard", Pos(bb['centre'][0], -bb['centre'][1], bb['z'] + sz / 2) * Rot(0, 0, bb.get('angle', 0)) * Box(sx, sy, sz)))
+            out.append((f"the {bb['name']} breadboard", Pos(bb['center'][0], -bb['center'][1], bb['z'] + sz / 2) * Rot(0, 0, bb.get('angle', 0)) * Box(sx, sy, sz)))
         return out
 
     def enclosure_bases(self):
@@ -764,7 +764,7 @@ def _glob(repo, pat):
 
 
 # a printed part named in a top's data: 'under the printed Reset Button', 'under a printed Button', 'the printed D-pad
-# over SW1 to SW4'; its name is the capitalised words after 'printed'
+# over SW1 to SW4'; its name is the capitalized words after 'printed'
 PRINTED = re.compile(r'\bprinted ([A-Z][\w-]*(?: [A-Z][\w-]*)*)')
 
 

@@ -139,7 +139,7 @@ def thin_acrylic(mat, volume_kept=False, frost=None, edges=None):
     if e in ('round', 'pipe'):
         bevel = N('ShaderNodeBevel')
         bevel.samples = ed.get('samples', 8)
-        bevel.inputs['Radius'].default_value = ed['round'] / 1000          # mm, in the GLB's metres
+        bevel.inputs['Radius'].default_value = ed['round'] / 1000          # mm, in the GLB's meters
         normal = bevel.outputs['Normal']
         nt.links.new(normal, fres.inputs['Normal'])
         nt.links.new(normal, gloss.inputs['Normal'])
@@ -151,7 +151,7 @@ def thin_acrylic(mat, volume_kept=False, frost=None, edges=None):
     scatter = f * fr.get('scatter', 0.0)
     if scatter > 0:
         # the frosted face scatters a share of the light that would have gone straight through: half on through the
-        # sheet (a translucent BSDF, which carries the board's colour through blurred) and half back (a diffuse one,
+        # sheet (a translucent BSDF, which carries the board's color through blurred) and half back (a diffuse one,
         # which catches the softboxes and shows the sheet as a faint milky veil)
         spread = N('ShaderNodeMixShader')
         spread.inputs[0].default_value = 0.5
@@ -232,7 +232,7 @@ def thin_acrylic(mat, volume_kept=False, frost=None, edges=None):
 def decals(glb):
     """Each decal of decals.json beside the GLB (tools/assemble.py's sticker: a cart's label) laid on its object: the
     image projected flat onto the object's meshes through the box decals.json gives (its origin, u and v, in Blender's
-    frame, metres), over a paper finish (tools/look.json's Label paper)."""
+    frame, meters), over a paper finish (tools/look.json's Label paper)."""
     path = os.path.join(os.path.dirname(glb), 'decals.json')
     if not os.path.exists(path):
         return
@@ -293,7 +293,7 @@ def setup(o):
 
     # the table: a shadow catcher, seen by the camera (for the shadow) and nothing else (--table catcher). As a plain
     # catcher it's a white plane lit by the key, which Cycles lets bounce light and show in reflections: the black
-    # plate layer's glossy edge then mirrors a bright table and reads grey, the black Corners and nylon pick up its
+    # plate layer's glossy edge then mirrors a bright table and reads gray, the black Corners and nylon pick up its
     # bounce, and the whole still lifts. Mitsuba and three.js render the machine with no table under it (a dark
     # studio floor), and the stills should agree. --table lit keeps the bounce and the reflections.
     bpy.ops.mesh.primitive_plane_add(size=20, location=(0, 0, cams['table']))

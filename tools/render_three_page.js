@@ -86,7 +86,7 @@ window.renderJob = async (job) => {
 		t = performance.now();
 		await settle(pt);
 		const rendered = (performance.now() - t) / 1000;
-		// the averaged samples, or with a denoiser the image as it's presented (the denoised colour), which blends and
+		// the averaged samples, or with a denoiser the image as it's presented (the denoised color), which blends and
 		// so needs half floats
 		const rt = new THREE.RenderTarget(W, H, { type: pass.denoise ? THREE.HalfFloatType : THREE.FloatType });
 		pt.renderTo(rt, { output: pass.denoise ? 'beauty' : 'accumulated' });

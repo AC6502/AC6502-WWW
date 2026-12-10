@@ -1,6 +1,6 @@
 {
- "_about": "The hardware the mounting drawings and the enclosure bases' drawings count, as 3D models (tools/hardware.py makes them and places them): each piece's shape, under the name the drawings give it (the KiCad repositories' Tools/cad/standards.json stacks, and a plate's own), and how each printed part's frame sits, so its screws, nuts and feet go where its own cut steps put them. All of it black nylon, as the made machines' is, and the feet black rubber. Sizes are the standards' nominal ones (pan heads ISO 7045, countersunk heads ISO 7046, nuts ISO 4032, washers ISO 7089); the standoffs' hex and the foot's height are typical, not measured. Millimetres.",
- "colours": {
+ "_about": "The hardware the mounting drawings and the enclosure bases' drawings count, as 3D models (tools/hardware.py makes them and places them): each piece's shape, under the name the drawings give it (the KiCad repositories' Tools/cad/standards.json stacks, and a plate's own), and how each printed part's frame sits, so its screws, nuts and feet go where its own cut steps put them. All of it black nylon, as the made machines' is, and the feet black rubber. Sizes are the standards' nominal ones (pan heads ISO 7045, countersunk heads ISO 7046, nuts ISO 4032, washers ISO 7089); the standoffs' hex and the foot's height are typical, not measured. Millimeters.",
+ "colors": {
   "nylon": [0.1, 0.1, 0.11],
   "rubber": [0.05, 0.05, 0.05]
  },
@@ -18,7 +18,7 @@
   "M2.5 × 10 nylon standoff, female-female, for the LCD": {"model": "Nylon Standoff M2.5 10mm Female-Female", "shape": "standoff", "d": 2.5, "length": 10, "flats": 5, "male": 0},
   "M2.5 × 6 nylon pan head, for the LCD": {"model": "Nylon Pan Head Screw M2.5 6mm", "shape": "pan", "d": 2.5, "length": 6, "head": [5.0, 2.0]},
   "M2.5 nylon washer, for the LCD": {"model": "Nylon Washer M2.5", "shape": "washer", "d": 2.7, "outside": 6, "height": 0.5},
-  "Rubber foot, Ø10": {"model": "Rubber Foot 10mm", "shape": "foot", "d": 10, "height": 3, "colour": "rubber"}
+  "Rubber foot, Ø10": {"model": "Rubber Foot 10mm", "shape": "foot", "d": 10, "height": 3, "color": "rubber"}
  },
  "_parts": "Where each printed part's frame sits: z0 is the level its data's z 0 is at, [level, offset], the levels being plate_under, plate_top, board_under and board_top (of the board the part holds). heads names another part whose countersinks the screws' heads sit in (the Center Support's are in its Retainer, on top of the plate). head is where a pan head bears, for a part whose screws come down through something that isn't the part.",
  "parts": {

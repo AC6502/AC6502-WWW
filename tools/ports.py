@@ -21,7 +21,7 @@ OUT = os.path.join(repos.WWW, 'site', 'public', 'img', 'ports')
 FONT = os.path.join(repos.WWW, 'site', 'public', 'fonts', 'BebasNeue-Regular.woff2')
 INK, PAPER, PLATE, FAINT = '#16202c', '#ffffff', '#9aa3ad', '#c9d0d7'
 
-# sizes, in the drawing's millimetres (the plate's)
+# sizes, in the drawing's millimeters (the plate's)
 TILE = 32.0         # a tile's side
 GAP = 8.0           # the least space between two tiles, or two names, in a row
 OUTSIDE = 40.0      # from the plate's edge to the near side of the tiles
@@ -151,8 +151,8 @@ def _side(box, bounds):
 
 
 def _spread(want, half):
-    """Positions as near want (sorted) as they can be, each two neighbours at least their halves apart; then each put
-    straight over its port where its neighbours leave room, so that a line that would only jog is straight."""
+    """Positions as near want (sorted) as they can be, each two neighbors at least their halves apart; then each put
+    straight over its port where its neighbors leave room, so that a line that would only jog is straight."""
     pos = list(want)
     room = lambda i: half[i - 1] + half[i]
     for _ in range(400):

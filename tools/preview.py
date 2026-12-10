@@ -7,7 +7,7 @@ KiCad renders a PCB, so the picture is a PCB file made for it: a board the size 
 stands for the table (its top face is where the plate's feet stand), and one footprint that holds every model. Each
 board is KiCad's own STEP of it, from its repository's CAD/Models/, placed by the footprint's model offset and turn
 (an upright card through a STEP file that holds it turned, tools/stepfile.py's wrap). Everything else is written as
-STEP into the work folder: the plate's three layers in their colours, the tops and enclosure tops as clear acrylic,
+STEP into the work folder: the plate's three layers in their colors, the tops and enclosure tops as clear acrylic,
 the printed parts (the pico9918's video adapter's holder among them, with the adapter's own model from the KiCad
 repository; and the buttons in the tops' holes, white, as every printed part a user presses is), the hardware
 (tools/hardware.py's pieces, each model once), the breadboards (the KiCad repository's model), the enclosures' bases,
@@ -17,7 +17,7 @@ import json, math, os, shutil, subprocess, sys, tempfile
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import repos
 
-COLOURS = {'white': (0.94, 0.94, 0.93), 'black': (0.07, 0.07, 0.08), 'acrylic': (0.85, 0.9, 0.95), 'printed': (0.1, 0.1, 0.11),
+COLORS = {'white': (0.94, 0.94, 0.93), 'black': (0.07, 0.07, 0.08), 'acrylic': (0.85, 0.9, 0.95), 'printed': (0.1, 0.1, 0.11),
            'pressed': (0.92, 0.92, 0.90)}
 SIZE = (1200, 800)
 VIEWS = {'3-4': ['--side', 'top', '--rotate', '-58,0,-32', '--perspective'], 'Top': ['--side', 'top']}
@@ -48,15 +48,15 @@ def models(sc, work, cables_dir, cable_ids):
         stepfile.write(p, name, parts)
         out.append((p, (0, 0, 0), 0, opacity))
     plate_cols = sc.a['plate'].get('colours', ['white'] * sc.a['plate']['layers'])
-    one('plate', [(l, s, COLOURS[plate_cols[i]], None) for i, (l, s) in enumerate(sc.plate_layers())])
+    one('plate', [(l, s, COLORS[plate_cols[i]], None) for i, (l, s) in enumerate(sc.plate_layers())])
     tops = sc.tops()
     if tops:
-        one('tops', [(l, s, COLOURS['acrylic'], None) for l, s in tops], 0.35)
+        one('tops', [(l, s, COLORS['acrylic'], None) for l, s in tops], 0.35)
     adapters = sc.video_adapters()
-    one('printed parts', [(l, s, COLOURS['printed'], None) for l, s in sc.printed_parts() + sc.enclosure_bases() +
+    one('printed parts', [(l, s, COLORS['printed'], None) for l, s in sc.printed_parts() + sc.enclosure_bases() +
                           sc.cart_shells()] +
-        [(l, s, COLOURS['printed'], None) for l, s, *_ in adapters] +
-        [(l, s, COLOURS['pressed'], None) for l, s in sc.top_printed_parts()])
+        [(l, s, COLORS['printed'], None) for l, s, *_ in adapters] +
+        [(l, s, COLORS['pressed'], None) for l, s in sc.top_printed_parts()])
     for label, _, path, at, R in adapters:
         if abs(R[2][2] - 1) < 1e-9:                    # flat: KiCad's model offset and turn
             out.append((path, at, math.degrees(math.atan2(R[1][0], R[0][0])), None))
@@ -72,11 +72,11 @@ def models(sc, work, cables_dir, cable_ids):
     pieces = {}
     for p in sc.hardware:
         pieces.setdefault(p.name, []).append(_trsf(p.x, -p.y, p.z, p.angle, not p.up))
-    one('hardware', [(n, hardware._solid(hardware.piece(n)), hardware.DATA['colours'][hardware.piece(n).get('colour', 'nylon')], ts)
+    one('hardware', [(n, hardware._solid(hardware.piece(n)), hardware.DATA['colors'][hardware.piece(n).get('color', 'nylon')], ts)
                      for n, ts in pieces.items()])
     for bb in sc.breadboards:
         m = os.path.join(repos.repo_dir(bb['repo']), 'Models', bb['model'] + '.stpZ')
-        out.append((m, (bb['centre'][0], -bb['centre'][1], bb['z']), bb.get('angle', 0), None))
+        out.append((m, (bb['center'][0], -bb['center'][1], bb['z']), bb.get('angle', 0), None))
     for q in sc.boards:
         ft = q.flat_turn()
         if ft:

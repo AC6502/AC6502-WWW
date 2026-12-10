@@ -34,7 +34,7 @@ the part's measured height (a part under the board, down to its height below), t
 tools/scene.py. A stop of a whole board or a zone takes the board's or the zone's box, up to its tallest part. Every
 close-up is seen through the one lens tools/cameras.json's closeup shot gives, and from its one direction unless the
 stop's closeup gives its own (below), and framed on the corners of its stop's boxes by tools/assemble.py's frame, as
-the stills are framed on the build's, so each stop's parts fill the same share of their picture, centred, however far
+the stills are framed on the build's, so each stop's parts fill the same share of their picture, centered, however far
 they spread. tools/build.py closeups renders them
 with tools/render_blender.py into work/closeups/<BUILD>/, as <BUILD>-<stop>.png, the stop's title in lower case with
 hyphens for its name. A stop's close-up goes into the site when its picture is there, with its alt from tools/tours.json
@@ -62,7 +62,7 @@ is ready, and the variant is part of the close-up's camera: changing the option 
 The clear tops mirror the studio. Every close-up camera, rendered or not, is checked against tools/look.json's
 softboxes as they would be seen mirrored in a clear top (mirror_margin): rays through a grid across its whole frame,
 reflected off a horizontal plane, must all miss every softbox, as tools/assemble.py's studio_hdr draws it. A box seen
-mirrored veils the black board under the top grey. Each close-up's margin, the angle by which its view misses
+mirrored veils the black board under the top gray. Each close-up's margin, the angle by which its view misses
 the nearest softbox, is a note.
 
 Faults: a board, a reference or a zone the build doesn't have; a board label used twice and named without its place;
@@ -123,7 +123,7 @@ def boards(sc):
 
 
 def _refs(spec):
-    """A stop's references, 'SW1..SW67' spelt out."""
+    """A stop's references, 'SW1..SW67' spelled out."""
     out = []
     for r in spec:
         m = re.fullmatch(r'([A-Z]+)(\d+)\.\.([A-Z]+)(\d+)', r)
@@ -170,7 +170,7 @@ def _inside(p, box):
 
 def place(entry, bds, faults, where):
     """One entry of a stop: (its middle on the plan, [its boxes on the plan as 4 corners each], [its boxes in 3D as 8
-    corners each, in glTF's frame, metres]), the first two in the scene's frame (mm, x right, y to the back); None with
+    corners each, in glTF's frame, meters]), the first two in the scene's frame (mm, x right, y to the back); None with
     a fault when it names something the build hasn't."""
     name = entry['board']
     if name not in bds:
@@ -221,7 +221,7 @@ def camera(name):
 
 def projector(s):
     """scene (X, Y) mm -> the still's pixel (u, v): the orthographic top camera, glTF's frame (x right, z to the front,
-    metres) with the picture's right along x and its down along z (tools/assemble.py's cameras, up = -z)."""
+    meters) with the picture's right along x and its down along z (tools/assemble.py's cameras, up = -z)."""
     W, H = s['size']
     cx, cz = s['position'][0], s['position'][2]
     hx, hy = s['half']
@@ -437,7 +437,7 @@ def mirror_margin(cam, n=33):
     """How far a camera's view mirrored in a clear top stays from the studio's softboxes (tools/look.json): rays through
     an n by n grid across its frame, corners, edges and middle, reflected off a horizontal plane (the tops are flat),
     each against each softbox as tools/assemble.py's studio_hdr draws it, a rectangle on the plane that touches the sky
-    at the box's centre, its half size an angle each way from there. A ray's margin is the angle by which it misses the
+    at the box's center, its half size an angle each way from there. A ray's margin is the angle by which it misses the
     box, along the box's width or its height, whichever is more; negative inside it. The whole frame is sampled, not
     only its corners: the back box's lower edge, seen mirrored, bows into the middle of the frame's far edge before it
     reaches a corner. (the least margin in degrees, the softbox's name)."""
@@ -516,7 +516,7 @@ def closeups_due(name, shots):
 
 def _same_camera(a, b):
     """Whether a close-up was rendered through camera b: its place, aim, lens and size, and the variant of the build it
-    was rendered from (a card lifted, or its neighbours left out), which a camera alone doesn't show."""
+    was rendered from (a card lifted, or its neighbors left out), which a camera alone doesn't show."""
     return bool(a) and a['size'] == b['size'] and a['fov'] == b['fov'] and a.get('variant') == b.get('variant') and \
         max(abs(x - y) for k in ('position', 'target') for x, y in zip(a[k], b[k])) < 1e-6
 

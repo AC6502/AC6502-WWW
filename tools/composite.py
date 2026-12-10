@@ -7,7 +7,7 @@ alone on transparent, over its shadow, toned, as an RGBA PNG. Needs numpy and Pi
       table        the table lit alone, linear RGB, the same size as with_table
       The shadow is the light the machine takes off the table, 1 - with_table / table, blurred a little (a shadow has
       no fine detail, and the blur takes off the two renders' grain), as black at tools/look.json's ground
-      shadow_strength. The machine's colour is toned by tools/look.json's light tone (AgX, as three.js does it).
+      shadow_strength. The machine's color is toned by tools/look.json's light tone (AgX, as three.js does it).
 
   agx(c, exposure)   three.js's AgX: linear sRGB in, display sRGB out
   edge_fade(alpha)   the alpha faded to nothing over the frame's outer margin (tools/look.json's ground edge_fade, a
@@ -71,10 +71,10 @@ def still(machine, with_table, table, path):
     if shade.shape != (H, W):
         shade = np.array(Image.fromarray(shade.astype(np.float32), 'F').resize((W, H), Image.BILINEAR), float)
     alpha = np.clip(machine[..., 3], 0, 1)
-    colour = agx(machine[..., :3] / np.maximum(alpha, 1e-6)[..., None], LOOK['light']['exposure'])
+    color = agx(machine[..., :3] / np.maximum(alpha, 1e-6)[..., None], LOOK['light']['exposure'])
     # the machine over its shadow (black, alpha shade), then straight alpha out
     out_a = edge_fade(alpha + shade * (1 - alpha))
-    out_c = colour * alpha[..., None] / np.maximum(out_a, 1e-6)[..., None]
+    out_c = color * alpha[..., None] / np.maximum(out_a, 1e-6)[..., None]
     img = np.dstack([out_c, out_a])
     Image.fromarray((np.clip(img, 0, 1) * 255 + 0.5).astype(np.uint8), 'RGBA').save(path)
 

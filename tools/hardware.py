@@ -20,7 +20,7 @@ put them, its countersink, its nut's place, its foot's place, with its frame pla
 A Piece's place is the plate's frame, as the plate's data has it: x to the right and y towards the front, from the
 plate's back-left corner, looking down; z up, from the plate's underside. up is whether the model's own z points up:
 a screw whose head is under the plate, pointing up, has up False. angle is its turn about its own z, in degrees
-anticlockwise looking down, done before it's turned over: a nut's, so its hex fits its part's trap.
+counterclockwise looking down, done before it's turned over: a nut's, so its hex fits its part's trap.
 """
 import collections, glob, json, math, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -96,7 +96,7 @@ def write_models(folder):
     out = []
     for p in DATA['pieces'].values():
         f = f"{p['model']}.step"
-        stepfile.write(os.path.join(folder, f), p['model'], [(p['model'], _solid(p), DATA['colours'][p.get('colour', 'nylon')], None)])
+        stepfile.write(os.path.join(folder, f), p['model'], [(p['model'], _solid(p), DATA['colors'][p.get('color', 'nylon')], None)])
         out.append(f)
     return out
 

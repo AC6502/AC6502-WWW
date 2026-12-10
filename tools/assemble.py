@@ -18,7 +18,7 @@ What goes in, each a named node under the build's root, placed as tools/scene.py
                     and silkscreen, over a copy of the board with the black-mask stackup the board images use
                     (the KiCad repositories' Tools/board-images/render.py); a board scene.json stacks on another (the
                     ACE SD Adapter Top on its Bottom) by STACKED below
-  Plate             the plate's layers, from its data (Tools/cad/plate.py), in their colours
+  Plate             the plate's layers, from its data (Tools/cad/plate.py), in their colors
   Tops              each board's clear acrylic top, from its data
   Printed parts     the Corners and the parts the plate's data outlines, the video adapter's holder, the parts a top's
                     data calls for in its holes and openings (tools/scene.py's top_printed: the Reset Buttons, and a
@@ -30,9 +30,9 @@ What goes in, each a named node under the build's root, placed as tools/scene.py
                     enclosure_hardware)
   Cables            the build's cables (tools/cables.py), as work/cables/ holds them
 
-glTF's frame is y up, in metres: the model's x is the plate's x (to the right), its y is up from the plate's underside,
+glTF's frame is y up, in meters: the model's x is the plate's x (to the right), its y is up from the plate's underside,
 and its z is towards the front. The table, where the feet stand, is the lowest point. Materials: a board's from KiCad,
-the rest from tools/look.json, which also says how KiCad's are made physical (its part models carry only a colour).
+the rest from tools/look.json, which also says how KiCad's are made physical (its part models carry only a color).
 """
 import gzip, hashlib, json, math, os, shutil, struct, subprocess, sys, tempfile
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -88,7 +88,7 @@ def _trsf(t):
 
 def gltf_matrix(T):
     """The node matrix that moves a part, written in glTF's frame from its own scene-frame coordinates (as every part's
-    GLB here is), to where T (scene frame, mm) puts it: glTF's column-major list of 16, metres."""
+    GLB here is), to where T (scene frame, mm) puts it: glTF's column-major list of 16, meters."""
     M = _mul(_mul(TO_GLTF, T), FROM_GLTF)
     for i in range(3):
         M[i][3] /= 1000.0
@@ -140,7 +140,7 @@ def solid_glb(shape, path, name, kind='flat'):
 
 
 def step_glb(step, path):
-    """A STEP model (or gzipped .stpZ), its names and colours kept, as a GLB in glTF's frame."""
+    """A STEP model (or gzipped .stpZ), its names and colors kept, as a GLB in glTF's frame."""
     from OCP.STEPCAFControl import STEPCAFControl_Reader
     from OCP.collections import Sequence_TDF_Label as TDF_LabelSequence
     from OCP.IFSelect import IFSelect_RetDone
@@ -232,7 +232,7 @@ def _accessor(j, binary, i):
 
 
 def _hsv(c):
-    """(hue in degrees, saturation, value) of a linear colour."""
+    """(hue in degrees, saturation, value) of a linear color."""
     r, g, b = c[:3]
     mx, mn = max(c[:3]), min(c[:3])
     d = mx - mn
@@ -404,7 +404,7 @@ class Model:
 def look_material(name):
     """A tools/look.json material as glTF's."""
     m = LOOK['materials'][name]
-    out = {'name': name, 'pbrMetallicRoughness': {'baseColorFactor': list(m['colour']) + [1.0],
+    out = {'name': name, 'pbrMetallicRoughness': {'baseColorFactor': list(m['color']) + [1.0],
                                                   'metallicFactor': m.get('metallic', 0.0),
                                                   'roughnessFactor': m['roughness']}}
     ext = {}
@@ -427,9 +427,9 @@ def model_material(m, users):
     pbr = m.get('pbrMetallicRoughness', {})
     c = list(pbr.get('baseColorFactor', [0.8, 0.8, 0.8, 1.0]))[:3]
 
-    def made(rule, colour=None, name=None):
+    def made(rule, color=None, name=None):
         return {'name': name or rule.get('name'), 'pbrMetallicRoughness': {
-            'baseColorFactor': list(colour or rule['colour']) + [1.0], 'metallicFactor': rule.get('metallic', 0.0),
+            'baseColorFactor': list(color or rule['color']) + [1.0], 'metallicFactor': rule.get('metallic', 0.0),
             'roughnessFactor': rule['roughness']}}
     if 'metallicFactor' in pbr:                         # one of KiCad's own layers
         r = pbr.get('roughnessFactor', 0.5)
@@ -444,7 +444,7 @@ def model_material(m, users):
     metal = K['metal']
     hexc = '#' + ''.join(f'{round(min(1, max(0, v)) ** (1 / 2.2) * 255):02X}' for v in c)
     gold = metal['gold_hue'][0] <= hue <= metal['gold_hue'][1] and sat >= metal['gold_saturation'] and val >= metal['gold_min']
-    if gold or (sat < metal['grey_saturation'] and metal['grey_min'] <= val <= metal['grey_max']) or \
+    if gold or (sat < metal['gray_saturation'] and metal['gray_min'] <= val <= metal['gray_max']) or \
             any(w in u for u in users for w in metal['names']):
         return made(metal, c, f'Metal {hexc}')
     return made(K['plastic'], c, f'Plastic {hexc}')
@@ -469,7 +469,7 @@ def studio_hdr(path):
     img = np.where(d[..., 1:2] >= 0, L['ambient'], L['ground']) * np.ones((H, W, 3))
     for b in L['softboxes']:
         az, al = math.radians(b['azimuth']), math.radians(b['elevation'])
-        # the box's centre and its two axes, in glTF's frame: azimuth 0 the front (+z), positive to the right (+x)
+        # the box's center and its two axes, in glTF's frame: azimuth 0 the front (+z), positive to the right (+x)
         c = np.array([math.cos(al) * math.sin(az), math.sin(al), math.cos(al) * math.cos(az)])
         right = np.array([math.cos(az), 0, -math.sin(az)])
         up = np.cross(c, right)
@@ -533,7 +533,7 @@ def hardware_levels(sc, tops):
         if pc.name not in spans:
             b = hardware._solid(hardware.piece(pc.name)).bounding_box()
             spans[pc.name] = (b.min.Z, b.max.Z)
-        if hardware.piece(pc.name).get('colour') == 'rubber':
+        if hardware.piece(pc.name).get('color') == 'rubber':
             return LEVELS['under']                          # a foot, under the plate
         lo, hi = spans[pc.name]
         a, b = (pc.z + lo, pc.z + hi) if pc.up else (pc.z - hi, pc.z - lo)
@@ -552,11 +552,11 @@ def hardware_levels(sc, tops):
     return level
 
 
-def explode(M, levelled, spread, decals):
+def explode(M, leveled, spread, decals):
     """The build taken apart: each layer of the stack (LEVELS) lifted so that its lowest point is spread mm above the
     highest point of every layer under it (the plate stays where it is, and what holds it from under it drops below
     it). Each node's box is measured as placed, so a layer clears whatever stands tallest under it: the keycaps
-    under a top, the screws' heads under the plate. levelled: [(node, level)]; decals on a level move with it."""
+    under a top, the screws' heads under the plate. leveled: [(node, level)]; decals on a level move with it."""
     import numpy as np
     j = M.j
 
@@ -575,7 +575,7 @@ def explode(M, levelled, spread, decals):
             lo, hi = min(lo, a), max(hi, b)
         return lo, hi
     ranges = {}
-    for node, level in levelled:
+    for node, level in leveled:
         a, b = span(node, np.eye(4))
         if a < b:
             r = ranges.setdefault(level, [1e9, -1e9])
@@ -590,7 +590,7 @@ def explode(M, levelled, spread, decals):
     for level in sorted((k for k in ranges if k < base), reverse=True):
         off[level] = floor - spread - ranges[level][1]
         floor = min(floor, ranges[level][0] + off[level])
-    for node, level in levelled:
+    for node, level in leveled:
         n = j['nodes'][node]
         m = n.setdefault('matrix', [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1])
         m[13] += off.get(level, 0.0) / 1000.0                  # glTF's y is up
@@ -603,7 +603,7 @@ def sticker(c, svg, folder):
     """A cart's label on its shell's front, inside the groove shells.py leaves round it: the solid (paper STICKER
     thick, its corners the label's), and its decal for tools/render_blender.py: the label's artwork, svg (with its
     bleed, as the labels' scripts write it), as a PNG in folder, and the corners of the artwork's box in Blender's
-    frame, which is the scene's in metres: origin its bottom left, u its width and v its height from there."""
+    frame, which is the scene's in meters: origin its bottom left, u its width and v its height from there."""
     import shells
     from build123d import Pos, Vertex, extrude
     g, q = c['g'], c['board']
@@ -649,13 +649,13 @@ def assemble(name, variant=None):
     only = set(v.get('only', []))
     # explode: the air in mm between the layers of the stack (LEVELS), each lifted clear of the one below it
     spread = float(v.get('explode', 0))
-    levelled = []                                   # (node, level): what explode() lifts
+    leveled = []                                   # (node, level): what explode() lifts
     kept = lambda what: not only or what in only
 
     def solid(group, label, s, mat, kind='flat', file=None, level=0):
         p = os.path.join(parts, (file or label) + '.glb')
         solid_glb(s, p, label, kind)
-        levelled.append((M.place(M.load(p, fixed(mat)), label, M.group(group), _mat()), level))
+        leveled.append((M.place(M.load(p, fixed(mat)), label, M.group(group), _mat()), level))
         log.append((group, label))
 
     # the boards, and any board stacked on one; a name used twice (the COB's two Backplanes) is told apart by its place,
@@ -674,7 +674,7 @@ def assemble(name, variant=None):
             label += f", {['left', 'right'][nth[q.label] - 1] if labels.count(q.label) == 2 else nth[q.label]}"
         if p not in loaded:
             loaded[p] = M.load(p, made)
-        levelled.append((M.place(loaded[p], label, M.group('Boards'), T), LEVELS['board']))
+        leveled.append((M.place(loaded[p], label, M.group('Boards'), T), LEVELS['board']))
         log.append(('Boards', label))
         if (q.repo, q.name) in STACKED:
             up, rev, gap = STACKED[(q.repo, q.name)]
@@ -683,7 +683,7 @@ def assemble(name, variant=None):
             # the lower's top face: its STEP frame's z 0 is its underside
             T2 = _mul(T, _mat(t=(0, 0, th + gap)))
             p = board_glb(q.repo, up, rev, parts)
-            levelled.append((M.place(M.load(p, made), f'{up} {rev}', M.group('Boards'), T2), LEVELS['board']))
+            leveled.append((M.place(M.load(p, made), f'{up} {rev}', M.group('Boards'), T2), LEVELS['board']))
             log.append(('Boards', f'{up} {rev}'))
 
     # the cart's sticker, its label's artwork, with what the renderer needs to lay it on (decals.json)
@@ -729,7 +729,7 @@ def assemble(name, variant=None):
         p = os.path.join(parts, model + '.glb')
         if _stale(p, path):
             step_glb(path, p)
-        levelled.append((M.place(M.load(p, made), model, M.group('Video adapters'), _mat(R, at)), LEVELS['board']))
+        leveled.append((M.place(M.load(p, made), model, M.group('Video adapters'), _mat(R, at)), LEVELS['board']))
         log.append(('Video adapters', model))
     for label, s in sc.top_printed_parts():                # pressed by the user, so white (tools/look.json)
         # each stands on its switch with its flange under the top, so it goes in before the top: with the spacers
@@ -755,12 +755,12 @@ def assemble(name, variant=None):
             if kind not in handles:
                 p = os.path.join(parts, spec['model'] + '.glb')
                 solid_glb(hardware._solid(spec), p, spec['model'], 'small')
-                mat = 'Rubber, black' if spec.get('colour') == 'rubber' else 'Nylon, black'
+                mat = 'Rubber, black' if spec.get('color') == 'rubber' else 'Nylon, black'
                 handles[kind] = M.load(p, fixed(mat))
             g = M.node(f'{kind} ({len(pieces)})', hw)
             for i, pc in enumerate(pieces, 1):
                 T = _mul(_mat(t=(pc.x, -pc.y, pc.z)), _mul(FLIP_X if not pc.up else _mat(), _rz(pc.angle)))
-                levelled.append((M.place(handles[kind], f'{kind} {i}: {pc.why}', g, T), level_of(pc)))
+                leveled.append((M.place(handles[kind], f'{kind} {i}: {pc.why}', g, T), level_of(pc)))
             log.append((group, f'{kind} x {len(pieces)}'))
 
     # the cables
@@ -774,17 +774,17 @@ def assemble(name, variant=None):
         p = os.path.join(parts, c['id'] + '.glb')
         if _stale(p, src):
             step_glb(src, p)
-        levelled.append((M.place(M.load(p, made), c['id'], M.group('Cables'), _mat()), LEVELS['board']))
+        leveled.append((M.place(M.load(p, made), c['id'], M.group('Cables'), _mat()), LEVELS['board']))
         log.append(('Cables', c['id']))
 
     if spread:
-        explode(M, levelled, spread, decals)
+        explode(M, leveled, spread, decals)
     # an exploded build stands on its lowest piece, what holds the plate from under it
     return _finish(M, name, folder, variant, log, decals, None if spread else sc.z_table / 1000.0)
 
 
 def _finish(M, name, folder, variant, log, decals, table):
-    """The GLB written, with its cameras (on the table at table, metres, or at the model's lowest point), its decals
+    """The GLB written, with its cameras (on the table at table, meters, or at the model's lowest point), its decals
     for the renderer when it has any, and its sources.json."""
     out = os.path.join(folder, f'{name}.glb')
     M.write(out)
@@ -854,7 +854,7 @@ def variant_slug(variant):
 
 
 def variant_glb(name, variant):
-    """A variant of the build for one close-up (a card lifted, or its neighbours left out: tools/tours.py), kept in
+    """A variant of the build for one close-up (a card lifted, or its neighbors left out: tools/tours.py), kept in
     work/assembly/<name>/variants/<slug>/ so it is made once: made again only when it's missing, older than the build's
     own GLB, when what the tools and data it's made from say has changed (MADE_FROM, by made_from's fingerprint: a
     note, a comment or a file's date isn't a change), or made from other commits of the KiCad repositories. Its path."""
@@ -891,14 +891,14 @@ def variant_glb(name, variant):
 # the cameras
 
 def bounds(path):
-    """The model's box in glTF's frame, metres: (lo, hi), from each mesh's box moved by its node."""
+    """The model's box in glTF's frame, meters: (lo, hi), from each mesh's box moved by its node."""
     import numpy as np
     pts = corner_points(path)
     return pts.min(0), pts.max(0)
 
 
 def corner_points(path):
-    """The corners of every mesh's own box, moved by its node, in glTF's frame, metres: an outline of the model that
+    """The corners of every mesh's own box, moved by its node, in glTF's frame, meters: an outline of the model that
     follows its parts, where the corners of its one box can lie far out in the air round it."""
     import numpy as np
     j, _ = read_glb(path)
@@ -937,9 +937,9 @@ def corner_points(path):
 
 
 def frame(corners, s):
-    """A perspective shot of tools/cameras.json framed on points (glTF's frame, metres): the camera looks from the shot's
+    """A perspective shot of tools/cameras.json framed on points (glTF's frame, meters): the camera looks from the shot's
     direction and moves in and across until the points, seen from there, fill the shot's share of the frame along its
-    tighter side, centred. Its position, target and up, and its vertical field of view in degrees."""
+    tighter side, centered. Its position, target and up, and its vertical field of view in degrees."""
     import numpy as np
     corners = np.asarray(corners, float)
     lo, hi = corners.min(0), corners.max(0)
@@ -949,7 +949,7 @@ def frame(corners, s):
     ty = math.tan(math.radians(s['fov']) / 2) * s['fill']
     tx = ty * W / H
     target, D = (lo + hi) / 2, np.linalg.norm(hi - lo) * 2
-    for _ in range(60):                       # move in and across until the points fill the frame, centred
+    for _ in range(60):                       # move in and across until the points fill the frame, centered
         pos = target + d * D
         f = (target - pos) / np.linalg.norm(target - pos)
         r = np.cross(f, [0, 1, 0])
@@ -967,7 +967,7 @@ def frame(corners, s):
 
 
 def cameras(path, table=None, tight=False):
-    """tools/cameras.json's shots framed on the model: each a camera in glTF's frame (metres), its position, target and
+    """tools/cameras.json's shots framed on the model: each a camera in glTF's frame (meters), its position, target and
     up; a perspective camera's vertical field of view in degrees, or an orthographic one's half width and height. A
     perspective camera is framed on the corners of the model's box (frame above); an orthographic one looks straight
     down on the box's plan, filling the shot's share of the frame the same way. A shot framed on something smaller than
@@ -979,7 +979,7 @@ def cameras(path, table=None, tight=False):
     corners = np.array([[x, y, z] for x in (lo[0], hi[0]) for y in (lo[1], hi[1]) for z in (lo[2], hi[2])])
     if tight:                                  # a variant's picture: framed on its parts' own boxes (corner_points)
         corners = corner_points(path)
-    centre = (lo + hi) / 2
+    center = (lo + hi) / 2
     out = {'table': float(lo[1] if table is None else table), 'bounds': [lo.tolist(), hi.tolist()], 'shots': {}}
     for name, s in CAMERAS['shots'].items():
         if name.startswith('_') or s.get('on'):
@@ -992,7 +992,7 @@ def cameras(path, table=None, tight=False):
             hx, hz = (hi[0] - lo[0]) / 2, (hi[2] - lo[2]) / 2
             h = max(hz / s['fill'], hx / s['fill'] / aspect)
             out['shots'][name] = {'size': [W, H], 'camera': 'orthographic',
-                                  'position': [centre[0], hi[1] + 1.0, centre[2]], 'target': [centre[0], lo[1], centre[2]],
+                                  'position': [center[0], hi[1] + 1.0, center[2]], 'target': [center[0], lo[1], center[2]],
                                   'up': [0, 0, -1], 'half': [h * aspect, h]}
     return out
 
