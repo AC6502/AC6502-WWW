@@ -2,6 +2,7 @@
   "_about": "One build. Every line here is shown on the page; an empty value hides what uses it (no Tindie listing, no emulator, no carts). Pictures: an entry with a `file` is a WebP in public/img made by `npm run images`; one without shows its `placeholder` text in a striped box, and a `placeholder` on an entry with a `file` is shown under the picture to mark it as a stand-in. The `photo` is the build's three-quarter render (made from work/stills/ by `npm run images`) until the owner's photo replaces it: `npm run photo -- cob <picture>` does that in one step. A program whose `params` is null is listed but can't be loaded yet, and its `unavailable` line says so. The tour isn't here: it is tools/tours.json, which tools/build.py tours places on the build's top render and writes into data/generated/tours.json.",
   "id": "cob",
   "name": "COB",
+  "fullName": "Computer On a Backplane",
   "line": "A computer built from cards, one for each job.",
   "blurb": "See how a computer really works by building it one card at a time. Pull a card and find out what it did, swap in another, or design your own card for the bus.",
   "links": {

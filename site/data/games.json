@@ -12,7 +12,7 @@
     {
       "name": "Banked Demo",
       "kind": "Demo",
-      "line": "Eight full-screen pictures, one per bank of a Flash Cart: banking, shown.",
+      "line": "Eight full-screen pictures, one in each bank of a Flash Cart, to show cartridge banking at work.",
       "software": "banked-demo",
       "link": { "label": "Source", "url": "https://github.com/acwright/6502-ASM/tree/main/BankedDemo" },
       "art": { "file": "games/banked-demo", "widths": [480, 960], "width": 960, "height": 480, "alt": "The Banked Demo cart label: its eight pictures, banks 0 to 7, beside the title, and its symbols, TMS or VDP, with JOY or KEY and SER if fitted" }
@@ -20,10 +20,10 @@
     {
       "name": "VDP Tiles",
       "kind": "Demo",
-      "line": "A screen of tiles scrolling diagonally while one palette colour cycles.",
+      "line": "A screen of tiles scrolling diagonally while one palette color cycles.",
       "software": "vdp-tiles",
       "link": { "label": "Source", "url": "https://github.com/acwright/6502-ASM/tree/main/VdpTiles" },
-      "art": { "file": "games/vdp-tiles", "widths": [640, 1280], "width": 1280, "height": 960, "alt": "VDP Tiles running: a screen of brightly coloured tiles in diagonal bands" }
+      "art": { "file": "games/vdp-tiles", "widths": [640, 1280], "width": 1280, "height": 960, "alt": "VDP Tiles running: a screen of brightly colored tiles in diagonal bands" }
     },
     {
       "name": "Your game",

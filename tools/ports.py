@@ -229,15 +229,23 @@ def diagram(name):
         for i, p in enumerate(group):
             t = pos[i]
             lane = lanes.get(i, edge + out * OUTSIDE / 2)
-            for b, a in zip(p['boxes'], p['at_edge']):
+            # where each line meets the tile: one port's line its middle; a port of several sockets one line each,
+            # straight from a socket under the tile, else at the tile's nearer side, so the lines never join
+            ends = [t] * len(p['boxes'])
+            if len(p['boxes']) > 1:
+                reach = TILE / 2 - 4
+                ends = [min(max(a, t - reach), t + reach) for a in p['at_edge']]
+            for b, a, e in zip(p['boxes'], p['at_edge'], ends):
                 start = {'back': b[1], 'front': b[3], 'left': b[0], 'right': b[2]}[side]
                 lo, hi = (b[0], b[2]) if across else (b[1], b[3])
-                if len(p['boxes']) == 1 and lo + 1 <= t <= hi - 1:
-                    a = t                               # the tile is over its port: the line leaves it straight
-                if across:
-                    d = f'M{n(a)} {n(start)}V{n(lane)}H{n(t)}V{n(near)}'
+                if lo + 1 <= e <= hi - 1:
+                    a = e                               # the tile is over its socket: the line leaves it straight
+                if abs(a - e) < 0.01:
+                    d = f'M{n(a)} {n(start)}V{n(near)}' if across else f'M{n(start)} {n(a)}H{n(near)}'
+                elif across:
+                    d = f'M{n(a)} {n(start)}V{n(lane)}H{n(e)}V{n(near)}'
                 else:
-                    d = f'M{n(start)} {n(a)}H{n(lane)}V{n(t)}H{n(near)}'
+                    d = f'M{n(start)} {n(a)}H{n(lane)}V{n(e)}H{n(near)}'
                 lines.append(f'<path d="{d}" fill="none" stroke="{INK}" stroke-width="0.8" stroke-linejoin="round"/>')
             # the tile, and its name beyond it
             if across:

@@ -135,7 +135,7 @@ The photos are taken the same way, so the five look like one set:
 - **5:4, at least 2000 px wide** (2000 × 1600, as the KIM's first photo was).
   The script notes a picture that is smaller or another shape, and makes it
   anyway.
-- **The build centred, with similar margins** on every side.
+- **The build centered, with similar margins** on every side.
 
 The page shows each photo whole, in a 5:4 frame on black: a long build such as
 the COB has black above and below it, which runs into the frame's own with no
@@ -228,7 +228,7 @@ workflow sets one.
 
 Headings, buttons and the menu are set in Bebas Neue, and paragraphs in Inter.
 Both are served from this site, never from a font service. Bebas Neue is
-`public/fonts/BebasNeue-Regular.woff2`, with its licence beside it in
+`public/fonts/BebasNeue-Regular.woff2`, with its license beside it in
 `public/fonts/OFL.txt`; it is the same file the KiCad repositories' logo
 generator uses. Inter comes from the `@fontsource/inter` package, which Nuxt
 copies into the build.

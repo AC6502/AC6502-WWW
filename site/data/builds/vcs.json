@@ -2,6 +2,7 @@
   "_about": "One build. Every line here is shown on the page; an empty value hides what uses it (no Tindie listing, no emulator, no carts). Pictures: an entry with a `file` is a WebP in public/img made by `npm run images`; one without shows its `placeholder` text in a striped box, and a `placeholder` on an entry with a `file` is shown under the picture to mark it as a stand-in. The `photo` is the build's three-quarter render (made from work/stills/ by `npm run images`) until the owner's photo replaces it: `npm run photo -- vcs <picture>` does that in one step. A program whose `params` is null is listed but can't be loaded yet, and its `unavailable` line says so. The tour isn't here: it is tools/tours.json, which tools/build.py tours places on the build's top render and writes into data/generated/tours.json.",
   "id": "vcs",
   "name": "VCS",
+  "fullName": "Video Computer System",
   "line": "Plug in a cartridge, pick up a joystick.",
   "blurb": "A games machine you build yourself. Plug in a cartridge, hand a joystick to a friend, and play on a TV or monitor. Then write your own game and put it on a cart.",
   "links": {

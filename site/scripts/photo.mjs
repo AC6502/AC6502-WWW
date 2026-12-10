@@ -2,12 +2,12 @@
 // build's `photo` entry at them, in one step, so each photo can go in on its
 // own day.
 //
-//   npm run photo -- <build> <picture> [--background <colour>]
+//   npm run photo -- <build> <picture> [--background <color>]
 //
 //   <build>    ace, cob, dev, kim or vcs: data/builds/<build>.json
 //   <picture>  the original, a JPEG or PNG: 5:4, at least 2000 px wide (see
 //              the README's *The build photos*)
-//   --background <colour>
+//   --background <color>
 //              fills a transparent picture's background, as `npm run images`
 //              does; a photo has none, so it is rarely needed
 //
@@ -31,7 +31,7 @@ const background = at >= 0 ? args.splice(at, 2)[1] : null
 const [build, input] = args
 const builds = (await readdir(join(DATA, 'builds'))).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5))
 if (!build || !input || (at >= 0 && !background) || !builds.includes(build)) {
-  console.error(`Usage: npm run photo -- <${builds.join('|')}> <picture> [--background <colour>]`)
+  console.error(`Usage: npm run photo -- <${builds.join('|')}> <picture> [--background <color>]`)
   process.exit(1)
 }
 

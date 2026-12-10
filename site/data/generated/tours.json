@@ -30,7 +30,7 @@
    },
    {
     "title": "Video",
-    "text": "The video chip drives a VGA monitor: a colour text screen, and graphics with sprites and scrolling layers for games. Programs written for the TMS9918A, the graphics chip of the ColecoVision and the MSX, run on it too.",
+    "text": "The video chip drives a VGA monitor: a color text screen, and graphics with sprites and scrolling layers for games. Programs written for the TMS9918A, the graphics chip of the ColecoVision and the MSX, run on it too.",
     "x": 43.8,
     "y": 32.5,
     "closeup": {
@@ -105,33 +105,33 @@
      ],
      "width": 1200,
      "height": 900,
-     "alt": "Close-up of the left end of the keyboard: white keys from Q, A and Z, beside dark grey Tab, Caps Lock, Shift, Ctrl, Menu and Alt keys"
+     "alt": "Close-up of the left end of the keyboard: white keys from Q, A and Z, beside dark gray Tab, Caps Lock, Shift, Ctrl, Menu and Alt keys"
     }
    }
   ],
   "_sources": {
    "6502-ACE": {
-    "commit": "b8757c4976889b3ad95f61228432c6fdbf737bcb",
+    "commit": "d4325354c4539d37be227f6f5c5ad6c7d6c7a373",
     "changed": false
    },
    "6502-COB": {
-    "commit": "7b1292216e217b87ddf7c768e435f19c08771bcb",
+    "commit": "8263dcb6ada6add3b14954a443b58d47a66fe96a",
     "changed": false
    },
    "6502-DEV": {
-    "commit": "3b3851ac168fb06acb823de6fcdfe2a6b3e75f3b",
+    "commit": "f48ee0fd03ed8703aed879bb963acef59c4bd3f4",
     "changed": false
    },
    "6502-KIM": {
-    "commit": "9a28da2aaa5ff5c9a0e6213b7fd9acde167444a1",
+    "commit": "0e5f07689567788be97f131b3717bc812706234a",
     "changed": false
    },
    "6502-VCS": {
-    "commit": "af194ae896a1eed8a18d7ea2d1fbe349821844e2",
+    "commit": "634dfe3b27a405e9a07dd66d182757adc9a857af",
     "changed": false
    },
    "6502-WWW": {
-    "commit": "4eccebd102ca97407ef8c15f3be38537d013cc22",
+    "commit": "8ab017bc9e1f5f23c8874a834c3ae183e995b5ba",
     "changed": true
    }
   }
@@ -225,7 +225,7 @@
      ],
      "width": 1200,
      "height": 900,
-     "alt": "Close-up of the left end of the keyboard in its case: white keys from Q, A and Z, beside dark grey Tab, Caps Lock, Shift, Ctrl, Menu and Alt keys, with the plug of its cable and two port headers behind them"
+     "alt": "Close-up of the left end of the keyboard in its case: white keys from Q, A and Z, beside dark gray Tab, Caps Lock, Shift, Ctrl, Menu and Alt keys, with the plug of its cable and two port headers behind them"
     }
    },
    {
@@ -247,27 +247,27 @@
   ],
   "_sources": {
    "6502-ACE": {
-    "commit": "b8757c4976889b3ad95f61228432c6fdbf737bcb",
+    "commit": "d4325354c4539d37be227f6f5c5ad6c7d6c7a373",
     "changed": false
    },
    "6502-COB": {
-    "commit": "7b1292216e217b87ddf7c768e435f19c08771bcb",
+    "commit": "8263dcb6ada6add3b14954a443b58d47a66fe96a",
     "changed": false
    },
    "6502-DEV": {
-    "commit": "3b3851ac168fb06acb823de6fcdfe2a6b3e75f3b",
+    "commit": "f48ee0fd03ed8703aed879bb963acef59c4bd3f4",
     "changed": false
    },
    "6502-KIM": {
-    "commit": "9a28da2aaa5ff5c9a0e6213b7fd9acde167444a1",
+    "commit": "0e5f07689567788be97f131b3717bc812706234a",
     "changed": false
    },
    "6502-VCS": {
-    "commit": "af194ae896a1eed8a18d7ea2d1fbe349821844e2",
+    "commit": "634dfe3b27a405e9a07dd66d182757adc9a857af",
     "changed": false
    },
    "6502-WWW": {
-    "commit": "4eccebd102ca97407ef8c15f3be38537d013cc22",
+    "commit": "8ab017bc9e1f5f23c8874a834c3ae183e995b5ba",
     "changed": true
    }
   }
@@ -313,7 +313,7 @@
      ],
      "width": 1200,
      "height": 900,
-     "alt": "Close-up of four white buttons in a row along the front edge of the board, labelled Reset, Clock, Step and Run/Stop, each standing on a small switch and rising through the clear top, with the USB-C socket at the end of the row"
+     "alt": "Close-up of four white buttons in a row along the front edge of the board, labeled Reset, Clock, Step and Run/Stop, each standing on a small switch and rising through the clear top, with the USB-C socket at the end of the row"
     }
    },
    {
@@ -367,27 +367,27 @@
   ],
   "_sources": {
    "6502-ACE": {
-    "commit": "b8757c4976889b3ad95f61228432c6fdbf737bcb",
+    "commit": "d4325354c4539d37be227f6f5c5ad6c7d6c7a373",
     "changed": false
    },
    "6502-COB": {
-    "commit": "7b1292216e217b87ddf7c768e435f19c08771bcb",
+    "commit": "8263dcb6ada6add3b14954a443b58d47a66fe96a",
     "changed": false
    },
    "6502-DEV": {
-    "commit": "3b3851ac168fb06acb823de6fcdfe2a6b3e75f3b",
+    "commit": "f48ee0fd03ed8703aed879bb963acef59c4bd3f4",
     "changed": false
    },
    "6502-KIM": {
-    "commit": "9a28da2aaa5ff5c9a0e6213b7fd9acde167444a1",
+    "commit": "0e5f07689567788be97f131b3717bc812706234a",
     "changed": false
    },
    "6502-VCS": {
-    "commit": "af194ae896a1eed8a18d7ea2d1fbe349821844e2",
+    "commit": "634dfe3b27a405e9a07dd66d182757adc9a857af",
     "changed": false
    },
    "6502-WWW": {
-    "commit": "4eccebd102ca97407ef8c15f3be38537d013cc22",
+    "commit": "8ab017bc9e1f5f23c8874a834c3ae183e995b5ba",
     "changed": true
    }
   }
@@ -433,7 +433,7 @@
      ],
      "width": 1200,
      "height": 900,
-     "alt": "Close-up of the keypad: white keys 0 to 9 and A to F, dark grey ESC, INS, DEL, PGUP, PGDN and arrow keys, the display beyond it and the breadboards at the left"
+     "alt": "Close-up of the keypad: white keys 0 to 9 and A to F, dark gray ESC, INS, DEL, PGUP, PGDN and arrow keys, the display beyond it and the breadboards at the left"
     }
    },
    {
@@ -497,33 +497,33 @@
      ],
      "width": 1200,
      "height": 900,
-     "alt": "Close-up of the left edge of the board: the bus header, its pins labelled from GND and A0 to VCC, and the cartridge slot beside it, with the power switch and socket behind them, the processor at the right and the end of the breadboards in front"
+     "alt": "Close-up of the left edge of the board: the bus header, its pins labeled from GND and A0 to VCC, and the cartridge slot beside it, with the power switch and socket behind them, the processor at the right and the end of the breadboards in front"
     }
    }
   ],
   "_sources": {
    "6502-ACE": {
-    "commit": "b8757c4976889b3ad95f61228432c6fdbf737bcb",
+    "commit": "d4325354c4539d37be227f6f5c5ad6c7d6c7a373",
     "changed": false
    },
    "6502-COB": {
-    "commit": "7b1292216e217b87ddf7c768e435f19c08771bcb",
+    "commit": "8263dcb6ada6add3b14954a443b58d47a66fe96a",
     "changed": false
    },
    "6502-DEV": {
-    "commit": "3b3851ac168fb06acb823de6fcdfe2a6b3e75f3b",
+    "commit": "f48ee0fd03ed8703aed879bb963acef59c4bd3f4",
     "changed": false
    },
    "6502-KIM": {
-    "commit": "9a28da2aaa5ff5c9a0e6213b7fd9acde167444a1",
+    "commit": "0e5f07689567788be97f131b3717bc812706234a",
     "changed": false
    },
    "6502-VCS": {
-    "commit": "af194ae896a1eed8a18d7ea2d1fbe349821844e2",
+    "commit": "634dfe3b27a405e9a07dd66d182757adc9a857af",
     "changed": false
    },
    "6502-WWW": {
-    "commit": "4eccebd102ca97407ef8c15f3be38537d013cc22",
+    "commit": "8ab017bc9e1f5f23c8874a834c3ae183e995b5ba",
     "changed": true
    }
   }
@@ -569,7 +569,7 @@
      ],
      "width": 1200,
      "height": 900,
-     "alt": "Close-up of a cartridge in a plain dark grey shell, standing in its slot in the middle of the board, with the ROM in its green lever socket at the left, and the video module, marked PICO9918, and the blue VGA socket at the right"
+     "alt": "Close-up of a cartridge in a plain dark gray shell, standing in its slot in the middle of the board, with the ROM in its green lever socket at the left, and the video module, marked PICO9918, and the blue VGA socket at the right"
     }
    },
    {
@@ -639,27 +639,27 @@
   ],
   "_sources": {
    "6502-ACE": {
-    "commit": "b8757c4976889b3ad95f61228432c6fdbf737bcb",
+    "commit": "d4325354c4539d37be227f6f5c5ad6c7d6c7a373",
     "changed": false
    },
    "6502-COB": {
-    "commit": "7b1292216e217b87ddf7c768e435f19c08771bcb",
+    "commit": "8263dcb6ada6add3b14954a443b58d47a66fe96a",
     "changed": false
    },
    "6502-DEV": {
-    "commit": "3b3851ac168fb06acb823de6fcdfe2a6b3e75f3b",
+    "commit": "f48ee0fd03ed8703aed879bb963acef59c4bd3f4",
     "changed": false
    },
    "6502-KIM": {
-    "commit": "9a28da2aaa5ff5c9a0e6213b7fd9acde167444a1",
+    "commit": "0e5f07689567788be97f131b3717bc812706234a",
     "changed": false
    },
    "6502-VCS": {
-    "commit": "af194ae896a1eed8a18d7ea2d1fbe349821844e2",
+    "commit": "634dfe3b27a405e9a07dd66d182757adc9a857af",
     "changed": false
    },
    "6502-WWW": {
-    "commit": "4eccebd102ca97407ef8c15f3be38537d013cc22",
+    "commit": "8ab017bc9e1f5f23c8874a834c3ae183e995b5ba",
     "changed": true
    }
   }

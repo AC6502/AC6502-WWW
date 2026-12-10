@@ -39,6 +39,8 @@ export interface SoftwareChoice {
 export interface Build {
   id: string
   name: string
+  /** What the name stands for, as the docs' data/systems.json gives it. */
+  fullName: string
   line: string
   blurb: string
   links: { repo: string; docs: string; buildGuide: string; boardFiles: string; tindie: string }

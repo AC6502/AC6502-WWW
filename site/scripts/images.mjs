@@ -1,7 +1,7 @@
 // Makes the web copies of one picture: WebP files at the widths the page asks
 // for, and the data entry that shows them.
 //
-//   npm run images -- <picture> <name> [widths] [--background <colour>]
+//   npm run images -- <picture> <name> [widths] [--background <color>]
 //
 //   <picture>  the original: a JPEG, PNG or anything else sharp reads
 //   <name>     where the copies go, under public/img/, without a width or an
@@ -9,8 +9,8 @@
 //              and public/img/photos/ace-1280.webp
 //   [widths]   comma-separated pixel widths, largest last (default 640,1280).
 //              A width larger than the original is skipped, never enlarged.
-//   --background <colour>
-//              fills a transparent picture's background with this colour,
+//   --background <color>
+//              fills a transparent picture's background with this color,
 //              such as #0a0a0a, for one that is only ever shown on it: the
 //              tour's renders (tools/build.py tours) are made this way.
 //
@@ -24,7 +24,7 @@ const at = args.indexOf('--background')
 const background = at >= 0 ? args.splice(at, 2)[1] : null
 const [input, name, list = '640,1280'] = args
 if (!input || !name || (at >= 0 && !background)) {
-  console.error('Usage: npm run images -- <picture> <name> [widths] [--background <colour>]')
+  console.error('Usage: npm run images -- <picture> <name> [widths] [--background <color>]')
   process.exit(1)
 }
 

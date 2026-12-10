@@ -100,6 +100,11 @@ def boards(sc):
     another (assemble.STACKED), over it on the same holes."""
     import assemble, scene
     out, labels, nth = {}, [q.label for q in sc.boards], {}
+    # a switch with a printed part on it, through the top: the part's top, up from the board's top face, mm
+    for p in sc.top_printed()[0]:
+        q = p['top_at'][0]
+        top = p['solid'].bounding_box().max.Z - q.z_top
+        q.pressed = dict(getattr(q, 'pressed', {}), **{r: max(top, getattr(q, 'pressed', {}).get(r, 0.0)) for r in p['refs']})
     for q in sc.boards:
         name = q.label
         if labels.count(q.label) > 1:
@@ -144,10 +149,13 @@ def _part_box(p):
 
 def _heights(q, parts):
     """(lowest, highest) on a board, up from its top face, mm: its underside, up to its tallest part on top and down to
-    its tallest part underneath (side B). A board read from its PCB file has no heights, so only its thickness counts."""
+    its tallest part underneath (side B). A switch pressed through the top by a printed part reaches the printed part's
+    top (boards' pressed), so a close-up of the switch shows what a finger presses. A board read from its PCB file has
+    no heights, so only its thickness counts."""
     lo, hi = -q.thickness, 0.0
+    pressed = getattr(q, 'pressed', {})
     for p in parts:
-        h = p.get('height') or 0.0
+        h = max(p.get('height') or 0.0, pressed.get(p.get('ref'), 0.0) if p.get('side') != 'B' else 0.0)
         if p.get('side') == 'B':
             lo = min(lo, -q.thickness - h)
         else:

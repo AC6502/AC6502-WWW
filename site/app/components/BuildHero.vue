@@ -1,8 +1,20 @@
 <script setup lang="ts">
 import type { Build } from '~/utils/types'
 
-defineProps<{ build: Build }>()
+const props = defineProps<{ build: Build }>()
 const { page } = useContent()
+
+// The full name in pieces, each word that gives the name its next letter starting with that letter on its own, so it
+// can stand a little taller: All-in-one Computer Experience is A, C and E of ACE ('a' in Computer On a Backplane isn't).
+const fullName = computed(() => {
+  const letters = props.build.name.toUpperCase().split('')
+  let next = 0
+  return props.build.fullName.split(' ').map((word, i) => {
+    const lead = next < letters.length && word[0]?.toUpperCase() === letters[next]
+    if (lead) next++
+    return { space: i > 0 ? ' ' : '', lead: lead ? word[0] : '', rest: lead ? word.slice(1) : word }
+  })
+})
 </script>
 
 <template>
@@ -10,6 +22,9 @@ const { page } = useContent()
     <div class="mx-auto flex max-w-[1280px] flex-wrap items-center gap-12">
     <div class="min-w-0 flex-[1_1_380px]">
       <h2 class="display text-[clamp(80px,11vw,168px)]">{{ build.name }}</h2>
+      <p class="display mt-1 text-[clamp(24px,2.6vw,34px)] text-neutral-600" :aria-label="build.fullName">
+        <template v-for="(w, i) in fullName" :key="i">{{ w.space }}<span v-if="w.lead" class="text-[1.25em] leading-none text-neutral-800">{{ w.lead }}</span>{{ w.rest }}</template>
+      </p>
       <p class="mt-3 text-2xl leading-[1.3] font-medium">{{ build.line }}</p>
       <p class="mt-4 text-neutral-700">{{ build.blurb }}</p>
       <div class="mt-7 flex flex-wrap gap-3">
