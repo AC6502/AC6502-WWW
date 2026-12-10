@@ -41,16 +41,22 @@
       }
     ],
     "diagram": {
-      "file": "",
-      "alt": "What plugs into the KIM",
-      "placeholder": "Line drawing from data: the machine in the middle, joined to its keyboard, joystick, monitor and power"
+      "file": "ports/kim.svg",
+      "width": 554,
+      "height": 599,
+      "alt": "What plugs into the KIM: a computer as its terminal on the serial port, and 5 V power"
     }
   },
   "assembly": {
     "image": {
-      "file": "",
-      "alt": "The KIM taken apart: plate, boards, top and printed parts",
-      "placeholder": "Exploded render: plate, boards, top and printed parts pulled apart. Later, a sequence that follows the scroll."
+      "file": "assembly/kim-exploded",
+      "widths": [
+        760,
+        1520
+      ],
+      "width": 1520,
+      "height": 1140,
+      "alt": "The KIM taken apart, each layer lifted straight up: the screws and feet under the plate, the plate, the standoffs, the KIM Board with its breadboards, keypad and display, the spacers and the Reset Button, the clear top, and the screws above it"
     }
   },
   "emulation": {

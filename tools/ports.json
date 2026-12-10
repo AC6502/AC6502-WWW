@@ -1,0 +1,265 @@
+{
+ "_about": "What plugs into each build, for the Ports section's diagrams (tools/ports.py): each port's name, the icon on its tile (tools/ports.py's icon: screen, speaker, joystick, key, serial port, computer, power, network), and where it is: a board (tools/scene.json's label) and the reference of its connector, or a video adapter by name. A port with two connectors (left and right audio) joins both to one tile. side puts a tile by an edge other than the nearest; end, in mm, fills only that much of the part at the side its line leaves from (the Teensy's USB socket, at its end).",
+ "builds": {
+  "ACE": {
+   "alt": "What plugs into the ACE: a VGA monitor, a PS/2 keyboard, two joysticks, powered speakers and 5 V power, each joined to its port on the back edge of the board",
+   "ports": [
+    {
+     "name": "5 V power",
+     "icon": "power",
+     "at": [
+      {
+       "board": "ACE Board",
+       "ref": "J16"
+      }
+     ]
+    },
+    {
+     "name": "VGA monitor",
+     "icon": "screen",
+     "at": [
+      {
+       "adapter": "VGA Adapter"
+      }
+     ]
+    },
+    {
+     "name": "PS/2 keyboard",
+     "icon": "key",
+     "at": [
+      {
+       "board": "ACE Board",
+       "ref": "J13"
+      }
+     ]
+    },
+    {
+     "name": "Speakers",
+     "icon": "speaker",
+     "at": [
+      {
+       "board": "ACE Board",
+       "ref": "J14"
+      },
+      {
+       "board": "ACE Board",
+       "ref": "J11"
+      }
+     ]
+    },
+    {
+     "name": "Joystick",
+     "icon": "joystick",
+     "at": [
+      {
+       "board": "ACE Board",
+       "ref": "J6"
+      }
+     ]
+    },
+    {
+     "name": "Joystick",
+     "icon": "joystick",
+     "at": [
+      {
+       "board": "ACE Board",
+       "ref": "J8"
+      }
+     ]
+    }
+   ]
+  },
+  "COB": {
+   "alt": "What plugs into the COB: 5 V power on the Clock Card, a TV or monitor on the Video Card's composite jack, powered speakers on the Sound Card, and two joysticks on the back of the keyboard's case",
+   "ports": [
+    {
+     "name": "5 V power",
+     "icon": "power",
+     "at": [
+      {
+       "board": "Clock Card",
+       "ref": "J2"
+      }
+     ]
+    },
+    {
+     "name": "TV or monitor",
+     "icon": "screen",
+     "at": [
+      {
+       "board": "Video Card",
+       "ref": "J4"
+      }
+     ]
+    },
+    {
+     "name": "Speakers",
+     "icon": "speaker",
+     "at": [
+      {
+       "board": "Sound Card",
+       "ref": "J3"
+      },
+      {
+       "board": "Sound Card",
+       "ref": "J4"
+      }
+     ]
+    },
+    {
+     "name": "Joystick",
+     "icon": "joystick",
+     "at": [
+      {
+       "board": "Keyboard Helper",
+       "ref": "J1"
+      }
+     ]
+    },
+    {
+     "name": "Joystick",
+     "icon": "joystick",
+     "at": [
+      {
+       "board": "Keyboard Helper",
+       "ref": "J2"
+      }
+     ]
+    }
+   ]
+  },
+  "DEV": {
+   "alt": "What plugs into the DEV: a computer on the Teensy's USB port for power and serial, a network cable, a USB keyboard or controller, a VGA monitor on the VGA Card and powered speakers on the Sound Card",
+   "ports": [
+    {
+     "name": "USB power and serial",
+     "icon": "computer",
+     "side": "back",
+     "at": [
+      {
+       "board": "DEV Board",
+       "ref": "U4"
+      }
+     ],
+     "end": 7.0
+    },
+    {
+     "name": "Network",
+     "icon": "network",
+     "at": [
+      {
+       "board": "DEV Board",
+       "ref": "J8"
+      }
+     ]
+    },
+    {
+     "name": "Keyboard or controller",
+     "icon": "key",
+     "at": [
+      {
+       "board": "DEV Board",
+       "ref": "J6"
+      }
+     ]
+    },
+    {
+     "name": "VGA monitor",
+     "icon": "screen",
+     "at": [
+      {
+       "adapter": "Card VGA Adapter"
+      }
+     ]
+    },
+    {
+     "name": "Speakers",
+     "icon": "speaker",
+     "at": [
+      {
+       "board": "Sound Card",
+       "ref": "J3"
+      },
+      {
+       "board": "Sound Card",
+       "ref": "J4"
+      }
+     ]
+    }
+   ]
+  },
+  "KIM": {
+   "alt": "What plugs into the KIM: a computer as its terminal on the serial port, and 5 V power",
+   "ports": [
+    {
+     "name": "Serial terminal",
+     "icon": "computer",
+     "at": [
+      {
+       "board": "KIM Board",
+       "ref": "J2"
+      }
+     ]
+    },
+    {
+     "name": "5 V power",
+     "icon": "power",
+     "at": [
+      {
+       "board": "KIM Board",
+       "ref": "J7"
+      }
+     ]
+    }
+   ]
+  },
+  "VCS": {
+   "alt": "What plugs into the VCS: a cartridge in its slot, a VGA monitor, powered speakers and 5 V power",
+   "ports": [
+    {
+     "name": "5 V power",
+     "icon": "power",
+     "at": [
+      {
+       "board": "VCS Board",
+       "ref": "J8"
+      }
+     ]
+    },
+    {
+     "name": "Cartridge",
+     "icon": "cartridge",
+     "at": [
+      {
+       "board": "VCS Board",
+       "ref": "J9"
+      }
+     ]
+    },
+    {
+     "name": "VGA monitor",
+     "icon": "screen",
+     "at": [
+      {
+       "adapter": "VGA Adapter"
+      }
+     ]
+    },
+    {
+     "name": "Speakers",
+     "icon": "speaker",
+     "at": [
+      {
+       "board": "VCS Board",
+       "ref": "J4"
+      },
+      {
+       "board": "VCS Board",
+       "ref": "J5"
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

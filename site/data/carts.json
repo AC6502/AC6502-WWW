@@ -4,17 +4,17 @@
     {
       "name": "ROM Cart",
       "line": "One 32 KB chip: for a finished game.",
-      "image": { "file": "placeholder/rom-cart", "widths": [450, 900], "width": 900, "height": 600, "alt": "The ROM Cart board", "placeholder": "" }
+      "image": { "file": "carts/rom-cart", "widths": [450, 900], "width": 900, "height": 600, "alt": "The ROM Cart board", "placeholder": "" }
     },
     {
       "name": "Flash Cart",
       "line": "Up to 1 MB in banks, and rewritten in seconds: for the game you're still writing.",
-      "image": { "file": "placeholder/flash-cart", "widths": [450, 900], "width": 900, "height": 600, "alt": "The Flash Cart board", "placeholder": "" }
+      "image": { "file": "carts/flash-cart", "widths": [450, 900], "width": 900, "height": 600, "alt": "The Flash Cart board", "placeholder": "" }
     },
     {
       "name": "Cart Shell",
       "line": "Print it, label it, put it on the shelf.",
-      "image": { "file": "", "alt": "A cartridge in its printed shell", "placeholder": "Render: a cart in its printed shell, with its label" }
+      "image": { "file": "carts/cart-shell", "widths": [450, 900], "width": 900, "height": 600, "alt": "A ROM Cart in its printed Cart Shell, standing on its edge, with the Wizards Lab label in the groove on its front" }
     }
   ]
 }

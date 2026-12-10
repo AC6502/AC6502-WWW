@@ -16,7 +16,7 @@ const { page } = useContent()
         <p class="mt-2 text-base text-neutral-700">{{ port.text }}</p>
       </li>
     </ul>
-    <PicturePlaceholder :picture="build.ports.diagram" box-class="mt-6 h-[260px]" img-class="mt-6 block h-auto w-full" sizes="(min-width: 1360px) 1280px, 90vw" />
+    <PicturePlaceholder :picture="build.ports.diagram" box-class="mt-6 h-[260px]" img-class="mx-auto mt-10 block h-auto max-w-full" />
     </div>
   </section>
 </template>

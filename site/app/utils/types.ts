@@ -2,7 +2,8 @@
 
 /** A picture. With no `file` it is drawn as a striped box with `placeholder` written on it. */
 export interface Picture {
-  /** Under public/img/, without the width or extension: "photos/ace" for photos/ace-1280.webp. */
+  /** Under public/img/, without the width or extension: "photos/ace" for photos/ace-1280.webp; or an SVG drawing with
+   * its extension, "ports/ace.svg", served as it is. */
   file: string
   /** The widths written by `npm run images`, smallest first. */
   widths?: number[]

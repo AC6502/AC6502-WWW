@@ -34,6 +34,14 @@
                                work/closeups/ has it, with its web copies beside them; with --preview, each still with its
                                points drawn on it, a contact sheet, and a sheet of each build's close-ups, into DIR. Exit 1
                                on any fault, writing nothing.
+  build.py pictures [NAME ...] [--builds B,...] [--samples N] [--out DIR]
+                               the landing page's pictures made from a variant of a build (tools/cameras.json's
+                               pictures: exploded, each build taken apart; cart, the cart in its shell), each through
+                               its shot, into work/stills/<BUILD>/ as <BUILD>-<NAME>.png, or DIR; 512 samples unless
+                               --samples says otherwise
+  build.py ports [BUILD ...]    the Ports section's diagrams (tools/ports.py): each build in plan from the boards' data,
+                               joined to what plugs into it (tools/ports.json), into site/public/img/ports/<build>.svg,
+                               and its entry in site/data/builds/<build>.json
   build.py list                what there is to build
 
 Every folder it writes gets a sources.json: what it made and the commit of each KiCad repository it was made from.
@@ -168,6 +176,44 @@ def closeups(names, samples, every=False, option=None, only=None, out=None):
     return ok
 
 
+def pictures(names, builds=None, samples=512, out=None):
+    """tools/cameras.json's pictures (all of them, or those named): each build's variant (tools/assemble.py's
+    variant_glb, made once and kept) rendered through the picture's shot, framed on the variant, into
+    work/stills/<BUILD>/<BUILD>-<NAME>.png, or out/<BUILD>/ for a trial."""
+    import subprocess, assemble
+    spec = assemble.CAMERAS['pictures']
+    for name in names or [k for k in spec if not k.startswith('_')]:
+        if name not in spec:
+            raise SystemExit(f"No picture {name!r}: {', '.join(k for k in spec if not k.startswith('_'))}")
+        p = spec[name]
+        for b in builds or p['builds']:
+            t = time.time()
+            glb = assemble.variant_glb(b, p['variant'])
+            cams = os.path.join(os.path.dirname(glb), 'cameras.json')
+            # framed again every time, from the variant as it is, so a changed tools/cameras.json shot reaches it
+            table = json.load(open(cams))['table']
+            with open(cams, 'w') as f:
+                json.dump(assemble.cameras(glb, table, tight=True), f, indent=1)
+            folder = os.path.join(out, b) if out else os.path.join(repos.WORK, 'stills', b)
+            r = subprocess.run([repos.BLENDER, '-b', '--python-exit-code', '1', '-P',
+                                os.path.join(os.path.dirname(os.path.abspath(__file__)), 'render_blender.py'), '--', b,
+                                '--cameras', cams, '--shots', p['shot'], '--out', folder, '--name', f'{b}-{name}',
+                                '--samples', str(samples), '--glb', glb], capture_output=True, text=True)
+            for line in r.stdout.splitlines():
+                if line.startswith(('imported in', 'decal ', f"{p['shot']}: ")):
+                    print(f'  {line}')
+            if r.returncode:
+                print(r.stdout[-3000:], r.stderr[-3000:])
+                raise SystemExit(f'{b} {name}: Blender failed')
+            png = os.path.join(folder, f"{b}-{name}-{p['shot']}.png")
+            final = os.path.join(folder, f'{b}-{name}.png')
+            os.replace(png, final)
+            if not out:
+                repos.record(folder, [f'{b}-{name}.png', f'{b}-{name}-cameras.json', f'{b}-{name}-times.json'])
+            print(f'{b} {name}: {final} ({time.time() - t:.0f} s)')
+    return True
+
+
 def check(what):
     bad = 0
     if what in (None, 'hardware'):
@@ -265,6 +311,20 @@ def main(args):
         for f in faults:
             print('FAULT', f)
         return not faults
+    elif cmd == 'ports':
+        import ports
+        for name in rest or list(ports.SPEC['builds']):
+            path, vb = ports.diagram(name)
+            entry = ports.site_entry(name, vb)
+            print(f'{name}: {path} ({vb[2]:.0f} x {vb[3]:.0f} mm), {entry}')
+    elif cmd == 'pictures':
+        opts = {}
+        for flag in ('--samples', '--out', '--builds'):
+            if flag in rest:
+                i = rest.index(flag)
+                opts[flag], rest = rest[i + 1], rest[:i] + rest[i + 2:]
+        return pictures(rest, opts['--builds'].split(',') if '--builds' in opts else None,
+                        int(opts.get('--samples', 512)), opts.get('--out'))
     elif cmd == 'check':
         return check(rest[0] if rest else None)
     else:

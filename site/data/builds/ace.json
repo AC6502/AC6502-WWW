@@ -41,16 +41,22 @@
       }
     ],
     "diagram": {
-      "file": "",
-      "alt": "What plugs into the ACE",
-      "placeholder": "Line drawing from data: the machine in the middle, joined to its keyboard, joystick, monitor and power"
+      "file": "ports/ace.svg",
+      "width": 657,
+      "height": 657,
+      "alt": "What plugs into the ACE: a VGA monitor, a PS/2 keyboard, two joysticks, powered speakers and 5 V power, each joined to its port on the back edge of the board"
     }
   },
   "assembly": {
     "image": {
-      "file": "",
-      "alt": "The ACE taken apart: plate, boards, top and printed parts",
-      "placeholder": "Exploded render: plate, boards, top and printed parts pulled apart. Later, a sequence that follows the scroll."
+      "file": "assembly/ace-exploded",
+      "widths": [
+        760,
+        1520
+      ],
+      "width": 1520,
+      "height": 1140,
+      "alt": "The ACE taken apart, each layer lifted straight up: the screws and feet that hold the plate from under it, the plate and its Corners, the standoffs, the ACE Board with its SD adapter and video adapter, the spacers and the Reset Button, the clear top, and the screws above it"
     }
   },
   "emulation": {

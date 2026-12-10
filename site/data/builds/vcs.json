@@ -41,16 +41,22 @@
       }
     ],
     "diagram": {
-      "file": "",
-      "alt": "What plugs into the VCS",
-      "placeholder": "Line drawing from data: the machine in the middle, joined to its keyboard, joystick, monitor and power"
+      "file": "ports/vcs.svg",
+      "width": 558,
+      "height": 588,
+      "alt": "What plugs into the VCS: a cartridge in its slot, a VGA monitor, powered speakers and 5 V power"
     }
   },
   "assembly": {
     "image": {
-      "file": "",
-      "alt": "The VCS taken apart: plate, boards, top and printed parts",
-      "placeholder": "Exploded render: plate, boards, top and printed parts pulled apart. Later, a sequence that follows the scroll."
+      "file": "assembly/vcs-exploded",
+      "widths": [
+        760,
+        1520
+      ],
+      "width": 1520,
+      "height": 1140,
+      "alt": "The VCS taken apart, each layer lifted straight up: the screws and feet under the plate, the plate and the joysticks' cases, the standoffs, the VCS Board with its cartridge and the two joystick boards, the spacers, the Reset Button and the joysticks' buttons and D-pads, the clear tops, and the screws above them"
     }
   },
   "emulation": {

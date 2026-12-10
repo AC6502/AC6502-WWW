@@ -41,16 +41,22 @@
       }
     ],
     "diagram": {
-      "file": "",
-      "alt": "What plugs into the COB",
-      "placeholder": "Line drawing from data: the machine in the middle, joined to its keyboard, joystick, monitor and power"
+      "file": "ports/cob.svg",
+      "width": 774,
+      "height": 741,
+      "alt": "What plugs into the COB: 5 V power on the Clock Card, a TV or monitor on the Video Card's composite jack, powered speakers on the Sound Card, and two joysticks on the back of the keyboard's case"
     }
   },
   "assembly": {
     "image": {
-      "file": "",
-      "alt": "The COB taken apart: plate, boards, top and printed parts",
-      "placeholder": "Exploded render: plate, boards, top and printed parts pulled apart. Later, a sequence that follows the scroll."
+      "file": "assembly/cob-exploded",
+      "widths": [
+        760,
+        1520
+      ],
+      "width": 1520,
+      "height": 1140,
+      "alt": "The COB taken apart, each layer lifted straight up: the screws and feet under the plate, the plate and the keyboard's case beside it, the standoffs, the backplanes with their cards and the keyboard, the spacers, the clear tops, and the screws above them"
     }
   },
   "emulation": {

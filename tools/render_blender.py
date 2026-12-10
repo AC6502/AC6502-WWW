@@ -11,7 +11,8 @@ lights it with work/assembly/studio.hdr (tools/look.json's softboxes), frames ea
 work/assembly/BUILD/cameras.json, and renders on the Mac's GPU (Metal) with film transparency and a shadow catcher at
 the table, so a still is the machine and its shadow on transparent. Each still
 is OUT/<name>-<shot>.png (RGBA), OUT the scratch folder it's given or work/renders/BUILD, with OUT/<name>-cameras.json,
-the cameras it was rendered with. No .blend file is kept: this script is the scene.
+the cameras it was rendered with. No .blend file is kept: this script is the scene. A decals.json beside the GLB (a
+variant with a cart's sticker: tools/assemble.py) lays each image on its object (decals).
 
 --cameras FILE reads the shots from another file of the same form instead: the tour's close-ups
 (work/closeups/BUILD/cameras.json, which tools/build.py closeups writes and then renders with this script). --fade no
@@ -228,12 +229,50 @@ def thin_acrylic(mat, volume_kept=False, frost=None, edges=None):
         nt.links.new(nt.nodes[volume.node.name].outputs[0], out.inputs['Volume'])
 
 
+def decals(glb):
+    """Each decal of decals.json beside the GLB (tools/assemble.py's sticker: a cart's label) laid on its object: the
+    image projected flat onto the object's meshes through the box decals.json gives (its origin, u and v, in Blender's
+    frame, metres), over a paper finish (tools/look.json's Label paper)."""
+    path = os.path.join(os.path.dirname(glb), 'decals.json')
+    if not os.path.exists(path):
+        return
+    paper = LOOK['materials']['Label paper']
+    for d in json.load(open(path)):
+        o, u, v = Vector(d['origin']), Vector(d['u']), Vector(d['v'])
+        mat = bpy.data.materials.new(f"Decal: {os.path.basename(d['image'])}")
+        mat.use_nodes = True
+        nt = mat.node_tree
+        bsdf = nt.nodes['Principled BSDF']
+        bsdf.inputs['Roughness'].default_value = paper['roughness']
+        tex = nt.nodes.new('ShaderNodeTexImage')
+        tex.image = bpy.data.images.load(d['image'])
+        tex.interpolation = 'Cubic'
+        nt.links.new(tex.outputs['Color'], bsdf.inputs['Base Color'])
+        hits = [ob for ob in bpy.data.objects if ob.name.split('.')[0] == d['object']]
+        meshes = [m for ob in hits for m in [ob, *ob.children_recursive] if m.type == 'MESH']
+        if not meshes:
+            raise SystemExit(f"decals.json: no mesh for {d['object']!r}")
+        for ob in meshes:
+            me = ob.data
+            uv = me.uv_layers.new(name='Decal')
+            W = ob.matrix_world
+            for loop in me.loops:
+                p = W @ me.vertices[loop.vertex_index].co - o
+                uv.data[loop.index].uv = (p.dot(u) / u.length_squared, p.dot(v) / v.length_squared)
+            me.materials.clear()
+            me.materials.append(mat)
+            for poly in me.polygons:
+                poly.material_index = 0
+        print(f"decal {os.path.basename(d['image'])} on {d['object']} ({len(meshes)} meshes)")
+
+
 def setup(o):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     sc = bpy.context.scene
     t = time.time()
     bpy.ops.import_scene.gltf(filepath=o['glb'])
     print(f'imported in {time.time() - t:.1f} s')
+    decals(o['glb'])
     if o['acrylic'] == 'thin':
         for mat in bpy.data.materials:
             if mat.name.startswith('Acrylic, clear'):

@@ -5,8 +5,13 @@ made from. Needs build123d (repos.use_venv) and KiCad 10.
                     work/assembly/<name>/cameras.json, tools/cameras.json's shots framed on it, and the table's height;
                     work/assembly/studio.hdr, the light tools/look.json describes, which every renderer uses
   variant_glb(name, variant)
-                    a variant of the build for one tour close-up (a card lifted out of its slot, or the cards beside
-                    it left out), kept in work/assembly/<name>/variants/ and made again only when it's out of date
+                    a variant of the build for one picture, kept in work/assembly/<name>/variants/ and made again only
+                    when it's out of date: for a tour close-up, a card lifted out of its slot or the cards beside it
+                    left out (lift, leave_out); for tools/cameras.json's pictures, the build taken apart (explode: the
+                    air in mm between its layers, LEVELS, each lifted clear of the one below), or only some boards
+                    (only: their labels, with a cart's shell) with a cart's label on its shell (sticker: the label's
+                    SVG, which the renderer lays on from the variant's decals.json). Its cameras are framed on its
+                    parts' own boxes
 
 What goes in, each a named node under the build's root, placed as tools/scene.py places it:
   Boards            each board, as KiCad exports it (kicad-cli pcb export glb), with its parts' models, pads, solder mask
@@ -497,6 +502,125 @@ def _write_hdr(path, img):
 # ---------------------------------------------------------------------------------------------------------------------
 # the build
 
+# the layers of the stack an exploded build (a variant's explode) lifts apart, in the order they're put together: the
+# feet and what holds the plate from under it, the plate (with its Corners, and an enclosure's base), the standoffs on
+# it, the boards (with what stands on them: a cart and its shell, a video adapter, the cables), the spacers under the
+# tops and the printed parts on the switches (a Reset Button, a joystick's Buttons and D-pad: each flange sits under
+# its top, so they go in before it: owner, 2026-12-09), the tops, and the screws' heads above them
+LEVELS = {'under': -1, 'plate': 0, 'standoffs': 1, 'board': 2, 'spacers': 3, 'top': 4, 'above': 5}
+# a cart's sticker: the label's paper, mm
+STICKER = 0.12
+
+
+def hardware_levels(sc, tops):
+    """level(piece): the layer of the stack a piece of hardware is in (LEVELS), from where it is between the floor
+    under it (the plate's top face, or an enclosure base's floor) and the top over it: under the floor or through it
+    from below, over the top or through it from above, or between them, nearer the floor (a standoff under a board)
+    or nearer the top (a spacer under it)."""
+    import hardware
+    box = lambda b: (b.min.X, b.min.Y, b.max.X, b.max.Y)
+    inside = lambda bx, x, y: bx[0] - 0.5 <= x <= bx[2] + 0.5 and bx[1] - 0.5 <= y <= bx[3] + 0.5
+    pl = [s.bounding_box() for _, s in sc.plate_layers()]
+    floors = [((min(b.min.X for b in pl), min(b.min.Y for b in pl), max(b.max.X for b in pl), max(b.max.Y for b in pl)),
+               max(b.max.Z for b in pl))]
+    for _, s in sc.enclosure_bases():
+        b = s.bounding_box()
+        floors.append((box(b), b.min.Z + 2.0))        # the base's floor, about 2 mm thick: only where a piece is
+    covers = [(box(b), b.min.Z, b.max.Z) for b in (s.bounding_box() for _, s in tops)]
+    spans = {}
+
+    def level(pc):
+        if pc.name not in spans:
+            b = hardware._solid(hardware.piece(pc.name)).bounding_box()
+            spans[pc.name] = (b.min.Z, b.max.Z)
+        if hardware.piece(pc.name).get('colour') == 'rubber':
+            return LEVELS['under']                          # a foot, under the plate
+        lo, hi = spans[pc.name]
+        a, b = (pc.z + lo, pc.z + hi) if pc.up else (pc.z - hi, pc.z - lo)
+        c, x, y = (a + b) / 2, pc.x, -pc.y
+        under = [f for bx, f in floors if inside(bx, x, y) and f <= b + 0.05]
+        floor = max(under) if under else -1e9
+        over = sorted((t0, t1) for bx, t0, t1 in covers if inside(bx, x, y) and t1 > floor)
+        if b <= floor + 0.05 or c < floor:
+            return LEVELS['under']
+        if over:
+            t0, t1 = over[0]
+            if a >= t1 - 0.05 or c > t0:
+                return LEVELS['above']
+            return LEVELS['standoffs'] if c - floor < t0 - c else LEVELS['spacers']
+        return LEVELS['standoffs']
+    return level
+
+
+def explode(M, levelled, spread, decals):
+    """The build taken apart: each layer of the stack (LEVELS) lifted so that its lowest point is spread mm above the
+    highest point of every layer under it (the plate stays where it is, and what holds it from under it drops below
+    it). Each node's box is measured as placed, so a layer clears whatever stands tallest under it: the keycaps
+    under a top, the screws' heads under the plate. levelled: [(node, level)]; decals on a level move with it."""
+    import numpy as np
+    j = M.j
+
+    def span(i, P):
+        n = j['nodes'][i]
+        A = P @ (np.array(n['matrix']).reshape(4, 4).T if 'matrix' in n else np.eye(4))
+        lo, hi = 1e9, -1e9
+        if 'mesh' in n:
+            for p in j['meshes'][n['mesh']]['primitives']:
+                a = j['accessors'][p['attributes']['POSITION']]
+                c = np.array([[x, y, z, 1] for x in (a['min'][0], a['max'][0]) for y in (a['min'][1], a['max'][1])
+                              for z in (a['min'][2], a['max'][2])]) @ A.T
+                lo, hi = min(lo, c[:, 1].min()), max(hi, c[:, 1].max())
+        for c in n.get('children', []):
+            a, b = span(c, A)
+            lo, hi = min(lo, a), max(hi, b)
+        return lo, hi
+    ranges = {}
+    for node, level in levelled:
+        a, b = span(node, np.eye(4))
+        if a < b:
+            r = ranges.setdefault(level, [1e9, -1e9])
+            r[0], r[1] = min(r[0], a * 1000), max(r[1], b * 1000)
+    base = LEVELS['plate']
+    off = {base: 0.0}
+    top = ranges[base][1]
+    for level in sorted(k for k in ranges if k > base):
+        off[level] = top + spread - ranges[level][0]
+        top = max(top, ranges[level][1] + off[level])
+    floor = ranges[base][0]
+    for level in sorted((k for k in ranges if k < base), reverse=True):
+        off[level] = floor - spread - ranges[level][1]
+        floor = min(floor, ranges[level][0] + off[level])
+    for node, level in levelled:
+        n = j['nodes'][node]
+        m = n.setdefault('matrix', [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1])
+        m[13] += off.get(level, 0.0) / 1000.0                  # glTF's y is up
+    for d in decals:
+        d['origin'][2] += off.get(d.get('level', base), 0.0) / 1000.0  # Blender's z is up
+    return off
+
+
+def sticker(c, svg, folder):
+    """A cart's label on its shell's front, inside the groove shells.py leaves round it: the solid (paper STICKER
+    thick, its corners the label's), and its decal for tools/render_blender.py: the label's artwork, svg (with its
+    bleed, as the labels' scripts write it), as a PNG in folder, and the corners of the artwork's box in Blender's
+    frame, which is the scene's in metres: origin its bottom left, u its width and v its height from there."""
+    import shells
+    from build123d import Pos, Vertex, extrude
+    g, q = c['g'], c['board']
+    lb = g['spec']['label']
+    x0, y0 = q.data['edge_box'][:2]
+    L, T, bl = g['label'], g['T'], lb['bleed']
+    frame = Pos(x0, -y0, -g['b2'])
+    s = q.place(frame * Pos(0, 0, T) * extrude(shells._rr(*L, lb['radius']), amount=STICKER))
+    # shells.py's frame has y up from the card's top edge, so the label's top is at -L[1]
+    at = lambda x, y: [v / 1000.0 for v in q.place(frame * Pos(x, y, T + STICKER) * Vertex()).center()]
+    o, u, v = at(L[0] - bl, -L[3] - bl), at(L[2] + bl, -L[3] - bl), at(L[0] - bl, -L[1] + bl)
+    png = os.path.join(folder, os.path.splitext(os.path.basename(svg))[0] + '.png')
+    px = round((L[2] - L[0] + 2 * bl) * 40)                     # 40 pixels a mm, about 1000 dpi
+    subprocess.run(['rsvg-convert', '-w', str(px), '-o', png, svg], check=True)
+    return s, {'image': png, 'origin': o, 'u': [b - a for a, b in zip(o, u)], 'v': [b - a for a, b in zip(o, v)]}
+
+
 def _corner_name(X, Y, W):
     return 'Corner, ' + ('back' if Y == 0 else 'front') + (' left' if X == 0 else ' right')
 
@@ -520,11 +644,18 @@ def assemble(name, variant=None):
     fixed = lambda n: (lambda m, users: look[n])
     made = lambda m, users: M.material(model_material(m, users))
     log = []
+    v = variant or {}
+    # only: the boards (scene.json's labels) the picture keeps, with a cart's shell and sticker; nothing else is placed
+    only = set(v.get('only', []))
+    # explode: the air in mm between the layers of the stack (LEVELS), each lifted clear of the one below it
+    spread = float(v.get('explode', 0))
+    levelled = []                                   # (node, level): what explode() lifts
+    kept = lambda what: not only or what in only
 
-    def solid(group, label, s, mat, kind='flat', file=None):
+    def solid(group, label, s, mat, kind='flat', file=None, level=0):
         p = os.path.join(parts, (file or label) + '.glb')
         solid_glb(s, p, label, kind)
-        M.place(M.load(p, fixed(mat)), label, M.group(group), _mat())
+        levelled.append((M.place(M.load(p, fixed(mat)), label, M.group(group), _mat()), level))
         log.append((group, label))
 
     # the boards, and any board stacked on one; a name used twice (the COB's two Backplanes) is told apart by its place,
@@ -533,6 +664,8 @@ def assemble(name, variant=None):
     nth = {}
     loaded = {}
     for q in sc.boards:
+        if not kept(q.label):
+            continue
         T = _trsf(q.trsf())
         p = board_glb(q.repo, q.name, q.rev, parts)
         label = f'{q.label} {q.rev}'
@@ -541,7 +674,7 @@ def assemble(name, variant=None):
             label += f", {['left', 'right'][nth[q.label] - 1] if labels.count(q.label) == 2 else nth[q.label]}"
         if p not in loaded:
             loaded[p] = M.load(p, made)
-        M.place(loaded[p], label, M.group('Boards'), T)
+        levelled.append((M.place(loaded[p], label, M.group('Boards'), T), LEVELS['board']))
         log.append(('Boards', label))
         if (q.repo, q.name) in STACKED:
             up, rev, gap = STACKED[(q.repo, q.name)]
@@ -550,15 +683,27 @@ def assemble(name, variant=None):
             # the lower's top face: its STEP frame's z 0 is its underside
             T2 = _mul(T, _mat(t=(0, 0, th + gap)))
             p = board_glb(q.repo, up, rev, parts)
-            M.place(M.load(p, made), f'{up} {rev}', M.group('Boards'), T2)
+            levelled.append((M.place(M.load(p, made), f'{up} {rev}', M.group('Boards'), T2), LEVELS['board']))
             log.append(('Boards', f'{up} {rev}'))
+
+    # the cart's sticker, its label's artwork, with what the renderer needs to lay it on (decals.json)
+    decals = []
+    for c in sc.carts:
+        if v.get('sticker') and kept(c['board'].label):
+            s, d = sticker(c, os.path.expanduser(v['sticker']), folder)
+            solid('Printed parts', 'Cart label', s, 'Label paper', 'small', level=LEVELS['board'])
+            decals.append(dict(d, object='Cart label', level=LEVELS['board']))
+    if only:
+        for label, s in sc.cart_shells(only):
+            solid('Printed parts', label, s, 'Printed, black', 'small', level=LEVELS['board'])
+        return _finish(M, name, folder, variant, log, decals, None)
 
     # the plate, the tops, the printed parts
     cols = sc.a['plate'].get('colours', ['white'] * sc.a['plate']['layers'])
     n = len(cols)
     for i, (label, s) in enumerate(sc.plate_layers()):
         where = ' (bottom)' if i == 0 else ' (top)' if i == n - 1 else ''
-        solid('Plate', f'Plate layer {i + 1}, {cols[i]}{where}', s, f'Acrylic, {cols[i]}')
+        solid('Plate', f'Plate layer {i + 1}, {cols[i]}{where}', s, f'Acrylic, {cols[i]}', level=LEVELS['plate'])
     tops = sc.tops()
     names = [label[0].upper() + label[1:] for label, _ in tops]
     seen = {}
@@ -566,7 +711,7 @@ def assemble(name, variant=None):
         if names.count(top) > 1:                   # the COB's two Backplanes' tops, from the left
             seen[top] = seen.get(top, 0) + 1
             top += f", {['left', 'right'][seen[top] - 1] if names.count(top) == 2 else seen[top]}"
-        solid('Tops', top, s, 'Acrylic, clear')
+        solid('Tops', top, s, 'Acrylic, clear', level=LEVELS['top'])
     W, H = sc.W, sc.H
     corners = [(0, -H), (W, -H), (0, 0), (W, 0)]
     k = 0
@@ -574,24 +719,26 @@ def assemble(name, variant=None):
         if label == 'a Corner':
             X, Y = corners[k]
             k += 1
-            solid('Printed parts', _corner_name(X, Y, W), s, 'Printed, black', 'small')
+            solid('Printed parts', _corner_name(X, Y, W), s, 'Printed, black', 'small', level=LEVELS['plate'])
         else:
-            solid('Printed parts', label, s, 'Printed, black', 'small')
+            solid('Printed parts', label, s, 'Printed, black', 'small', level=LEVELS['plate'])
     for label, hold, path, at, R in sc.video_adapters():
         board, holder = label.split(': the ')
-        solid('Printed parts', f'{holder} holder', hold, 'Printed, black', 'small')
+        solid('Printed parts', f'{holder} holder', hold, 'Printed, black', 'small', level=LEVELS['board'])
         model = os.path.splitext(os.path.basename(path))[0]
         p = os.path.join(parts, model + '.glb')
         if _stale(p, path):
             step_glb(path, p)
-        M.place(M.load(p, made), model, M.group('Video adapters'), _mat(R, at))
+        levelled.append((M.place(M.load(p, made), model, M.group('Video adapters'), _mat(R, at)), LEVELS['board']))
         log.append(('Video adapters', model))
     for label, s in sc.top_printed_parts():                # pressed by the user, so white (tools/look.json)
-        solid('Printed parts', label, s, 'Printed, white', 'small')
+        # each stands on its switch with its flange under the top, so it goes in before the top: with the spacers
+        solid('Printed parts', label, s, 'Printed, white', 'small', level=LEVELS['spacers'])
     for label, s in sc.enclosure_bases():
-        solid('Printed parts', label[0].upper() + label[1:], s, 'Printed, black', 'small')
+        solid('Printed parts', label[0].upper() + label[1:], s, 'Printed, black', 'small', level=LEVELS['plate'])
     for label, s in sc.cart_shells():
-        solid('Printed parts', label, s, 'Printed, black', 'small')
+        solid('Printed parts', label, s, 'Printed, black', 'small', level=LEVELS['board'])
+    level_of = hardware_levels(sc, tops) if spread else (lambda pc: 0)
 
     # the hardware: one mesh a kind, placed at every piece; the plate's, which its mounting drawing counts, apart from
     # what holds each enclosure together, which its base's drawing counts
@@ -613,7 +760,7 @@ def assemble(name, variant=None):
             g = M.node(f'{kind} ({len(pieces)})', hw)
             for i, pc in enumerate(pieces, 1):
                 T = _mul(_mat(t=(pc.x, -pc.y, pc.z)), _mul(FLIP_X if not pc.up else _mat(), _rz(pc.angle)))
-                M.place(handles[kind], f'{kind} {i}: {pc.why}', g, T)
+                levelled.append((M.place(handles[kind], f'{kind} {i}: {pc.why}', g, T), level_of(pc)))
             log.append((group, f'{kind} x {len(pieces)}'))
 
     # the cables
@@ -627,15 +774,28 @@ def assemble(name, variant=None):
         p = os.path.join(parts, c['id'] + '.glb')
         if _stale(p, src):
             step_glb(src, p)
-        M.place(M.load(p, made), c['id'], M.group('Cables'), _mat())
+        levelled.append((M.place(M.load(p, made), c['id'], M.group('Cables'), _mat()), LEVELS['board']))
         log.append(('Cables', c['id']))
 
+    if spread:
+        explode(M, levelled, spread, decals)
+    # an exploded build stands on its lowest piece, what holds the plate from under it
+    return _finish(M, name, folder, variant, log, decals, None if spread else sc.z_table / 1000.0)
+
+
+def _finish(M, name, folder, variant, log, decals, table):
+    """The GLB written, with its cameras (on the table at table, metres, or at the model's lowest point), its decals
+    for the renderer when it has any, and its sources.json."""
     out = os.path.join(folder, f'{name}.glb')
     M.write(out)
     studio_hdr(os.path.join(repos.WORK, 'assembly', 'studio.hdr'))
     with open(os.path.join(folder, 'cameras.json'), 'w') as f:
-        json.dump(cameras(out, sc.z_table / 1000.0), f, indent=1)
+        json.dump(cameras(out, table, tight=bool(variant)), f, indent=1)
     made = [f'{name}.glb', 'cameras.json']
+    if decals:
+        with open(os.path.join(folder, 'decals.json'), 'w') as f:
+            json.dump([{k: x for k, x in d.items() if k != 'level'} for d in decals], f, indent=1)
+        made += ['decals.json'] + sorted({os.path.basename(d['image']) for d in decals})
     if variant:
         with open(os.path.join(folder, 'variant.json'), 'w') as f:
             json.dump(variant, f, indent=1)
@@ -684,6 +844,10 @@ def variant_slug(variant):
         if isinstance(v, dict):
             for n in sorted(v):
                 bits.append(f'{k}-{v[n]:g}-{n}')
+        elif isinstance(v, (int, float)):
+            bits.append(f'{k}-{v:g}')
+        elif isinstance(v, str):                       # a file: its name
+            bits.append(f'{k}-{os.path.splitext(os.path.basename(v))[0]}')
         else:
             bits.append(f"{k}-{'-'.join(sorted(v))}")
     return re.sub(r'[^a-z0-9.]+', '-', '-'.join(bits).lower()).strip('-')
@@ -698,6 +862,8 @@ def variant_glb(name, variant):
     out = os.path.join(folder, f'{name}.glb')
     rec = os.path.join(folder, 'sources.json')
     stale = not os.path.exists(out) or not os.path.exists(rec) or _stale(out, os.path.join(repos.WORK, 'assembly', name, f'{name}.glb'))
+    if not stale and variant.get('sticker'):              # its label's artwork, which no repository record covers
+        stale = _stale(out, os.path.expanduser(variant['sticker']))
     if not stale:
         kept = json.load(open(rec))
         now_print = made_from()
@@ -727,6 +893,14 @@ def variant_glb(name, variant):
 def bounds(path):
     """The model's box in glTF's frame, metres: (lo, hi), from each mesh's box moved by its node."""
     import numpy as np
+    pts = corner_points(path)
+    return pts.min(0), pts.max(0)
+
+
+def corner_points(path):
+    """The corners of every mesh's own box, moved by its node, in glTF's frame, metres: an outline of the model that
+    follows its parts, where the corners of its one box can lie far out in the air round it."""
+    import numpy as np
     j, _ = read_glb(path)
 
     def local(n):
@@ -744,10 +918,9 @@ def bounds(path):
         if 'translation' in n:
             M[:3, 3] = n['translation']
         return M
-    lo, hi = np.full(3, 1e9), np.full(3, -1e9)
+    out = []
 
     def walk(i, P):
-        nonlocal lo, hi
         n = j['nodes'][i]
         M = P @ local(n)
         if 'mesh' in n:
@@ -755,12 +928,12 @@ def bounds(path):
                 a = j['accessors'][p['attributes']['POSITION']]
                 c = np.array([[x, y, z, 1] for x in (a['min'][0], a['max'][0]) for y in (a['min'][1], a['max'][1])
                               for z in (a['min'][2], a['max'][2])]) @ M.T
-                lo, hi = np.minimum(lo, c[:, :3].min(0)), np.maximum(hi, c[:, :3].max(0))
+                out.append(c[:, :3])
         for c in n.get('children', []):
             walk(c, M)
     for r in j['scenes'][0]['nodes']:
         walk(r, np.eye(4))
-    return lo, hi
+    return np.concatenate(out)
 
 
 def frame(corners, s):
@@ -793,7 +966,7 @@ def frame(corners, s):
             'up': [0, 1, 0], 'fov': s['fov']}
 
 
-def cameras(path, table=None):
+def cameras(path, table=None, tight=False):
     """tools/cameras.json's shots framed on the model: each a camera in glTF's frame (metres), its position, target and
     up; a perspective camera's vertical field of view in degrees, or an orthographic one's half width and height. A
     perspective camera is framed on the corners of the model's box (frame above); an orthographic one looks straight
@@ -804,6 +977,8 @@ def cameras(path, table=None):
     import numpy as np
     lo, hi = bounds(path)
     corners = np.array([[x, y, z] for x in (lo[0], hi[0]) for y in (lo[1], hi[1]) for z in (lo[2], hi[2])])
+    if tight:                                  # a variant's picture: framed on its parts' own boxes (corner_points)
+        corners = corner_points(path)
     centre = (lo + hi) / 2
     out = {'table': float(lo[1] if table is None else table), 'bounds': [lo.tolist(), hi.tolist()], 'shots': {}}
     for name, s in CAMERAS['shots'].items():

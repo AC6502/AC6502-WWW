@@ -20,7 +20,9 @@
   "Printed, black": {"colour": [0.02, 0.02, 0.022], "roughness": 0.6,
    "_about": "The printed parts nobody presses or sets: the Corners, the parts the plate's data outlines, the video adapters' holders, the enclosures' bases and the cart's shell. Black, as the made ACE's Corners are in its photo."},
   "Printed, white": {"colour": [0.80, 0.80, 0.78], "roughness": 0.6,
-   "_about": "The printed parts a user presses or sets, in the tops' holes and openings (tools/scene.py's top_printed: the Reset Buttons, the joysticks' Buttons and D-pads, the DEV Board's buttons): white PLA, as on the made machines. The owner's rule: every printed part meant to be pressed or set is white, every other printed part black."}
+   "_about": "The printed parts a user presses or sets, in the tops' holes and openings (tools/scene.py's top_printed: the Reset Buttons, the joysticks' Buttons and D-pads, the DEV Board's buttons): white PLA, as on the made machines. The owner's rule: every printed part meant to be pressed or set is white, every other printed part black."},
+  "Label paper": {"colour": [0.80, 0.80, 0.80], "roughness": 0.45,
+   "_about": "A cart's label (tools/assemble.py's sticker, in a variant): sticker paper, a little glossy. Its colour is the label's artwork, which tools/render_blender.py lays on it from the variant's decals.json; this white is under it."}
  },
 
  "kicad": {

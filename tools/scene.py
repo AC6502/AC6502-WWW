@@ -675,14 +675,17 @@ class Scene:
                     out.append(f"{en['board'].label} enclosure: the base's drawing counts {want[name]} × {name}, {have[name]} placed")
         return out
 
-    def cart_shells(self):
-        """[(label, solid)]: each cart's shell, its two halves round the card (shells.py's frame: x right and y up from
-        the card's top-left corner, z out of its front, 0 in the card's middle), stood with the card in its slot."""
+    def cart_shells(self, boards=None):
+        """[(label, solid)]: each cart's shell (or only those round the boards named, by their labels), its two halves
+        round the card (shells.py's frame: x right and y up from the card's top-left corner, z out of its front, 0 in
+        the card's middle), stood with the card in its slot."""
         import shells
         from build123d import Pos
         out = []
         for c in self.carts:
             q, g = c['board'], c['g']
+            if boards is not None and q.label not in boards:
+                continue
             x0, y0 = q.data['edge_box'][:2]
             for half, s in shells.solids(g).items():
                 out.append((f"{c['e']['shell']} {half}", q.place(Pos(x0, -y0, -g['b2']) * s)))

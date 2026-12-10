@@ -41,16 +41,22 @@
       }
     ],
     "diagram": {
-      "file": "",
-      "alt": "What plugs into the DEV",
-      "placeholder": "Line drawing from data: the machine in the middle, joined to its keyboard, joystick, monitor and power"
+      "file": "ports/dev.svg",
+      "width": 441,
+      "height": 541,
+      "alt": "What plugs into the DEV: a computer on the Teensy's USB port for power and serial, a network cable, a USB keyboard or controller, a VGA monitor on the VGA Card and powered speakers on the Sound Card"
     }
   },
   "assembly": {
     "image": {
-      "file": "",
-      "alt": "The DEV taken apart: plate, boards, top and printed parts",
-      "placeholder": "Exploded render: plate, boards, top and printed parts pulled apart. Later, a sequence that follows the scroll."
+      "file": "assembly/dev-exploded",
+      "widths": [
+        760,
+        1520
+      ],
+      "width": 1520,
+      "height": 1140,
+      "alt": "The DEV taken apart, each layer lifted straight up: the screws and feet under the plate, the plate, the standoffs, the DEV Board and the Backplane with its Sound Card and VGA Card, the spacers and the four buttons, the clear tops, and the screws above them"
     }
   },
   "emulation": {
