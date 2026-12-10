@@ -26,6 +26,8 @@ export interface TourStop {
 /** A build's tour, from data/generated/tours.json (tools/build.py tours writes it from tools/tours.json). */
 export interface Tour {
   image: Picture
+  /** The machine's box on the picture, [left, top, right, bottom] as fractions: a phone shows only that much. */
+  box?: [number, number, number, number]
   stops: TourStop[]
 }
 

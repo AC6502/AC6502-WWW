@@ -644,6 +644,23 @@ def web_image(src, name, widths, alt):
     return dict(json.loads(r.stdout), alt=alt)
 
 
+def machine_box(still, stops, margin=0.01, room=0.03):
+    """The machine's box on its still, [left, top, right, bottom] as fractions of its width and height: its opaque
+    pixels and margin more on each side, grown where a stop's point is nearer its edge than room (half a point's
+    circle on a phone), within the still. On a phone the tour shows the still cropped to it
+    (site/app/components/TourSection.vue), so the points are further apart."""
+    import numpy as np
+    from PIL import Image
+    a = np.asarray(Image.open(still).getchannel('A'))
+    ys, xs = np.nonzero(a >= 250)
+    H, W = a.shape
+    b = [xs.min() / W - margin, ys.min() / H - margin, (xs.max() + 1) / W + margin, (ys.max() + 1) / H + margin]
+    for s in stops:
+        x, y = s['x'] / 100, s['y'] / 100
+        b = [min(b[0], x - room), min(b[1], y - room * W / H), max(b[2], x + room), max(b[3], y + room * W / H)]
+    return [round(min(max(v, 0.0), 1.0), 4) for v in b]
+
+
 # ---------------------------------------------------------------------------------------------------------------------
 # previews, to check the points by eye
 
@@ -746,9 +763,9 @@ def make(names=None, preview_dir=None):
     for name, (t, d) in done.items():
         spec = DATA['builds'][name]
         im = DATA['image']
-        out[spec['id']] = {'image': web_image(os.path.join(repos.WORK, 'stills', name, f'{name}-top.png'), spec['id'],
-                                              im['widths'], spec['alt']), 'stops': t['stops'],
-                           '_sources': repos.sources()}
+        still = os.path.join(repos.WORK, 'stills', name, f'{name}-top.png')
+        out[spec['id']] = {'image': web_image(still, spec['id'], im['widths'], spec['alt']), 'box': machine_box(still, t['stops']),
+                           'stops': t['stops'], '_sources': repos.sources()}
         for c in d['closeups']:
             t['stops'][c['index']]['closeup'] = web_image(c['png'], f"{spec['id']}-{c['slug']}",
                                                           DATA['closeup']['widths'], c['alt'])
