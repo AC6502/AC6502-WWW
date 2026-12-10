@@ -178,7 +178,7 @@ stop, with the `alt` that `tools/tours.json` gives it under the stop's
 
 So to change a title or a sentence, or to point a stop at another part, edit
 `tools/tours.json` and run the script again. It needs the KiCad repositories
-and their Python environment (the top README says how), so its output is
+and their Python environment ([tools/README.md](../tools/README.md) says how), so its output is
 tracked here and the site's build only reads it. The script refuses, writing
 nothing, when a part it's given doesn't exist, when two points would be too
 close to press on a large screen, or when a point lands off the machine. It
