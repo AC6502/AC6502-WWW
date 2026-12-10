@@ -11,6 +11,7 @@
     "build": "node scripts/releases.mjs && nuxt build",
     "generate": "node scripts/releases.mjs && nuxt generate",
     "preview": "serve .output/public -l 3000",
+    "links": "node scripts/links.mjs",
     "images": "node scripts/images.mjs",
     "photo": "node scripts/photo.mjs",
     "postinstall": "nuxt prepare"

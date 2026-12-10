@@ -27,7 +27,13 @@ them:
 ```sh
 npm run generate   # writes the site to .output/public/
 npm run preview    # serves .output/public/ at http://localhost:3000
+npm run links      # checks every link in .output/public/ and every web address in data/
 ```
+
+`npm run links` fails on a path that isn't on the site, a `#name` with no id to
+go to, or a web address that doesn't answer. It lists apart, without failing,
+ac6502.org's own addresses while the domain serves nothing, and any page behind
+a bot check (Tindie's store), which you open in a browser.
 
 `npm run dev`, `npm run build` and `npm run generate` first look up the
 emulators' latest releases (see [The download buttons](#the-download-buttons)).
