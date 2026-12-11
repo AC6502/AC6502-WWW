@@ -1,12 +1,12 @@
 """The KiCad repositories this repository reads, and the tools it borrows from them.
 
-The five AC6502 KiCad repositories are cloned side by side in a Kicad folder beside this repository's parent folder:
-../../Kicad/AC6502-ACE and the rest, from here. This repository reads them and never copies their data. It also imports
+The five AC6502 KiCad repositories are cloned beside this repository, in the same folder:
+../AC6502-ACE and the rest, from here. This repository reads them and never copies their data. It also imports
 their CAD tools as they are (Tools/cad/assembly.py, plate.py, boards.py and the rest), from one repository, AC6502-ACE,
 since Tools/ is the same in all five, and runs them under AC6502-ACE's Python environment (Tools/work/venv, which
 AC6502-ACE's Tools/forge/setup.sh builds), which has build123d. Nothing here writes into a KiCad repository.
 
-  KICAD, TOOLS, PYTHON       the Kicad folder, AC6502-ACE's Tools/, and the Python that has build123d
+  KICAD, TOOLS, PYTHON       the folder holding the KiCad repositories (this one's parent), AC6502-ACE's Tools/, and the Python that has build123d
   KICAD_CLI, BLENDER         KiCad's command-line tool and Blender, the renderer of the stills and close-ups
   repo_dir(r)                a KiCad repository's folder: repo_dir('COB')
   use_venv()                 run this script again under PYTHON when build123d isn't importable here
@@ -16,7 +16,7 @@ AC6502-ACE's Tools/forge/setup.sh builds), which has build123d. Nothing here wri
 import json, os, subprocess, sys
 
 WWW = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-KICAD = os.path.normpath(os.path.join(WWW, '..', '..', 'Kicad'))
+KICAD = os.path.normpath(os.path.join(WWW, '..'))
 REPOS = ('ACE', 'COB', 'DEV', 'KIM', 'VCS')
 TOOLS = os.path.join(KICAD, 'AC6502-ACE', 'Tools')
 PYTHON = os.path.join(TOOLS, 'work', 'venv', 'bin', 'python')

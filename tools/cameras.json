@@ -18,7 +18,7 @@
   "_about": "The landing page's pictures made from a variant of a build (tools/assemble.py's variant_glb), each rendered through one of the shots above, framed on the variant: tools/build.py pictures makes them into work/stills/<name>/.",
   "exploded": {"builds": ["ACE", "COB", "DEV", "KIM", "VCS"], "variant": {"explode": 24}, "shot": "exploded",
    "_about": "Each build taken apart for the Assembly section: its layers lifted straight up, 24 mm between them (tools/assemble.py's LEVELS: what holds the plate from under it, the plate, the standoffs, the boards, the spacers, the tops, the screws' heads above), from the three-quarter's front-right camera (owner, 2026-12-09)."},
-  "cart": {"builds": ["VCS"], "variant": {"only": ["ROM Cart"], "sticker": "~/Developer/Assembly/WIZARDSLAB/labels/WizardsLab-AC6502.svg"}, "shot": "three-quarter",
+  "cart": {"builds": ["VCS"], "variant": {"only": ["ROM Cart"], "sticker": "~/Developer/AC6502/WIZARDSLAB/labels/WizardsLab-AC6502.svg"}, "shot": "three-quarter",
    "_about": "The Cart Shell for Games and cartridges: the VCS's ROM Cart in its shell, alone, standing on the table on its edge as it stands in the slot, with Wizards Lab's label in the shell's groove (tools/assemble.py's sticker)."}
  }
 }

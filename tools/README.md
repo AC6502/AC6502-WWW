@@ -13,9 +13,8 @@ build uses. The stills, the points on the tour and any model a visitor can turn
 are all made from that one model, so they can't disagree.
 
 **The KiCad repositories are the source.** This repository reads AC6502-ACE,
-AC6502-COB, AC6502-DEV, AC6502-KIM and AC6502-VCS, cloned side by side in a `Kicad`
-folder beside this repository's parent folder (`../../Kicad/AC6502-ACE` from
-the top of this repository). It records the commit of each that a picture was made from, and it never
+AC6502-COB, AC6502-DEV, AC6502-KIM and AC6502-VCS, cloned beside this repository, in
+the same folder (`../AC6502-ACE` from the top of this repository). It records the commit of each that a picture was made from, and it never
 copies a board, a plate or a part.
 
 **What lives here and what stays with the boards.** A 3D model that a board's
