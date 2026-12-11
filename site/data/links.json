@@ -1,6 +1,6 @@
 {
   "_about": "Links used across the whole page. An empty value hides every button and line that uses it (Discord has no address yet). The Tindie store address comes from the COB and KIM READMEs; each build's own listing goes in that build's file.",
-  "github": "https://github.com/acwright",
+  "github": "https://github.com/AC6502",
   "docs": "https://docs.ac6502.org/",
   "tindie": "https://www.tindie.com/stores/acwrightdesign/",
   "discord": ""
