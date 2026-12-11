@@ -104,6 +104,8 @@ node tools/render_three.mjs ACE --spp 512 --denoise yes
 The stills for the page and Tindie are Blender's, made into `work/stills/BUILD/`:
 `Blender -b -P tools/render_blender.py -- BUILD --samples 512 --out work/stills/BUILD --name BUILD`, about seven minutes a
 build on this Mac. The shadow fades out at each still's edge (`composite.py`'s `edge_fade`), so none ends in a line.
+In every picture the right audio jack is red and the cards' labels face up. A full render, every still and every
+close-up of the five builds, takes about 80 minutes on this Mac.
 
 `--shots top,three-quarter,back` names the shots (`cameras.json`), `--scale 0.4` renders smaller for a quick look. The close-ups are
 rendered by the same script through `build.py closeups`, about a minute and a half each on this Mac, nine minutes a build. What they need, none of
@@ -112,6 +114,12 @@ it tracked: Blender in `/Applications`; for Mitsuba a Python environment, `work/
 uses for its last step too; for three.js the packages in `work/render-node`
 (`npm install three three-gpu-pathtracer three-mesh-bvh playwright esbuild oidn-webgpu oidn-weights` there) and a
 Chromium that Playwright has downloaded.
+
+## The README pictures
+
+The picture at the top of each KiCad repository's README, `Images/6502-XXX.png` (`Images/6502-ACE.png` and so on), is
+the build's top still, `work/stills/<BUILD>/<BUILD>-top.png`, flattened on `#0a0a0a` and scaled to 1280 × 960. Its
+caption, in italics under it, names the revisions it shows.
 
 ## The cables
 
