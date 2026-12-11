@@ -16,9 +16,9 @@ made from. Needs build123d (repos.use_venv) and KiCad 10.
 What goes in, each a named node under the build's root, placed as tools/scene.py places it:
   Boards            each board, as KiCad exports it (kicad-cli pcb export glb), with its parts' models, pads, solder mask
                     and silkscreen, over a copy of the board with the black-mask stackup the board images use
-                    (the KiCad repositories' Tools/board-images/render.py); a board scene.json stacks on another (the
+                    (AC6502-FORGE's board-images/render.py); a board scene.json stacks on another (the
                     ACE SD Adapter Top on its Bottom) by STACKED below
-  Plate             the plate's layers, from its data (Tools/cad/plate.py), in their colors
+  Plate             the plate's layers, from its data (forge's cad/plate.py), in their colors
   Tops              each board's clear acrylic top, from its data
   Printed parts     the Corners and the parts the plate's data outlines, the video adapter's holder, the parts a top's
                     data calls for in its holes and openings (tools/scene.py's top_printed: the Reset Buttons, and a
@@ -182,7 +182,7 @@ def board_glb(repo, name, rev, folder):
     if not _stale(out, pcb, *models):
         return out
     sys.path.insert(0, os.path.join(repos.TOOLS, 'board-images'))
-    import render as board_images                      # Tools/board-images/render.py: its stackup
+    import render as board_images                      # forge's board-images/render.py: its stackup
     with tempfile.TemporaryDirectory(prefix='glb-') as d:
         h = os.path.join(d, 'Hardware', 'x', 'y')       # deep as the real one, so ${KIPRJMOD}/../../../Models resolves
         os.makedirs(os.path.dirname(h))

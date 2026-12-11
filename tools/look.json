@@ -28,7 +28,7 @@
  "kicad": {
   "_about": "How assemble.py treats the materials in KiCad's GLB of a board. The board's own layers are recognized by KiCad's signature for them; a part model's material, which KiCad gives only a color, is called metal when its color is a neutral gray or a gold, or any node using it is named as a pin, else plastic (a resistor's tan body, hue 28, is not a gold).",
   "mask": {"name": "PCB solder mask, black", "color": [0.005, 0.005, 0.005], "roughness": 0.32,
-   "_about": "Black mask, as the board images' stackup (Tools/board-images/render.py); made opaque and satin."},
+   "_about": "Black mask, as the board images' stackup (forge's board-images/render.py); made opaque and satin."},
   "silk": {"name": "PCB silkscreen, white", "color": [0.80, 0.80, 0.80], "roughness": 0.75},
   "copper": {"name": "PCB pads, HASL", "color": [0.80, 0.80, 0.78], "roughness": 0.3, "metallic": 1.0},
   "body": {"name": "PCB FR4", "roughness": 0.7},

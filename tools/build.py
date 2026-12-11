@@ -45,7 +45,7 @@
   build.py list                what there is to build
 
 Every folder it writes gets a sources.json: what it made and the commit of each KiCad repository it was made from.
-It runs under AC6502-ACE's Python environment, which has build123d (tools/repos.py says where).
+It runs under AC6502-FORGE's Python environment, which has build123d (tools/repos.py says where).
 """
 import json, os, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

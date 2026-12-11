@@ -10,7 +10,7 @@ nuts and washers, and the rubber feet, from hardware.json. Needs build123d (repo
                              in the plate's frame
   hardware.py REPO           print each of that repository's plates' pieces, and their faults
 
-A plate's data (CAD/Parts/<Plate>/<Plate>.json in its KiCad repository) and the KiCad repositories' Tools/cad give each
+A plate's data (CAD/Parts/<Plate>/<Plate>.json in its KiCad repository) and AC6502-FORGE's cad give each
 hole its kind and each kind its stack (plate.py, standards.json, a plate's own stacks), and the mounting drawing counts
 its hardware from the same stacks (drawing.py). A piece goes where its hole's stack puts it, so the drawing's counts and
 the model can't disagree. Its heights are the standards' (the plate's three layers, the 10 mm standoffs, the top's
@@ -24,7 +24,7 @@ counterclockwise looking down, done before it's turned over: a nut's, so its hex
 """
 import collections, glob, json, math, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import repos                                          # puts the KiCad repositories' Tools/cad on the path
+import repos                                          # puts AC6502-FORGE's cad on the path
 DATA_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'hardware.json')
 DATA = json.load(open(DATA_FILE))
 NEAR = 0.05          # mm: a hole is a board's or a top's within this
@@ -369,8 +369,8 @@ def check():
 
 
 def in_plate(a):
-    """{build: [Pose]}: the adapter each board of a plate's builds is built with (its default, by the KiCad
-    repositories' Tools/cad/adapters.json), in the plate's frame: x right and y towards the front from the plate's
+    """{build: [Pose]}: the adapter each board of a plate's builds is built with (its default, by AC6502-FORGE's
+    cad/adapters.json), in the plate's frame: x right and y towards the front from the plate's
     back-left corner, z up from the plate's underside, as placed()'s pieces are."""
     import adapters
     out = {}

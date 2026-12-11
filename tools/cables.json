@@ -172,14 +172,14 @@
      "board": "ACE Board",
      "rev": "1.1",
      "ref": "VGA adapter",
-     "at": "the VGA adapter's flat cable socket, in its holder in the notch (Tools/cad/adapters.json, on H6 and H7)"
+     "at": "the VGA adapter's flat cable socket, in its holder in the notch (forge's cad/adapters.json, on H6 and H7)"
     }
    ],
    "length": null,
    "sources": [
     "ace.jpg: a short white cable, blue at both ends, straight from the module's socket over U5 to the adapter",
     "pico9918 pcb/README.md and docs/README.md: 12 pins, 0.5 mm pitch, contacts facing down",
-    "Models/VDP Module DIP-40.json and Models/VDP VGA Adapter.json: each socket's place; Tools/cad/adapters.json: the adapter's place"
+    "Models/VDP Module DIP-40.json and Models/VDP VGA Adapter.json: each socket's place; forge's cad/adapters.json: the adapter's place"
    ],
    "unknowns": [
     "the cable's length: the pico9918 ships with one, its length in no document found; the model's is the route's",
@@ -583,7 +583,7 @@
    ],
    "length": null,
    "sources": [
-    "as the ACE's: the same module, adapter and holder (Tools/cad/adapters.json)"
+    "as the ACE's: the same module, adapter and holder (forge's cad/adapters.json)"
    ],
    "unknowns": [
     "as the ACE's; the VCS Board has never been built, so no photo"
@@ -959,7 +959,7 @@
    ],
    "length": null,
    "sources": [
-    "Tools/cad/adapters.json"
+    "forge's cad/adapters.json"
    ],
    "unknowns": [
     "the length and the route"

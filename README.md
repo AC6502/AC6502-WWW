@@ -30,9 +30,9 @@ words and pictures live, the tour, the emulators, and deploying.
 
 The pictures come from one 3D model of each machine, put together from its own KiCad repository, and are made by
 one command, `python3 tools/build.py`. It reads AC6502-ACE, AC6502-COB, AC6502-DEV, AC6502-KIM and AC6502-VCS,
-cloned beside this repository, in the same folder (`../AC6502-ACE` from here), and runs under AC6502-ACE's Python
-environment. [tools/README.md](tools/README.md) says how to set that up, every command, what each tool does, the
-renderers and the cables.
+cloned beside this repository, in the same folder (`../AC6502-ACE` from here). It uses the CAD tools in AC6502-FORGE,
+cloned there too, and runs under its Python environment. [tools/README.md](tools/README.md) says how to set that up,
+every command, what each tool does, the renderers and the cables.
 
 ## More in this repository
 

@@ -6,9 +6,9 @@ need.
 ## What you need
 
 - For the site: Node.js 22 or newer. [site/README.md](../site/README.md) has the rest.
-- For the pictures: AC6502-ACE, AC6502-COB, AC6502-DEV, AC6502-KIM and AC6502-VCS cloned beside this repository,
-  AC6502-ACE's Python environment, and Blender for the stills. [tools/README.md](../tools/README.md) says how to set
-  them up.
+- For the pictures: AC6502-ACE, AC6502-COB, AC6502-DEV, AC6502-KIM, AC6502-VCS and AC6502-FORGE cloned beside
+  this repository, AC6502-FORGE's Python environment, and Blender for the stills.
+  [tools/README.md](../tools/README.md) says how to set them up.
 
 ## Changing the site
 

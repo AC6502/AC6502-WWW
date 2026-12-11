@@ -2,11 +2,11 @@
 
 The five AC6502 KiCad repositories are cloned beside this repository, in the same folder:
 ../AC6502-ACE and the rest, from here. This repository reads them and never copies their data. It also imports
-their CAD tools as they are (Tools/cad/assembly.py, plate.py, boards.py and the rest), from one repository, AC6502-ACE,
-since Tools/ is the same in all five, and runs them under AC6502-ACE's Python environment (Tools/work/venv, which
-AC6502-ACE's Tools/forge/setup.sh builds), which has build123d. Nothing here writes into a KiCad repository.
+the CAD tools that made their parts as they are (cad/assembly.py, plate.py, boards.py and the rest), from AC6502-FORGE,
+beside them, and runs them under its Python environment (work/venv, which its core/setup.sh builds), which has
+build123d. Nothing here writes into any of them.
 
-  KICAD, TOOLS, PYTHON       the folder holding the KiCad repositories (this one's parent), AC6502-ACE's Tools/, and the Python that has build123d
+  KICAD, TOOLS, PYTHON       the folder holding the KiCad repositories (this one's parent), AC6502-FORGE, and the Python that has build123d
   KICAD_CLI, BLENDER         KiCad's command-line tool and Blender, the renderer of the stills and close-ups
   repo_dir(r)                a KiCad repository's folder: repo_dir('COB')
   use_venv()                 run this script again under PYTHON when build123d isn't importable here
@@ -18,12 +18,14 @@ import json, os, subprocess, sys
 WWW = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 KICAD = os.path.normpath(os.path.join(WWW, '..'))
 REPOS = ('ACE', 'COB', 'DEV', 'KIM', 'VCS')
-TOOLS = os.path.join(KICAD, 'AC6502-ACE', 'Tools')
+TOOLS = os.path.join(KICAD, 'AC6502-FORGE')
 PYTHON = os.path.join(TOOLS, 'work', 'venv', 'bin', 'python')
 WORK = os.path.join(WWW, 'work')
 KICAD_CLI = '/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli'
 BLENDER = '/Applications/Blender.app/Contents/MacOS/Blender'
 
+# forge's tools work on one repository unless told which; every call here names its own, so which one doesn't matter
+os.environ.setdefault('FORGE_REPO', 'ACE')
 for d in (TOOLS, os.path.join(TOOLS, 'cad')):
     if d not in sys.path:
         sys.path.insert(0, d)
@@ -34,12 +36,12 @@ def repo_dir(r):
 
 
 def use_venv():
-    """Re-run the calling script under AC6502-ACE's environment if this Python has no build123d."""
+    """Re-run the calling script under AC6502-FORGE's environment if this Python has no build123d."""
     try:
         import build123d  # noqa: F401
     except ImportError:
         if not os.path.exists(PYTHON):
-            raise SystemExit(f'No {PYTHON}: run zsh {TOOLS}/forge/setup.sh once, in AC6502-ACE')
+            raise SystemExit(f'No {PYTHON}: clone AC6502-FORGE beside this repository and run zsh {TOOLS}/core/setup.sh once')
         if os.path.realpath(sys.executable) == os.path.realpath(PYTHON):
             raise
         os.execv(PYTHON, [PYTHON] + sys.argv)
@@ -50,9 +52,10 @@ def _git(r, *args):
 
 
 def sources():
-    """Each KiCad repository's commit, and whether its working tree differs from it: what an output was made from."""
+    """Each KiCad repository's commit and AC6502-FORGE's, and whether its working tree differs from it: what an output was
+    made from."""
     out = {}
-    for r in REPOS:
+    for r in (*REPOS, 'FORGE'):
         if os.path.isdir(repo_dir(r)):
             out[f'AC6502-{r}'] = {'commit': _git(r, 'rev-parse', 'HEAD'), 'changed': bool(_git(r, 'status', '--porcelain'))}
     out['AC6502-WWW'] = {'commit': subprocess.run(['git', '-C', WWW, 'rev-parse', 'HEAD'], capture_output=True,
@@ -62,12 +65,13 @@ def sources():
     return out
 
 
-# what a 3D model reads in a KiCad repository, as git pathspecs: the PCBs, their libraries and models, the CAD data and
-# the two tools that make models (Tools/board-images' stackup, Tools/cad's parts). A commit that changes nothing here (a
+# what a 3D model reads in a KiCad repository, as git pathspecs: the PCBs, their libraries and models, and the CAD data;
+# and in AC6502-FORGE, the two tools that make models (board-images' stackup, cad's parts). A commit that changes nothing here (a
 # README, a photo, the board images, a drawing, the bench log, the BOM tools) leaves every model made from it as it is.
-MODEL_PATHS = ('Hardware', 'Models', 'Libraries', 'CAD', 'Tools/board-images', 'Tools/cad',
+MODEL_PATHS = ('Hardware', 'Models', 'Libraries', 'CAD',
                ':(exclude)CAD/Images', ':(exclude)CAD/Drawings', ':(exclude)CAD/Logos', ':(exclude,glob)CAD/**/*.png',
                ':(exclude,glob)CAD/**/*.svg', ':(exclude,glob)**/*.md')
+FORGE_PATHS = ('board-images', 'cad', ':(exclude,glob)**/*.md')
 
 
 def meaning(data, name):
@@ -90,15 +94,16 @@ def meaning(data, name):
 
 
 def models_changed(was):
-    """The KiCad repositories whose model inputs (MODEL_PATHS) changed since the commits a sources.json's 'from'
+    """The repositories whose model inputs (MODEL_PATHS; AC6502-FORGE's, FORGE_PATHS) changed since the commits a sources.json's 'from'
     recorded (was), or whose recorded commit can't be read: a list of '6502-XXX'."""
     out = []
-    for r in REPOS:
+    for r in (*REPOS, 'FORGE'):
         k = f'AC6502-{r}'
         c = was.get(k, {}).get('commit')
         if not c or not os.path.isdir(repo_dir(r)):
             continue
-        d = subprocess.run(['git', '-C', repo_dir(r), 'diff', '--name-only', '-z', c, '--', *MODEL_PATHS],
+        d = subprocess.run(['git', '-C', repo_dir(r), 'diff', '--name-only', '-z', c, '--',
+                            *(FORGE_PATHS if r == 'FORGE' else MODEL_PATHS)],
                            capture_output=True, text=True)
         if d.returncode:
             out.append(k)

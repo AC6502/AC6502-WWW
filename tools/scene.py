@@ -15,7 +15,7 @@ x to the right and y towards the back (the plate's data has y towards the front,
 here), z up from the plate's underside. The table, where the plate's rubber feet stand, is below 0.
 
 A Board maps its PCB file's frame (x, y as KiCad draws them, z up from the board's top face) into this one. A board on
-the plate is placed as the plate's data places it (Tools/cad/assembly.py). A board the plate's data doesn't place is
+the plate is placed as the plate's data places it (forge's cad/assembly.py). A board the plate's data doesn't place is
 scene.json's: on a breadboard by two of its pins, standing in a card slot (a cart in its shell too), or lying on the
 table in its enclosure.
 Measured boards (CAD/Boards/ in their repository) bring their parts' measured shapes; a board that isn't measured (the
@@ -119,7 +119,7 @@ class Board:
 
 
 def _from_pcb(repo, name, rev):
-    """A board's data read from its PCB file, as Tools/cad/boards.py would give it measured: its outline, its holes,
+    """A board's data read from its PCB file, as forge's cad/boards.py would give it measured: its outline, its holes,
     and its box headers (a body round the pads, the shroud's height); other parts aren't read."""
     t = open(os.path.join(repos.repo_dir(repo), 'Hardware', name, f'Rev {rev}', f'{name}.kicad_pcb')).read()
     segs = []
@@ -459,7 +459,7 @@ class Scene:
         Button'); an opening the top's spec cuts for one says it in its why ('the printed D-pad over SW1 to SW4'). The
         part is that name's data file: the board's own, beside its enclosure (CAD/Enclosures/<board>/Button.json), or
         else the machine's (CAD/Parts/Reset Button/Reset Button.json). It is centered on its hole or opening as the top
-        is cut, which the KiCad repositories' Tools/cad/tops.py centered on the switch, and turned as the top is; its
+        is cut, which AC6502-FORGE's cad/tops.py centered on the switch, and turned as the top is; its
         data's z 0, its underside, rests on the switch's measured top (on the tallest of the switches under an
         opening). Each placed part is a dict: label, solid, the part's name, its board, the top's label, the switches'
         references, and the heights of the top's underside and its upper face. A part named that has no data file, or
@@ -609,8 +609,8 @@ class Scene:
         return os.path.join(repos.repo_dir(q.repo), 'CAD', 'Enclosures', q.name, f'Rev {q.rev}', 'Top.json')
 
     def _enclosure_pieces(self, en):
-        """([Piece], [fault]) of one enclosure: what holds it together, as its base's drawing counts it (the KiCad
-        repositories' Tools/cad/bases.py hardware(), from standards.json's enclosure stack), at each boss that stack
+        """([Piece], [fault]) of one enclosure: what holds it together, as its base's drawing counts it (AC6502-FORGE's
+        cad/bases.py hardware(), from standards.json's enclosure stack), at each boss that stack
         counts. From the bottom up: the stack's 'below', the screw up through the base's floor and boss and the board,
         its head against the base's underside; then its 'above', the standoff on the board, the enclosure top, and the
         screw on it. A counted boss with no hole in the enclosure's top over it is a fault, and so is a hole in the top
@@ -722,7 +722,7 @@ class Scene:
 
     def video_adapters(self):
         """[(label, holder, model file, (x, y, z), R)]: the pico9918's video adapter each board is built with (its
-        default, by the KiCad repositories' Tools/cad/adapters.json), in its printed holder, for the pictures, on a
+        default, by AC6502-FORGE's cad/adapters.json), in its printed holder, for the pictures, on a
         board lying flat or standing in a slot (the DEV's VGA Card). The model goes at (x, y, z), turned by R (3 x 3):
         the board's own turn, then the adapter's turn about the board's face (adapters.scene's pose.angle). The cables'
         fit takes them from the adapters' own solids (tools/cables.py)."""
