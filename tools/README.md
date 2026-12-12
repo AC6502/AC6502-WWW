@@ -121,6 +121,12 @@ The picture at the top of each KiCad repository's README, `Images/6502-XXX.png` 
 the build's top still, `work/stills/<BUILD>/<BUILD>-top.png`, flattened on `#0a0a0a` and scaled to 1280 × 960. Its
 caption, in italics under it, names the revisions it shows.
 
+## The DOCS' pictures
+
+The new DOCS site shows these renders too. It has copies of the tour, its points, the port drawings, the three-quarter
+renders and the cartridges' pictures, so copy them there after making new ones. Its pictures of the keyboards and the keypad are cut from
+`work/stills/<BUILD>/<BUILD>-top.png`: run `npm run photos` in AC6502-DOCS after a new top still.
+
 ## The cables
 
 **A ribbon is made from steps.** `cables.json` gives each modelled ribbon its
