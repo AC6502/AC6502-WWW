@@ -39,8 +39,7 @@ every command, what each tool does, the renderers and the cables.
 - **[docs/CONTRIBUTING.md](docs/CONTRIBUTING.md):** what a change needs, the files the tools make, and the checks for
   the site and the pictures.
 
-AC6502 is a family of five 65C02 computers: see [ac6502.org](https://ac6502.org) and
-[the family in the docs](https://docs.ac6502.org/family/).
+AC6502 is a family of five 65C02 computers: see [ac6502.org](https://ac6502.org).
 
 ## Author
 
