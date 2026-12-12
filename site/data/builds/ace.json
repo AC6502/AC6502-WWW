@@ -79,6 +79,12 @@
         }
       },
       {
+        "id": "hexfleet",
+        "params": {
+          "cart": "https://raw.githubusercontent.com/jayrdeaton/6502-HexFleet/main/HexFleet.crt"
+        }
+      },
+      {
         "id": "banked-demo",
         "params": {
           "cart": "https://raw.githubusercontent.com/AC6502/AC6502-ASM/main/BankedDemo/BankedDemo-VDP-128K.crt"

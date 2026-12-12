@@ -2,6 +2,7 @@
   "_about": "Everything the Emulation section's menu can load, by id. Which builds offer an item, and how each loads it, is in the build's own file under emulation.software.",
   "basic": { "name": "BASIC", "kind": "Start-up", "line": "Switch on and type a program." },
   "wizards-lab": { "name": "Wizards Lab", "kind": "Game", "line": "A falling-block match-three, on a cartridge." },
+  "hexfleet": { "name": "HexFleet", "kind": "Game", "line": "A fleet battle on a hex map, by Jay Deaton." },
   "banked-demo": { "name": "Banked Demo", "kind": "Demo", "line": "Eight full-screen pictures from one Flash Cart." },
   "vdp-tiles": { "name": "VDP Tiles", "kind": "Demo", "line": "Smooth-scrolling tiles and a cycling palette." },
   "hello-world": { "name": "Hello World", "kind": "Cartridge", "line": "The smallest cart: start your own from it." },
