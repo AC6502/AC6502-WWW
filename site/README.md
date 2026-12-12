@@ -209,9 +209,7 @@ other sites to read it. Files on `raw.githubusercontent.com` do, which is why
 the programs are loaded from there.
 
 A program whose `params` is `null` is listed but can't be loaded yet; its
-`unavailable` line is shown in place of the Power on button. Banked Demo is
-like that today: its Flash Cart image isn't published anywhere the emulator
-can fetch it from.
+`unavailable` line is shown in place of the Power on button. None is like that today.
 
 To add a program to a build's menu, give it an entry in `data/software.json`
 and add `{ "id": "…", "params": { … } }` to the build's `emulation.software`.
