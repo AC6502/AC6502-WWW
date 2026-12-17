@@ -890,16 +890,18 @@ def variant_glb(name, variant):
 # ---------------------------------------------------------------------------------------------------------------------
 # the cameras
 
-def bounds(path):
-    """The model's box in glTF's frame, meters: (lo, hi), from each mesh's box moved by its node."""
+def bounds(path, skip=()):
+    """The model's box in glTF's frame, meters: (lo, hi), from each mesh's box moved by its node, leaving out the
+    groups named in skip."""
     import numpy as np
-    pts = corner_points(path)
+    pts = corner_points(path, skip)
     return pts.min(0), pts.max(0)
 
 
-def corner_points(path):
+def corner_points(path, skip=()):
     """The corners of every mesh's own box, moved by its node, in glTF's frame, meters: an outline of the model that
-    follows its parts, where the corners of its one box can lie far out in the air round it."""
+    follows its parts, where the corners of its one box can lie far out in the air round it. A node named in skip
+    (a group, such as Cables) is left out with everything under it."""
     import numpy as np
     j, _ = read_glb(path)
 
@@ -922,6 +924,8 @@ def corner_points(path):
 
     def walk(i, P):
         n = j['nodes'][i]
+        if n.get('name') in skip:
+            return
         M = P @ local(n)
         if 'mesh' in n:
             for p in j['meshes'][n['mesh']]['primitives']:
@@ -970,7 +974,9 @@ def cameras(path, table=None, tight=False):
     """tools/cameras.json's shots framed on the model: each a camera in glTF's frame (meters), its position, target and
     up; a perspective camera's vertical field of view in degrees, or an orthographic one's half width and height. A
     perspective camera is framed on the corners of the model's box (frame above); an orthographic one looks straight
-    down on the box's plan, filling the shot's share of the frame the same way. A shot framed on something smaller than
+    down on the plan of the box without the cables, filling the shot's share of the frame the same way: a cable that
+    leaves the plate (the COB's keyboard cable, looping out past its right edge) would otherwise pull the machine
+    off center (owner, 2026-12-17). A shot framed on something smaller than
     the build (the close-ups, "on": "stop", which tools/tours.py frames on each tour stop's parts) isn't framed here.
     table: the height the rubber feet stand at (the scene's), where the renderers put the shadow catcher; the model's
     lowest point when not given (a part's legs may reach under an enclosure's base)."""
@@ -979,7 +985,6 @@ def cameras(path, table=None, tight=False):
     corners = np.array([[x, y, z] for x in (lo[0], hi[0]) for y in (lo[1], hi[1]) for z in (lo[2], hi[2])])
     if tight:                                  # a variant's picture: framed on its parts' own boxes (corner_points)
         corners = corner_points(path)
-    center = (lo + hi) / 2
     out = {'table': float(lo[1] if table is None else table), 'bounds': [lo.tolist(), hi.tolist()], 'shots': {}}
     for name, s in CAMERAS['shots'].items():
         if name.startswith('_') or s.get('on'):
@@ -989,10 +994,12 @@ def cameras(path, table=None, tight=False):
         if s['camera'] == 'perspective':
             out['shots'][name] = frame(corners, s)
         else:
-            hx, hz = (hi[0] - lo[0]) / 2, (hi[2] - lo[2]) / 2
+            plo, phi = bounds(path, skip=('Cables',))
+            pc = (plo + phi) / 2
+            hx, hz = (phi[0] - plo[0]) / 2, (phi[2] - plo[2]) / 2
             h = max(hz / s['fill'], hx / s['fill'] / aspect)
             out['shots'][name] = {'size': [W, H], 'camera': 'orthographic',
-                                  'position': [center[0], hi[1] + 1.0, center[2]], 'target': [center[0], lo[1], center[2]],
+                                  'position': [pc[0], hi[1] + 1.0, pc[2]], 'target': [pc[0], lo[1], pc[2]],
                                   'up': [0, 0, -1], 'half': [h * aspect, h]}
     return out
 
