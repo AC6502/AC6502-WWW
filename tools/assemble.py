@@ -881,10 +881,11 @@ def bounds(path, skip=()):
     return pts.min(0), pts.max(0)
 
 
-def corner_points(path, skip=()):
+def corner_points(path, skip=(), only=None):
     """The corners of every mesh's own box, moved by its node, in glTF's frame, meters: an outline of the model that
     follows its parts, where the corners of its one box can lie far out in the air round it. A node named in skip
-    (a group, such as Cables) is left out with everything under it."""
+    (a group, such as Cables) is left out with everything under it; only, a group's name, keeps that group alone, and
+    gives no points when the model hasn't one."""
     import numpy as np
     j, _ = read_glb(path)
 
@@ -905,28 +906,36 @@ def corner_points(path, skip=()):
         return M
     out = []
 
-    def walk(i, P):
+    def walk(i, P, inside):
         n = j['nodes'][i]
         if n.get('name') in skip:
             return
+        inside = inside or n.get('name') == only
         M = P @ local(n)
-        if 'mesh' in n:
+        if 'mesh' in n and inside:
             for p in j['meshes'][n['mesh']]['primitives']:
                 a = j['accessors'][p['attributes']['POSITION']]
                 c = np.array([[x, y, z, 1] for x in (a['min'][0], a['max'][0]) for y in (a['min'][1], a['max'][1])
                               for z in (a['min'][2], a['max'][2])]) @ M.T
                 out.append(c[:, :3])
         for c in n.get('children', []):
-            walk(c, M)
+            walk(c, M, inside)
     for r in j['scenes'][0]['nodes']:
-        walk(r, np.eye(4))
-    return np.concatenate(out)
+        walk(r, np.eye(4), only is None)
+    return np.concatenate(out) if out else np.empty((0, 3))
 
 
-def frame(corners, s):
+# how far towards the frame's edge a cable may reach, 1 the edge itself: short of the band where a still fades out
+# (tools/look.json's edge_fade)
+CABLE_ROOM = 0.95
+
+
+def frame(corners, s, cables=None):
     """A perspective shot of tools/cameras.json framed on points (glTF's frame, meters): the camera looks from the shot's
     direction and moves in and across until the points, seen from there, fill the shot's share of the frame along its
-    tighter side, centered. Its position, target and up, and its vertical field of view in degrees."""
+    tighter side, centered. cables: points that don't count towards the center or the fill, but must stay in the
+    picture (CABLE_ROOM): the camera moves back if they wouldn't. Its position, target and up, and its vertical field
+    of view in degrees."""
     import numpy as np
     corners = np.asarray(corners, float)
     lo, hi = corners.min(0), corners.max(0)
@@ -948,6 +957,11 @@ def frame(corners, s):
         cx, cy = (x.max() + x.min()) / 2, (y.max() + y.min()) / 2
         target = target + (cx * r + cy * u) * D
         k = max((x.max() - x.min()) / 2 / tx, (y.max() - y.min()) / 2 / ty)
+        if cables is not None and len(cables):
+            v = cables - pos
+            depth = v @ f
+            room = CABLE_ROOM / s['fill']     # tx and ty are the fill's share of the frame; this is the cables'
+            k = max(k, np.abs((v @ r) / depth - cx).max() / tx / room, np.abs((v @ u) / depth - cy).max() / ty / room)
         D *= 1 + (k - 1) * 0.7
     return {'size': [W, H], 'camera': 'perspective', 'position': pos.tolist(), 'target': target.tolist(),
             'up': [0, 1, 0], 'fov': s['fov']}
@@ -955,19 +969,22 @@ def frame(corners, s):
 
 def cameras(path, table=None, tight=False):
     """tools/cameras.json's shots framed on the model: each a camera in glTF's frame (meters), its position, target and
-    up; a perspective camera's vertical field of view in degrees, or an orthographic one's half width and height. A
-    perspective camera is framed on the corners of the model's box (frame above); an orthographic one looks straight
-    down on the plan of the box without the cables, filling the shot's share of the frame the same way: a cable that
-    leaves the plate (the COB's keyboard cable, looping out past its right edge) would otherwise pull the machine
-    off center (owner, 2026-12-17). A shot framed on something smaller than
-    the build (the close-ups, "on": "stop", which tools/tours.py frames on each tour stop's parts) isn't framed here.
+    up; a perspective camera's vertical field of view in degrees, or an orthographic one's half width and height. Every
+    shot is framed on the build without its cables: a cable that leaves the plate (the COB's keyboard cable, looping
+    out past its right edge) would otherwise pull the machine off center (owner, 2026-12-17 for the top shot,
+    2026-12-18 for the rest). A perspective camera is framed on the corners of that box (frame above), and moves back
+    if a cable would leave the picture; an orthographic one looks straight down on the box's plan, filling the shot's
+    share of the frame the same way. A shot framed on something smaller than the build (the close-ups, "on": "stop",
+    which tools/tours.py frames on each tour stop's parts) isn't framed here.
     table: the height the rubber feet stand at (the scene's), where the renderers put the shadow catcher; the model's
     lowest point when not given (a part's legs may reach under an enclosure's base)."""
     import numpy as np
     lo, hi = bounds(path)
-    corners = np.array([[x, y, z] for x in (lo[0], hi[0]) for y in (lo[1], hi[1]) for z in (lo[2], hi[2])])
+    plo, phi = bounds(path, skip=('Cables',))
+    corners = np.array([[x, y, z] for x in (plo[0], phi[0]) for y in (plo[1], phi[1]) for z in (plo[2], phi[2])])
     if tight:                                  # a variant's picture: framed on its parts' own boxes (corner_points)
-        corners = corner_points(path)
+        corners = corner_points(path, skip=('Cables',))
+    cables = corner_points(path, only='Cables')
     out = {'table': float(lo[1] if table is None else table), 'bounds': [lo.tolist(), hi.tolist()], 'shots': {}}
     for name, s in CAMERAS['shots'].items():
         if name.startswith('_') or s.get('on'):
@@ -975,9 +992,8 @@ def cameras(path, table=None, tight=False):
         W, H = s['size']
         aspect = W / H
         if s['camera'] == 'perspective':
-            out['shots'][name] = frame(corners, s)
+            out['shots'][name] = frame(corners, s, cables)
         else:
-            plo, phi = bounds(path, skip=('Cables',))
             pc = (plo + phi) / 2
             hx, hz = (phi[0] - plo[0]) / 2, (phi[2] - plo[2]) / 2
             h = max(hz / s['fill'], hx / s['fill'] / aspect)
