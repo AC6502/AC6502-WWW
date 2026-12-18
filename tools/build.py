@@ -15,7 +15,9 @@
                                overlap allowed. All three with no name. Exit 1 on any fault.
   build.py assemble [BUILD ...]
                                work/assembly/<BUILD>/<BUILD>.glb: the build as one 3D model, every part a named node, with
-                               work/assembly/studio.hdr, the renders' light (tools/assemble.py): ACE, COB, DEV, KIM, VCS
+                               work/assembly/studio.hdr, the renders' light (tools/assemble.py): ACE, COB, DEV, KIM, VCS.
+                               Run it after a change in a KiCad repository, about a minute a build: it names the parts
+                               that differ, the only reason to render again, or says that nothing changed
   build.py cameras [BUILD ...]  work/assembly/<BUILD>/cameras.json again from its GLB, after tools/cameras.json changes
   build.py closeups [BUILD ...] [--samples N] [--all] [--option NAME] [--stops SLUG,...] [--out DIR]
                                the tour's close-ups: each stop's camera framed on its parts from the boards' data
@@ -23,17 +25,17 @@
                                Blender (tools/render_blender.py) from the build's GLB, or from the variant of it a
                                stop's closeup asks for (a COB card lifted, or alone in its Backplane), into
                                work/closeups/<BUILD>/: only the stops with no close-up yet or whose camera or variant
-                               changed, every stop when the close-ups are older than the boards' data, or with --all;
-                               512 samples unless --samples says otherwise. build.py tours then puts them into the site.
-                               A trial, into DIR/<BUILD>/ only: --option NAME renders each stop that gives that option
-                               with it, and --stops the stops named (their slugs, as video), every one of them.
+                               changed, or just the stops named by --stops (their slugs, as video), or with --all every
+                               one; 512 samples unless --samples says otherwise. build.py tours then puts them into
+                               the site. With --out DIR, a trial, into DIR/<BUILD>/ only; --option NAME, which needs
+                               it, renders each stop that gives that option with it.
   build.py tours [BUILD ...] [--preview DIR]
                                the landing page's tour (tools/tours.py): each stop of tools/tours.json placed on the
                                build's top still (work/stills/) from the boards' data, into site/data/generated/tours.json,
                                with the stills' web copies in site/public/img/tour/, and each stop's close-up, where
                                work/closeups/ has it, with its web copies beside them; with --preview, each still with its
                                points drawn on it, a contact sheet, and a sheet of each build's close-ups, into DIR. Exit 1
-                               on any fault, writing nothing.
+                               on any fault; a build with a fault keeps the tour it has, and the others are written.
   build.py pictures [NAME ...] [--builds B,...] [--samples N] [--out DIR]
                                the landing page's pictures made from a variant of a build (tools/cameras.json's
                                pictures: exploded, each build taken apart; cart, the cart in its shell), each through
@@ -118,19 +120,18 @@ def closeups(names, samples, every=False, option=None, only=None, out=None):
     """Each build's close-ups: their cameras from tools/tours.py, and those due (tools/tours.py's closeups_due, or all
     of them with every) rendered in one Blender run for each GLB they're rendered from (the GLB is read once): the
     build's own, or a variant of it a stop's closeup asks for (a card lifted, or left alone in its Backplane:
-    tools/assemble.py's variant_glb, made once and kept). A trial: option, the option to use in each stop that gives
-    it; only, the stops to render (their slugs), every one of them; out, the folder they go in, never
-    work/closeups/."""
+    tools/assemble.py's variant_glb, made once and kept). only: just the stops named (their slugs). A trial: out, the
+    folder they go in instead of work/closeups/; option, the option to use in each stop that gives it."""
     import subprocess, assemble, tours
     ok = True
-    trial = bool(option or only or out)
+    trial = bool(option or out)
     for name in names or list(tours.DATA['builds']):
         glb = os.path.join(repos.WORK, 'assembly', name, f'{name}.glb')
         if not os.path.exists(glb):
             raise SystemExit(f'No {glb}: python3 tools/build.py assemble {name} first')
         folder = os.path.join(out, name) if trial and out else None
         if trial and not folder:
-            raise SystemExit('closeups: a trial (--option or --stops) needs --out DIR, so it never replaces a close-up')
+            raise SystemExit('closeups: --option is a trial and needs --out DIR, so it never replaces a close-up')
         path, shots, faults = tours.write_closeup_cameras(name, option, folder)
         for f in faults:
             print('FAULT', f)
@@ -142,7 +143,7 @@ def closeups(names, samples, every=False, option=None, only=None, out=None):
             missing = [k for k in only if k not in shots]
             if missing:
                 raise SystemExit(f"{name}: no stop {', '.join(missing)} ({', '.join(shots)})")
-        due = {k: 'all asked for' for k in shots if not only or k in only} if every or trial else \
+        due = {k: 'all asked for' for k in shots if not only or k in only} if every or only or trial else \
             tours.closeups_due(name, shots)
         for k, why in due.items():
             print(f'  {k}: {why}')

@@ -245,7 +245,7 @@ def decals(glb):
         bsdf = nt.nodes['Principled BSDF']
         bsdf.inputs['Roughness'].default_value = paper['roughness']
         tex = nt.nodes.new('ShaderNodeTexImage')
-        tex.image = bpy.data.images.load(d['image'])
+        tex.image = bpy.data.images.load(os.path.join(os.path.dirname(os.path.abspath(glb)), os.path.basename(d['image'])))
         tex.interpolation = 'Cubic'
         nt.links.new(tex.outputs['Color'], bsdf.inputs['Base Color'])
         hits = [ob for ob in bpy.data.objects if ob.name.split('.')[0] == d['object']]

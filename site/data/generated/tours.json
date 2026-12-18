@@ -1,5 +1,5 @@
 {
- "_about": "Written by tools/build.py tours from tools/tours.json, the tour's one source: edit that and run the tool again, never this file. Each build's tour picture and its stops, each point placed from the boards' data on the picture, in percent across and down it, and its close-up once tools/build.py closeups has rendered it. _sources: the commits it was made from.",
+ "_about": "Written by tools/build.py tours from tools/tours.json, the tour's one source: edit that and run the tool again, never this file. Each build's tour picture and its stops, each point placed from the boards' data on the picture, in percent across and down it, and its close-up once tools/build.py closeups has rendered it.",
  "ace": {
   "image": {
    "file": "tour/ace",
@@ -114,33 +114,7 @@
      "alt": "Close-up of the left end of the keyboard: white keys from Q, A and Z, beside dark gray Tab, Caps Lock, Shift, Ctrl, Menu and Alt keys"
     }
    }
-  ],
-  "_sources": {
-   "AC6502-ACE": {
-    "commit": "d4325354c4539d37be227f6f5c5ad6c7d6c7a373",
-    "changed": false
-   },
-   "AC6502-COB": {
-    "commit": "8263dcb6ada6add3b14954a443b58d47a66fe96a",
-    "changed": false
-   },
-   "AC6502-DEV": {
-    "commit": "f48ee0fd03ed8703aed879bb963acef59c4bd3f4",
-    "changed": false
-   },
-   "AC6502-KIM": {
-    "commit": "0e5f07689567788be97f131b3717bc812706234a",
-    "changed": false
-   },
-   "AC6502-VCS": {
-    "commit": "634dfe3b27a405e9a07dd66d182757adc9a857af",
-    "changed": false
-   },
-   "AC6502-WWW": {
-    "commit": "8b66c9f80ae41bdb5fe9c00b3de74e489ea17eff",
-    "changed": true
-   }
-  }
+  ]
  },
  "cob": {
   "image": {
@@ -154,16 +128,16 @@
    "alt": "The COB from above: two backplanes and a helper full of cards on a plate, and its keyboard in a case in front"
   },
   "box": [
-   0.0979,
+   0.1583,
    0.0906,
-   0.9021,
+   0.9629,
    0.9094
   ],
   "stops": [
    {
     "title": "Processor and memory",
     "text": "There's no motherboard: the processor is a card, and so are its memory and the ROM with BASIC, each one you can lift out. The RAM Card beside them adds 512 KB for bigger programs.",
-    "x": 38.25,
+    "x": 44.33,
     "y": 25.84,
     "closeup": {
      "file": "tour/cob-processor-and-memory",
@@ -179,7 +153,7 @@
    {
     "title": "Video",
     "text": "The Video Card is a TMS9918A, the graphics chip of the ColecoVision and the MSX, with 16 KB of video memory of its own, for a TV or monitor with a composite input.",
-    "x": 23.9,
+    "x": 29.98,
     "y": 26.5,
     "closeup": {
      "file": "tour/cob-video",
@@ -195,7 +169,7 @@
    {
     "title": "Sound",
     "text": "A stand-in for the Commodore 64's SID sound chip: three voices with real filters, out of the RCA jacks to any powered speaker.",
-    "x": 20.83,
+    "x": 26.91,
     "y": 14.91,
     "closeup": {
      "file": "tour/cob-sound",
@@ -211,7 +185,7 @@
    {
     "title": "Storage",
     "text": "Save your programs to a CompactFlash card on the Storage Card.",
-    "x": 47.48,
+    "x": 53.55,
     "y": 25.84,
     "closeup": {
      "file": "tour/cob-storage",
@@ -227,7 +201,7 @@
    {
     "title": "Keyboard",
     "text": "The keyboard has a case of its own, on a cable to the encoder at the end of the backplanes. Its back edge has two Atari-style joystick ports.",
-    "x": 43.92,
+    "x": 50.0,
     "y": 73.98,
     "closeup": {
      "file": "tour/cob-keyboard",
@@ -243,7 +217,7 @@
    {
     "title": "Room to grow",
     "text": "Two backplanes and a helper give this COB twelve slots, with two still free. Fit the cards you want in any slot, and the BIOS finds them when it starts.",
-    "x": 58.59,
+    "x": 64.66,
     "y": 28.01,
     "closeup": {
      "file": "tour/cob-room-to-grow",
@@ -256,33 +230,7 @@
      "alt": "Close-up of the Backplane Helper: an empty card slot in the middle, the GPIO Card standing in the slot beyond it, the bus ribbon from the Backplane in its header, and the backs of the Backplane's cards at the left"
     }
    }
-  ],
-  "_sources": {
-   "AC6502-ACE": {
-    "commit": "d4325354c4539d37be227f6f5c5ad6c7d6c7a373",
-    "changed": false
-   },
-   "AC6502-COB": {
-    "commit": "8263dcb6ada6add3b14954a443b58d47a66fe96a",
-    "changed": false
-   },
-   "AC6502-DEV": {
-    "commit": "f48ee0fd03ed8703aed879bb963acef59c4bd3f4",
-    "changed": false
-   },
-   "AC6502-KIM": {
-    "commit": "0e5f07689567788be97f131b3717bc812706234a",
-    "changed": false
-   },
-   "AC6502-VCS": {
-    "commit": "634dfe3b27a405e9a07dd66d182757adc9a857af",
-    "changed": false
-   },
-   "AC6502-WWW": {
-    "commit": "8b66c9f80ae41bdb5fe9c00b3de74e489ea17eff",
-    "changed": true
-   }
-  }
+  ]
  },
  "dev": {
   "image": {
@@ -382,33 +330,7 @@
      "alt": "Close-up of the VGA Card standing in the Backplane, seen from the front right: its name, the module marked PICO9918 and the blue VGA socket at its back edge, the Sound Card behind it with its red and white audio jacks, and empty card slots in front of it"
     }
    }
-  ],
-  "_sources": {
-   "AC6502-ACE": {
-    "commit": "d4325354c4539d37be227f6f5c5ad6c7d6c7a373",
-    "changed": false
-   },
-   "AC6502-COB": {
-    "commit": "8263dcb6ada6add3b14954a443b58d47a66fe96a",
-    "changed": false
-   },
-   "AC6502-DEV": {
-    "commit": "f48ee0fd03ed8703aed879bb963acef59c4bd3f4",
-    "changed": false
-   },
-   "AC6502-KIM": {
-    "commit": "0e5f07689567788be97f131b3717bc812706234a",
-    "changed": false
-   },
-   "AC6502-VCS": {
-    "commit": "634dfe3b27a405e9a07dd66d182757adc9a857af",
-    "changed": false
-   },
-   "AC6502-WWW": {
-    "commit": "8b66c9f80ae41bdb5fe9c00b3de74e489ea17eff",
-    "changed": true
-   }
-  }
+  ]
  },
  "kim": {
   "image": {
@@ -524,33 +446,7 @@
      "alt": "Close-up of the left edge of the board: the bus header, its pins labeled from GND and A0 to VCC, and the cartridge slot beside it, with the power switch and socket behind them, the processor at the right and the end of the breadboards in front"
     }
    }
-  ],
-  "_sources": {
-   "AC6502-ACE": {
-    "commit": "d4325354c4539d37be227f6f5c5ad6c7d6c7a373",
-    "changed": false
-   },
-   "AC6502-COB": {
-    "commit": "8263dcb6ada6add3b14954a443b58d47a66fe96a",
-    "changed": false
-   },
-   "AC6502-DEV": {
-    "commit": "f48ee0fd03ed8703aed879bb963acef59c4bd3f4",
-    "changed": false
-   },
-   "AC6502-KIM": {
-    "commit": "0e5f07689567788be97f131b3717bc812706234a",
-    "changed": false
-   },
-   "AC6502-VCS": {
-    "commit": "634dfe3b27a405e9a07dd66d182757adc9a857af",
-    "changed": false
-   },
-   "AC6502-WWW": {
-    "commit": "8b66c9f80ae41bdb5fe9c00b3de74e489ea17eff",
-    "changed": true
-   }
-  }
+  ]
  },
  "vcs": {
   "image": {
@@ -666,32 +562,6 @@
      "alt": "Close-up of the joystick board's row of eight red LEDs, the second port behind them in its opening in the clear top, and the joystick's round white buttons in front"
     }
    }
-  ],
-  "_sources": {
-   "AC6502-ACE": {
-    "commit": "d4325354c4539d37be227f6f5c5ad6c7d6c7a373",
-    "changed": false
-   },
-   "AC6502-COB": {
-    "commit": "8263dcb6ada6add3b14954a443b58d47a66fe96a",
-    "changed": false
-   },
-   "AC6502-DEV": {
-    "commit": "f48ee0fd03ed8703aed879bb963acef59c4bd3f4",
-    "changed": false
-   },
-   "AC6502-KIM": {
-    "commit": "0e5f07689567788be97f131b3717bc812706234a",
-    "changed": false
-   },
-   "AC6502-VCS": {
-    "commit": "634dfe3b27a405e9a07dd66d182757adc9a857af",
-    "changed": false
-   },
-   "AC6502-WWW": {
-    "commit": "8b66c9f80ae41bdb5fe9c00b3de74e489ea17eff",
-    "changed": true
-   }
-  }
+  ]
  }
 }

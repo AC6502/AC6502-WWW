@@ -1,12 +1,13 @@
 """One build as one 3D model, a GLB: what its stills, its tour, its exploded view and any model a visitor turns are all
 made from. Needs build123d (repos.use_venv) and KiCad 10.
 
-  assemble(name)    work/assembly/<name>/<name>.glb and its sources.json, from tools/scene.py's Scene of the build;
+  assemble(name)    work/assembly/<name>/<name>.glb and its sources.json, from tools/scene.py's Scene of the build,
+                    replaced only when a part differs (parts), and the parts that do are named;
                     work/assembly/<name>/cameras.json, tools/cameras.json's shots framed on it, and the table's height;
                     work/assembly/studio.hdr, the light tools/look.json describes, which every renderer uses
   variant_glb(name, variant)
                     a variant of the build for one picture, kept in work/assembly/<name>/variants/ and made again only
-                    when it's out of date: for a tour close-up, a card lifted out of its slot or the cards beside it
+                    when the build's model changed: for a tour close-up, a card lifted out of its slot or the cards beside it
                     left out (lift, leave_out); for tools/cameras.json's pictures, the build taken apart (explode: the
                     air in mm between its layers, LEVELS, each lifted clear of the one below), or only some boards
                     (only: their labels, with a cart's shell) with a cart's label on its shell (sticker: the label's
@@ -785,9 +786,19 @@ def assemble(name, variant=None):
 
 def _finish(M, name, folder, variant, log, decals, table):
     """The GLB written, with its cameras (on the table at table, meters, or at the model's lowest point), its decals
-    for the renderer when it has any, and its sources.json."""
+    for the renderer when it has any, and its sources.json. A build whose parts are all as they were keeps the GLB it
+    has, so every picture and variant made from it stays in date; otherwise the parts that differ are in the log."""
     out = os.path.join(folder, f'{name}.glb')
-    M.write(out)
+    new = out + '.new'
+    M.write(new)
+    if os.path.exists(out) and not variant:
+        was, now = parts(out), parts(new)
+        differ = sorted(k for k in {**was, **now} if was.get(k) != now.get(k))
+        log += [('CHANGED', k) for k in differ] or [('Nothing changed', 'every picture of it stands')]
+        if not differ:
+            os.remove(new)
+    if os.path.exists(new):
+        os.replace(new, out)
     studio_hdr(os.path.join(repos.WORK, 'assembly', 'studio.hdr'))
     with open(os.path.join(folder, 'cameras.json'), 'w') as f:
         json.dump(cameras(out, table, tight=bool(variant)), f, indent=1)
@@ -800,39 +811,33 @@ def _finish(M, name, folder, variant, log, decals, table):
         with open(os.path.join(folder, 'variant.json'), 'w') as f:
             json.dump(variant, f, indent=1)
         made.append('variant.json')
-    repos.record(folder, made, {'made_from': made_from()})
+    repos.record(folder, made)
     return out, log
 
 
-# what a variant's GLB is made from, besides the KiCad repositories: when what one says changes, the variant is made again
-MADE_FROM = ('scene.py', 'scene.json', 'assemble.py', 'look.json', 'hardware.py', 'hardware.json', 'cables.json')
+def parts(path):
+    """{each part of a GLB, by its path of names: its place, shapes and materials, as a digest}. Two models with the same
+    parts make the same picture, whatever was reworded, renamed or exported again in the repositories they came from."""
+    import numpy as np
+    j, binary = read_glb(path)
+    out = {}
 
-
-def _meaning(path):
-    """What a file says, without its notes and comments (repos.meaning)."""
-    return repos.meaning(open(path, 'rb').read(), path)
-
-
-def made_from(at=None):
-    """A fingerprint of what MADE_FROM says (_meaning), so that a note, a comment or a file's date changes nothing; with
-    at, of the files as they were at that AC6502-WWW commit (None if git can't give them)."""
-    h = hashlib.sha256()
-    for f in MADE_FROM:
-        path = os.path.join(HERE, f)
-        if at:
-            r = subprocess.run(['git', '-C', repos.WWW, 'show', f'{at}:tools/{f}'], capture_output=True)
-            if r.returncode:
-                return None
-            with tempfile.NamedTemporaryFile(suffix=os.path.splitext(f)[1], delete=False) as t:
-                t.write(r.stdout)
-            try:
-                meaning = _meaning(t.name)
-            finally:
-                os.unlink(t.name)
-        else:
-            meaning = _meaning(path)
-        h.update(f.encode() + b'\0' + meaning + b'\0')
-    return h.hexdigest()
+    def walk(i, trail, P):
+        n = j['nodes'][i]
+        trail = f"{trail}/{n.get('name', i)}" if trail else n.get('name', str(i))
+        A = P @ (np.array(n['matrix']).reshape(4, 4).T if 'matrix' in n else np.eye(4))
+        if 'mesh' in n:
+            h = hashlib.sha256((np.round(A, 7) + 0.0).tobytes())
+            for p in j['meshes'][n['mesh']]['primitives']:
+                h.update((np.round(_accessor(j, binary, p['attributes']['POSITION']), 7) + 0.0).tobytes())
+                h.update(_accessor(j, binary, p['indices']).astype(np.uint32).tobytes())
+                h.update(json.dumps(j['materials'][p['material']], sort_keys=True).encode())
+            out[trail] = h.hexdigest()
+        for c in n.get('children', []):
+            walk(c, trail, A)
+    for r in j['scenes'][0]['nodes']:
+        walk(r, '', np.eye(4))
+    return out
 
 
 def variant_slug(variant):
@@ -854,35 +859,13 @@ def variant_slug(variant):
 
 
 def variant_glb(name, variant):
-    """A variant of the build for one close-up (a card lifted, or its neighbors left out: tools/tours.py), kept in
-    work/assembly/<name>/variants/<slug>/ so it is made once: made again only when it's missing, older than the build's
-    own GLB, when what the tools and data it's made from say has changed (MADE_FROM, by made_from's fingerprint: a
-    note, a comment or a file's date isn't a change), or made from other commits of the KiCad repositories. Its path."""
-    folder = os.path.join(repos.WORK, 'assembly', name, 'variants', variant_slug(variant))
-    out = os.path.join(folder, f'{name}.glb')
-    rec = os.path.join(folder, 'sources.json')
-    stale = not os.path.exists(out) or not os.path.exists(rec) or _stale(out, os.path.join(repos.WORK, 'assembly', name, f'{name}.glb'))
-    if not stale and variant.get('sticker'):              # its label's artwork, which no repository record covers
-        stale = _stale(out, os.path.expanduser(variant['sticker']))
-    if not stale:
-        kept = json.load(open(rec))
-        now_print = made_from()
-        if 'made_from' in kept:
-            stale = kept['made_from'] != now_print
-        else:
-            # made before the fingerprint: judged by the fingerprint of the files at the AC6502-WWW commit it was made
-            # from (when that tree was clean), and if that matches it takes the fingerprint, so a variant isn't made
-            # again only to record one
-            www = kept['from'].get('AC6502-WWW', {})
-            stale = www.get('changed', True) or made_from(www.get('commit')) != now_print
-            if not stale:
-                kept['made_from'] = now_print
-                with open(rec, 'w') as f:
-                    json.dump(kept, f, indent=1)
-                    f.write('\n')
-    if not stale:
-        stale = bool(repos.models_changed(json.load(open(rec))['from']))
-    if stale:
+    """A variant of the build for one picture (a card lifted, or its neighbors left out: tools/tours.py), kept in
+    work/assembly/<name>/variants/<slug>/. Made when it's missing, or older than the build's own GLB, which changes only
+    when one of its parts does (_finish), or than its cart's label. After a change to how a variant itself is made,
+    delete its folder. Its path."""
+    out = os.path.join(repos.WORK, 'assembly', name, 'variants', variant_slug(variant), f'{name}.glb')
+    sticker_ = [os.path.expanduser(variant['sticker'])] if variant.get('sticker') else []
+    if _stale(out, os.path.join(repos.WORK, 'assembly', name, f'{name}.glb'), *sticker_):
         assemble(name, variant)
     return out
 

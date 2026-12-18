@@ -20,7 +20,9 @@ emulators and their download buttons, the fonts and deploying. Work in `site/` w
 [tools/README.md](../tools/README.md) is the guide: every command of `python3 tools/build.py`, what each tool does,
 the renderers and the cables. The KiCad repositories are the source: a tool here reads a board, a plate or a part
 from them and never copies one. Confirm a change with a small render (a crop, one close-up, one build, or fewer
-samples) before rendering the full set, which takes about 80 minutes.
+samples) before rendering the full set, which takes about 80 minutes. After a change to a board or a part, run
+`python3 tools/build.py assemble` on its build first: it names the parts that differ, and only the pictures that show
+one of them need rendering again.
 
 ## Files you don't edit by hand
 
@@ -47,7 +49,7 @@ For the pictures, from the top of the repository:
 
 ```sh
 python3 tools/build.py check   # the hardware against the base drawings, the printed parts the tops call for, and the cables' fit
-python3 tools/build.py tours   # the tour's points land on their parts, and no still or close-up is out of date
+python3 tools/build.py tours   # the tour's points land on their parts, and each picture matches its camera
 ```
 
 ## Conventions

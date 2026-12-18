@@ -7,14 +7,14 @@ site/) for the web copies of the stills.
                               still's web copies in site/public/img/tour/; with preview, a folder, each still with its
                               points, their parts' outlines and titles drawn on it, and a contact sheet of them all,
                               and for a build with close-ups a contact sheet of those, each with its stop's number and
-                              title. Returns the faults; nothing is written when there are any.
+                              title. Returns the faults; a build with any keeps the tour it has, and the others are
+                              written.
   write_closeup_cameras(name, option=None, folder=None)
                               work/closeups/<BUILD>/cameras.json, each stop's close-up camera (below), which
                               tools/build.py closeups writes and renders; with option, a trial of that option of each
                               stop that gives it, into folder. Returns (its path, the shots, faults).
   closeups_due(name, shots)   which of those shots to render: each with no picture yet, or one rendered through
-                              another camera or at another size; all of them when the close-ups are older than the
-                              boards' data.
+                              another camera or at another size.
 
 Where a point goes. A stop names parts by board and reference (tools/tours.json says how). Each part's middle on its
 board, from the board's measured data (CAD/Boards/ in its KiCad repository: the part's body), or for a board that isn't
@@ -67,14 +67,12 @@ the nearest softbox, is a note.
 
 Faults: a board, a reference or a zone the build doesn't have; a board label used twice and named without its place;
 a point that lands off the machine (on a transparent pixel of the still); two points closer than tools/tours.json's
-press target allows, or a point too near the picture's edge; a still that doesn't match its camera; and a still
-older than the boards' measured data or the plates' data it shows (those changed in a KiCad repository since the
-commit the still's sources.json records: render the still again). A still older than a board's PCB file is a note:
-the picture may show old silkscreen, but no part has moved. A close-up is checked the same way, and faults when its
+press target allows, or a point too near the picture's edge; and a still that doesn't match its camera. A picture made
+before the build's model last changed is a note, never a fault: the note names it, and whoever runs this decides whether
+it shows the part that changed (older). A close-up is checked the same way, and faults when its
 stop has no alt for it, when it was rendered through a camera other than the one its stop's parts give now (a part
 moved, the parts its close-up is framed on changed, its closeup's own direction or option changed, or
-tools/cameras.json's closeup changed), when it isn't the camera's size (a quick look rendered smaller), and when it is older than the
-boards' measured data or the plates' data. A close-up camera whose mirrored view falls inside a softbox is a fault
+tools/cameras.json's closeup changed), and when it isn't the camera's size (a quick look rendered smaller). A close-up camera whose mirrored view falls inside a softbox is a fault
 whether its picture is rendered yet or not. Two stops of a build
 with the same title are a fault, since their close-ups would share a name. A build with no close-ups yet is a note.
 """
@@ -249,30 +247,12 @@ def check_still(alpha, s, bounds):
     return []
 
 
-def stale(name, kind='stills', what='the still', again='render it again'):
-    """(faults, notes): what changed in the KiCad repositories since the commits the still (or the close-ups, kind
-    'closeups') were rendered from. A deleted file isn't counted: a board retired from a repo is in no build, and a
-    build that used one would no longer assemble."""
-    rec = os.path.join(repos.WORK, kind, name, 'sources.json')
-    plural = what.endswith('s')
-    if not os.path.exists(rec):
-        return [], [f"{name}: {what} {'have' if plural else 'has'} no sources.json, so {'their' if plural else 'its'} "
-                    f"age is unknown"]
-    made = json.load(open(rec))['from']
-    faults, notes = [], []
-    for r in repos.REPOS:
-        c = made.get(f'AC6502-{r}', {}).get('commit')
-        if not c:
-            continue
-        what_ = what + (' are' if plural else ' is')
-        for paths, out, data in ((['CAD/Boards', 'CAD/Parts'], faults, "boards' measured data or plates' data"),
-                                 (['Hardware'], notes, 'PCB files')):
-            changed = subprocess.run(['git', '-C', repos.repo_dir(r), 'diff', '--name-only', '--diff-filter=d', c, '--', *paths],
-                                     capture_output=True, text=True).stdout.splitlines()
-            if changed:
-                out.append(f'{name}: {what_} older than AC6502-{r}\'s {data} ({len(changed)} files changed since '
-                           f'{c[:7]}, e.g. {changed[0]}): {again}')
-    return faults, notes
+def older(name, pngs):
+    """Those of these pictures made before the build's model last changed. tools/assemble.py replaces a model only when
+    one of its parts differs, so nothing reworded in a KiCad repository counts here."""
+    glb = os.path.join(repos.WORK, 'assembly', name, f'{name}.glb')
+    t = os.path.getmtime(glb) if os.path.exists(glb) else 0
+    return [p for p in pngs if os.path.exists(p) and os.path.getmtime(p) < t]
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -499,14 +479,11 @@ def closeups_due(name, shots):
     want = json.load(open(os.path.join(folder, 'cameras.json')))['shots']
     rec = os.path.join(folder, f'{name}-cameras.json')
     made = json.load(open(rec))['shots'] if os.path.exists(rec) else {}
-    old, _ = stale(name, 'closeups', 'the close-ups')
     due = {}
     for k in shots:
         png = os.path.join(folder, f'{name}-{k}.png')
         if not os.path.exists(png):
             due[k] = 'no picture yet'
-        elif old:
-            due[k] = 'older than the boards\' data'
         elif not _same_camera(made.get(k), want[k]):
             due[k] = 'its camera changed'
         elif Image.open(png).size != tuple(want[k]['size']):
@@ -532,9 +509,7 @@ def tour(name):
     still = os.path.join(repos.WORK, 'stills', name, f'{name}-top.png')
     alpha = np.asarray(Image.open(still).convert('RGBA'))[..., 3]
     faults = [f'{name}: {f}' for f in check_still(alpha, s, bounds)]
-    f, notes = stale(name)
-    faults += f
-    notes.append(f'{name}: camera from {cam_from}')
+    notes = [f'{name}: camera from {cam_from}']
     placed = placed_stops(name, faults)
     # the close-ups: those rendered, each checked against the camera its stop's parts give now
     folder = os.path.join(CLOSEUPS, name)
@@ -575,10 +550,11 @@ def tour(name):
                 notes.append(f"{what}: lifted {c['lift']:g} mm, {need:.1f} needed")
     rec = os.path.join(folder, f'{name}-cameras.json')
     made = json.load(open(rec))['shots'] if os.path.exists(rec) else {}
-    if any(os.path.exists(os.path.join(folder, f'{name}-{k}.png')) for k in want):
-        f, n = stale(name, 'closeups', 'the close-ups', f'python3 tools/build.py closeups {name}')
-        faults += f
-        notes += n
+    old = older(name, [still] + [os.path.join(folder, f'{name}-{k}.png') for k in want])
+    if old:
+        notes.append(f"{name}: made before its model last changed: {', '.join(os.path.basename(p) for p in old)}. Render "
+                     f"again those that show a part that changed (python3 tools/build.py closeups {name} --stops NAME), and touch "
+                     f"the rest")
     stops, drawn, closeups, missing = [], [], [], []
     for i, (st, x) in enumerate(zip(spec['stops'], placed), 1):
         if x is None:
@@ -750,22 +726,25 @@ def make(names=None, preview_dir=None):
         t, d, f, n = tour(name)
         faults += f
         notes += n
-        done[name] = (t, d)
+        if f:
+            print(f'{name}: has faults, so its tour stays as it is')
+        else:
+            done[name] = (t, d)
     for n in notes:
         print('NOTE', n)
-    if faults:
+    if not done:
         return faults
     out = json.load(open(OUT)) if os.path.exists(OUT) else {}
     out['_about'] = ('Written by tools/build.py tours from tools/tours.json, the tour\'s one source: edit that and run '
                      'the tool again, never this file. Each build\'s tour picture and its stops, each point placed from '
                      'the boards\' data on the picture, in percent across and down it, and its close-up once '
-                     'tools/build.py closeups has rendered it. _sources: the commits it was made from.')
+                     'tools/build.py closeups has rendered it.')
     for name, (t, d) in done.items():
         spec = DATA['builds'][name]
         im = DATA['image']
         still = os.path.join(repos.WORK, 'stills', name, f'{name}-top.png')
         out[spec['id']] = {'image': web_image(still, spec['id'], im['widths'], spec['alt']), 'box': machine_box(still, t['stops']),
-                           'stops': t['stops'], '_sources': repos.sources()}
+                           'stops': t['stops']}
         for c in d['closeups']:
             t['stops'][c['index']]['closeup'] = web_image(c['png'], f"{spec['id']}-{c['slug']}",
                                                           DATA['closeup']['widths'], c['alt'])
@@ -792,4 +771,4 @@ def make(names=None, preview_dir=None):
         shown.append(contact_sheet(shown, preview_dir))
     for s in shown + sheets:
         print(s)
-    return []
+    return faults
