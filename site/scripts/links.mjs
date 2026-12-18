@@ -7,7 +7,7 @@
 // must be a file there, and a #name must be an id on the page it points to. A web address is fetched, following
 // redirects, and must answer 200. Two kinds are listed apart, not as failures: ac6502.org's own addresses while the
 // domain serves nothing (the page's canonical and preview links, before the site is live), and pages behind
-// Cloudflare's bot check (Tindie's store answers a script 403): open those in a browser.
+// Cloudflare's bot check: open those in a browser.
 // Exits 1 if anything fails.
 
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs'

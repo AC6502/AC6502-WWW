@@ -101,7 +101,7 @@ work/render-venv/bin/python tools/render_mitsuba.py ACE --spp 512
 node tools/render_three.mjs ACE --spp 512 --denoise yes
 ```
 
-The stills for the page and Tindie are Blender's, made into `work/stills/BUILD/`:
+The stills for the page are Blender's, made into `work/stills/BUILD/`:
 `Blender -b -P tools/render_blender.py -- BUILD --samples 512 --out work/stills/BUILD --name BUILD`, about seven minutes a
 build on this Mac. The shadow fades out at each still's edge (`composite.py`'s `edge_fade`), so none ends in a line.
 In every picture the right audio jack is red and the cards' labels face up. A full render, every still and every

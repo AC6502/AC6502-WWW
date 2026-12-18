@@ -7,7 +7,7 @@
   "exploded": {"size": [2400, 1800], "camera": "perspective", "azimuth": 38, "elevation": 30, "fov": 24, "fill": 0.9,
    "_about": "The exploded pictures' shot (pictures: exploded): the three-quarter's camera, front right and a little above, in a 4:3 frame, as a build taken apart stands taller than it is assembled."},
   "three-quarter": {"size": [2400, 1600], "camera": "perspective", "azimuth": 38, "elevation": 30, "fov": 24, "fill": 0.86,
-   "_about": "The general product shot: front right, a little above (owner, 2026-12-09: from the right, so the COB's and the DEV's cards show their parts sides; the ACE's first hero was from the front left, and tools/look.json's studio was mirrored with it). Tindie's one as-built mock-up and the landing page's hero."},
+   "_about": "The general product shot: front right, a little above (owner, 2026-12-09: from the right, so the COB's and the DEV's cards show their parts sides; the ACE's first hero was from the front left, and tools/look.json's studio was mirrored with it). The landing page's hero."},
   "back": {"size": [2400, 1100], "camera": "perspective", "azimuth": 180, "elevation": 0, "fov": 18, "fill": 0.9,
    "_about": "Level, from behind, the camera at the height of the build's middle: the connectors along the back edges, the base for \"Ports, and what plugs in\". A long lens, so the back edges read nearly flat. 1100 high so the tallest build (the VCS Board with its cart) is framed by its width as the others are, with room under it for its shadow."},
   "closeup": {"on": "stop", "size": [1200, 900], "camera": "perspective", "azimuth": 38, "elevation": 36, "fov": 10, "fill": 0.7,

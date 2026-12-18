@@ -51,9 +51,7 @@
   "hero": {
     "buildIt": "Build it",
     "docs": "Docs",
-    "emulate": "Emulate it",
-    "tindieLead": "Rather not order boards yourself?",
-    "tindie": "Boards on Tindie"
+    "emulate": "Emulate it"
   },
   "tour": {
     "title": "Take the tour",
@@ -103,7 +101,7 @@
   },
   "start": {
     "title": "Start building",
-    "lede": "Pick a build, read its guide, and order the boards yourself or buy them on Tindie.",
+    "lede": "Pick a build, read its guide, and order the boards.",
     "discord": "Questions along the way? Ask in the Discord.",
     "buttons": [
       {
@@ -113,10 +111,6 @@
       {
         "label": "Docs",
         "link": "docs"
-      },
-      {
-        "label": "Tindie",
-        "link": "tindie"
       },
       {
         "label": "Discord",

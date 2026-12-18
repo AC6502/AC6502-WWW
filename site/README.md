@@ -33,7 +33,7 @@ npm run links      # checks every link in .output/public/ and every web address 
 `npm run links` fails on a path that isn't on the site, a `#name` with no id to
 go to, or a web address that doesn't answer. It lists apart, without failing,
 ac6502.org's own addresses while the domain serves nothing, and any page behind
-a bot check (Tindie's store), which you open in a browser.
+a bot check, which you open in a browser.
 
 `npm run dev`, `npm run build` and `npm run generate` first look up the
 emulators' latest releases (see [The download buttons](#the-download-buttons)).
@@ -50,7 +50,7 @@ what the page says never means editing a component.
 |---|---|
 | `data/site.json` | The site's name and address, the builds in the order the menu shows them, the build `/` opens on, and the footer |
 | `data/page.json` | Every heading, button label and line that isn't about one build: the opening line, each section's title and introduction |
-| `data/links.json` | Links used across the page: GitHub, the documentation, the Tindie store, Discord |
+| `data/links.json` | Links used across the page: GitHub, the documentation, Discord |
 | `data/builds/ace.json` and the other four | One build each: its name, tagline, the paragraph about what you can do with it, its links, ports, Emulation settings and software, and its cartridge paragraph |
 | `data/generated/tours.json` | Each build's tour: its picture and its stops, with their titles, sentences and close-ups. Written by a script from `tools/tours.json`, never edited here: see [The tour](#the-tour) |
 | `data/software.json` | Every program the Emulation section can load: its name, kind and one line |
@@ -63,10 +63,9 @@ chosen build's name there; `page.json` lists each one at the top.
 
 **An empty value hides what uses it.** Discord's link in `links.json` is empty,
 so neither Discord button shows; fill it in and both appear. The same goes for
-a build's Tindie link (the "Boards on Tindie" line), a build's `emulator` (the
-DEV has none, so it has no Emulate button and no downloads) and a build's
-`carts` paragraph (the KIM's is empty, so its page has no Games and cartridges
-section and no Carts link in the header).
+a build's `emulator` (the DEV has none, so it has no Emulate button and no
+downloads) and a build's `carts` paragraph (the KIM's is empty, so its page has
+no Games and cartridges section and no Carts link in the header).
 
 **A line not written yet goes in square brackets,** so a search of the `data/`
 folder for `[` finds every one. None is left.
