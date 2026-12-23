@@ -263,7 +263,7 @@
     },
     {
       "id": "kim-from-boards",
-      "title": "The KIM in pieces",
+      "title": "The original KIM",
       "date": "June 2026",
       "text": "The KIM as it was first built, from separate boards joined by ribbon cable, with a circuit already on the breadboards.",
       "image": {
@@ -507,7 +507,7 @@
           1600
         ],
         "width": 1600,
-        "height": 1200,
+        "height": 768,
         "alt": "A workbench covered in tools, bags of screws and standoffs, ribbon cable and printed corners, with a KIM in the middle"
       },
       "thumb": {
@@ -575,7 +575,7 @@
     },
     {
       "id": "every-board",
-      "title": "Every board on the table",
+      "title": "Early boards on the table",
       "date": "October 2025",
       "text": "The COB's cards and helpers, the keypad and a Main Board on a Backplane, all laid out at once.",
       "image": {
@@ -653,7 +653,7 @@
     },
     {
       "id": "early-boards",
-      "title": "Early boards",
+      "title": "Two early machines",
       "date": "July 2024",
       "text": "An early DEV with a display card and a Serial Card, and a Main Board with a Serial Card Pro.",
       "image": {
