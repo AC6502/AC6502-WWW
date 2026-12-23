@@ -13,7 +13,7 @@
     "preview": "serve .output/public -l 3000",
     "links": "node scripts/links.mjs",
     "images": "node scripts/images.mjs",
-    "photo": "node scripts/photo.mjs",
+    "gallery": "node scripts/gallery.mjs",
     "postinstall": "nuxt prepare"
   },
   "dependencies": {

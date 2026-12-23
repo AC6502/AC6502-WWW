@@ -2,7 +2,7 @@
 
 /** A picture. With no `file` it is drawn as a striped box with `placeholder` written on it. */
 export interface Picture {
-  /** Under public/img/, without the width or extension: "photos/ace" for photos/ace-1280.webp; or an SVG drawing with
+  /** Under public/img/, without the width or extension: "builds/ace-render" for builds/ace-render-1280.webp; or an SVG drawing with
    * its extension, "ports/ace.svg", served as it is. */
   file: string
   /** The widths written by `npm run images`, smallest first. */
@@ -12,6 +12,17 @@ export interface Picture {
   alt: string
   /** Marks a stand-in: the text of an empty box, or a note under a picture that is there. */
   placeholder?: string
+}
+
+/** One photo in the gallery, from data/gallery.json. */
+export interface Photo {
+  id: string
+  title: string
+  date: string
+  text: string
+  image: Picture
+  /** Cut square. Its link carries the title, so its alt is empty. */
+  thumb: Picture
 }
 
 export interface TourStop {

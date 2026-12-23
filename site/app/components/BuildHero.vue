@@ -33,8 +33,8 @@ const fullName = computed(() => {
         <a v-if="build.emulation.emulator" href="#emulate" class="btn">{{ page.hero.emulate }}</a>
       </div>
     </div>
-    <!-- The photo's frame is 5:4 on black, the owner's photos' shape and background: a long build's photo, or
-         a render, is shown whole, and its black runs into the frame's with no edge. -->
+    <!-- The render's frame is 5:4 on black, the render's own background: a long build is shown whole, and its
+         black runs into the frame's with no edge. -->
     <figure class="m-0 min-w-0 flex-[1_1_520px]">
       <div class="aspect-[5/4] bg-neutral-950">
         <PicturePlaceholder
@@ -51,5 +51,6 @@ const fullName = computed(() => {
       </figcaption>
     </figure>
     </div>
+    <PhotoGallery />
   </section>
 </template>

@@ -12,7 +12,7 @@ need.
 
 ## Changing the site
 
-[site/README.md](../site/README.md) is the guide: where the page's words and pictures live, the photos, the tour, the
+[site/README.md](../site/README.md) is the guide: where the page's words and pictures live, the gallery, the tour, the
 emulators and their download buttons, the fonts and deploying. Work in `site/` with `npm run dev`.
 
 ## Changing the pictures
@@ -30,7 +30,7 @@ one of them need rendering again.
 |---|---|
 | `site/data/generated/tours.json`, `site/public/img/tour/` | `python3 tools/build.py tours` |
 | `site/public/img/ports/` | `python3 tools/build.py ports` |
-| The pictures' web copies in `site/public/img/` | `npm run images` and `npm run photo` in `site/` ([site/README.md](../site/README.md#pictures)) |
+| The pictures' web copies in `site/public/img/` | `npm run images` and `npm run gallery` in `site/` ([site/README.md](../site/README.md#pictures)) |
 | `site/data/generated/releases.json` | `npm run releases` in `site/`, before every `dev`, `build` and `generate`; not committed |
 | `work/` | the tools; never committed |
 

@@ -6,8 +6,9 @@ import emulatorsFile from '../../data/emulators.json'
 import softwareFile from '../../data/software.json'
 import carts from '../../data/carts.json'
 import gamesFile from '../../data/games.json'
+import galleryFile from '../../data/gallery.json'
 import tourFile from '../../data/generated/tours.json'
-import type { Build, Emulator, Game, Release, Software, Tour } from '~/utils/types'
+import type { Build, Emulator, Game, Photo, Release, Software, Tour } from '~/utils/types'
 
 const buildFiles = import.meta.glob('../../data/builds/*.json', { eager: true, import: 'default' }) as Record<
   string,
@@ -57,6 +58,7 @@ export function useContent() {
     software: software as Record<string, Software>,
     carts,
     games: gamesFile.games as Game[],
+    photos: galleryFile.photos as Photo[],
     release,
   }
 }

@@ -53,6 +53,14 @@
     "docs": "Docs",
     "emulate": "Emulate it"
   },
+  "gallery": {
+    "label": "Photos",
+    "back": "Scroll the photos back",
+    "forward": "Scroll the photos forward",
+    "previous": "Previous",
+    "next": "Next",
+    "close": "Close"
+  },
   "tour": {
     "title": "Take the tour",
     "intro": "Press a point to see what each part of the {name} does.",

@@ -1,0 +1,707 @@
+{
+  "_about": "The photos in the row at the top of every machine's page, in the order they show; the row is the same for every machine. A photo's `title`, `date` and `text` are shown under it when it is open, and its `alt` describes it for someone who can't see it. `npm run gallery -- <picture> <id>` makes the pictures and adds an entry, or remakes one that is there: see site/README.md, The gallery.",
+  "photos": [
+    {
+      "id": "ace-from-above",
+      "title": "The ACE",
+      "date": "December 2026",
+      "text": "The whole computer on one board: processor, memory, video, sound and keyboard. An SD card for your programs goes in at the top right.",
+      "image": {
+        "file": "gallery/ace-from-above",
+        "widths": [
+          800,
+          1600
+        ],
+        "width": 1600,
+        "height": 1200,
+        "alt": "The ACE from straight above, switched on: rows of chips and a teal BIOS socket above a black and white 67-key keyboard, with an SD card in its slot"
+      },
+      "thumb": {
+        "file": "gallery/ace-from-above-thumb",
+        "widths": [
+          160,
+          320
+        ],
+        "width": 320,
+        "height": 320,
+        "alt": ""
+      }
+    },
+    {
+      "id": "cob-from-above",
+      "title": "The COB",
+      "date": "December 2026",
+      "text": "Nine cards, one job each. From the left: serial port, sound, video, processor, memory, banked RAM, storage, clock, and the card the keyboard plugs into.",
+      "image": {
+        "file": "gallery/cob-from-above",
+        "widths": [
+          800,
+          1600
+        ],
+        "width": 1600,
+        "height": 1200,
+        "alt": "The COB from straight above, switched on: nine cards standing in three backplanes joined by rainbow ribbon cable, with the keyboard's connector at the right end"
+      },
+      "thumb": {
+        "file": "gallery/cob-from-above-thumb",
+        "widths": [
+          160,
+          320
+        ],
+        "width": 320,
+        "height": 320,
+        "alt": ""
+      }
+    },
+    {
+      "id": "dev-from-above",
+      "title": "The DEV",
+      "date": "December 2026",
+      "text": "The green Teensy 4.1 does the processor's job, so you can stop it, step it and change its clock from the white buttons. The Backplane beside it has five slots for cards.",
+      "image": {
+        "file": "gallery/dev-from-above",
+        "widths": [
+          800,
+          1600
+        ],
+        "width": 1600,
+        "height": 1200,
+        "alt": "The DEV from straight above: the DEV Board, with a green Teensy 4.1 in the middle and four white buttons along the front, joined by ribbon cable to an empty five-slot Backplane"
+      },
+      "thumb": {
+        "file": "gallery/dev-from-above-thumb",
+        "widths": [
+          160,
+          320
+        ],
+        "width": 320,
+        "height": 320,
+        "alt": ""
+      }
+    },
+    {
+      "id": "kim-from-above",
+      "title": "The KIM",
+      "date": "December 2026",
+      "text": "Key in machine code, read it back on the display, and wire circuits of your own on the breadboards. Press ESC and the monitor starts.",
+      "image": {
+        "file": "gallery/kim-from-above",
+        "widths": [
+          800,
+          1600
+        ],
+        "width": 1600,
+        "height": 1200,
+        "alt": "The KIM from straight above, switched on: two breadboards, a 24-key keypad and a green display that reads KIM Monitor v1.1, ESC to start"
+      },
+      "thumb": {
+        "file": "gallery/kim-from-above-thumb",
+        "widths": [
+          160,
+          320
+        ],
+        "width": 320,
+        "height": 320,
+        "alt": ""
+      }
+    },
+    {
+      "id": "vcs-from-above",
+      "title": "The VCS",
+      "date": "December 2026",
+      "text": "The three-board VCS: sound and video on the left, the processor and the cartridge slot in the middle, the keyboard and joysticks on the right.",
+      "image": {
+        "file": "gallery/vcs-from-above",
+        "widths": [
+          800,
+          1600
+        ],
+        "width": 1600,
+        "height": 1200,
+        "alt": "The three-board VCS from straight above, switched on: the Output Board, the Main Board and the Input Board in a row, joined by rainbow ribbon cable"
+      },
+      "thumb": {
+        "file": "gallery/vcs-from-above-thumb",
+        "widths": [
+          160,
+          320
+        ],
+        "width": 320,
+        "height": 320,
+        "alt": ""
+      }
+    },
+    {
+      "id": "wizards-lab-cart",
+      "title": "A game on a cartridge",
+      "date": "December 2026",
+      "text": "Wizards Lab in a printed shell with a label of its own. The icons say what it plays on: either kind of video, a joystick or the keyboard, and SID sound.",
+      "image": {
+        "file": "gallery/wizards-lab-cart",
+        "widths": [
+          600,
+          1200
+        ],
+        "width": 1200,
+        "height": 1600,
+        "alt": "A black cartridge on a wooden bench, its label showing the name Wizards Lab, a rainbow and six potion flasks"
+      },
+      "thumb": {
+        "file": "gallery/wizards-lab-cart-thumb",
+        "widths": [
+          160,
+          320
+        ],
+        "width": 320,
+        "height": 320,
+        "alt": ""
+      }
+    },
+    {
+      "id": "ace-on-the-bench",
+      "title": "The ACE at work",
+      "date": "November 2026",
+      "text": "An ACE running BASIC, with a ROM Cart beside it, on the desk where the boards are tested.",
+      "image": {
+        "file": "gallery/ace-on-the-bench",
+        "widths": [
+          800,
+          1600
+        ],
+        "width": 1600,
+        "height": 1200,
+        "alt": "An ACE on a desk, wired to a small monitor showing the AC6502 start screen and BASIC, with a ROM Cart, clips and a chip puller beside it"
+      },
+      "thumb": {
+        "file": "gallery/ace-on-the-bench-thumb",
+        "widths": [
+          160,
+          320
+        ],
+        "width": 320,
+        "height": 320,
+        "alt": ""
+      }
+    },
+    {
+      "id": "ace-and-kim",
+      "title": "The ACE and the KIM",
+      "date": "November 2026",
+      "text": "Two machines side by side on the desk, and again in the reflection above them.",
+      "image": {
+        "file": "gallery/ace-and-kim",
+        "widths": [
+          800,
+          1600
+        ],
+        "width": 1600,
+        "height": 1200,
+        "alt": "An ACE and a KIM side by side on a desk seen from above, reflected in the dark monitor that hangs over them"
+      },
+      "thumb": {
+        "file": "gallery/ace-and-kim-thumb",
+        "widths": [
+          160,
+          320
+        ],
+        "width": 320,
+        "height": 320,
+        "alt": ""
+      }
+    },
+    {
+      "id": "kim-ribbon",
+      "title": "The bus on a breadboard",
+      "date": "December 2026",
+      "text": "A Breadboard Helper brings every line of the KIM's bus out to the breadboards, each pin labeled, ready for a circuit of your own.",
+      "image": {
+        "file": "gallery/kim-ribbon",
+        "widths": [
+          800,
+          1600
+        ],
+        "width": 1600,
+        "height": 1200,
+        "alt": "A close view of a KIM's breadboards: a black Breadboard Helper with labeled pins, a rainbow ribbon cable, and blue, green, red and black wires"
+      },
+      "thumb": {
+        "file": "gallery/kim-ribbon-thumb",
+        "widths": [
+          160,
+          320
+        ],
+        "width": 320,
+        "height": 320,
+        "alt": ""
+      }
+    },
+    {
+      "id": "kim-lights",
+      "title": "Eight lights on the KIM",
+      "date": "August 2026",
+      "text": "A first circuit on the KIM's breadboards: eight LEDs that a program switches on and off. This KIM is built from separate boards; the KIM Board puts it all on one.",
+      "image": {
+        "file": "gallery/kim-lights",
+        "widths": [
+          800,
+          1600
+        ],
+        "width": 1600,
+        "height": 1280,
+        "alt": "A KIM built from separate boards, switched on, with eight red LEDs and bundles of blue, green, white and red wires on its breadboards"
+      },
+      "thumb": {
+        "file": "gallery/kim-lights-thumb",
+        "widths": [
+          160,
+          320
+        ],
+        "width": 320,
+        "height": 320,
+        "alt": ""
+      }
+    },
+    {
+      "id": "kim-from-boards",
+      "title": "The KIM in pieces",
+      "date": "June 2026",
+      "text": "The KIM as it was first built, from separate boards joined by ribbon cable, with a circuit already on the breadboards.",
+      "image": {
+        "file": "gallery/kim-from-boards",
+        "widths": [
+          800,
+          1600
+        ],
+        "width": 1600,
+        "height": 1200,
+        "alt": "A KIM built from separate boards on a wooden bench, seen from above: two upright cards, a Main Board, a display, a keypad with clear keys and two wired breadboards"
+      },
+      "thumb": {
+        "file": "gallery/kim-from-boards-thumb",
+        "widths": [
+          160,
+          320
+        ],
+        "width": 320,
+        "height": 320,
+        "alt": ""
+      }
+    },
+    {
+      "id": "ace-with-cf",
+      "title": "An ACE with CompactFlash",
+      "date": "June 2026",
+      "text": "The ACE takes either of two storage adapters. This one has the CompactFlash adapter, at the top right; the other takes an SD card.",
+      "image": {
+        "file": "gallery/ace-with-cf",
+        "widths": [
+          800,
+          1600
+        ],
+        "width": 1600,
+        "height": 1248,
+        "alt": "An ACE on a wooden bench from straight above, with an empty CompactFlash slot at the top right"
+      },
+      "thumb": {
+        "file": "gallery/ace-with-cf-thumb",
+        "widths": [
+          160,
+          320
+        ],
+        "width": 320,
+        "height": 320,
+        "alt": ""
+      }
+    },
+    {
+      "id": "making-a-cart",
+      "title": "Making a cartridge",
+      "date": "August 2026",
+      "text": "The program goes onto a chip in the programmer, the chip goes on a ROM Cart, and the cart goes in a shell. This one holds VC83 BASIC, by Willis Blackburn.",
+      "image": {
+        "file": "gallery/making-a-cart",
+        "widths": [
+          800,
+          1600
+        ],
+        "width": 1600,
+        "height": 1600,
+        "alt": "A chip programmer with a chip in its socket, a ROM Cart with an empty socket, and a gray cartridge labeled VC83 BASIC by Willis Blackburn"
+      },
+      "thumb": {
+        "file": "gallery/making-a-cart-thumb",
+        "widths": [
+          160,
+          320
+        ],
+        "width": 320,
+        "height": 320,
+        "alt": ""
+      }
+    },
+    {
+      "id": "cob-cards",
+      "title": "The COB, card by card",
+      "date": "April 2026",
+      "text": "Every card is labeled with its job. Pull one out to see what it did, or swap in another.",
+      "image": {
+        "file": "gallery/cob-cards",
+        "widths": [
+          800,
+          1600
+        ],
+        "width": 1600,
+        "height": 1200,
+        "alt": "The COB at an angle on a wooden bench: nine labeled black cards standing in a row on their backplanes, with the keyboard's board at the near end"
+      },
+      "thumb": {
+        "file": "gallery/cob-cards-thumb",
+        "widths": [
+          160,
+          320
+        ],
+        "width": 320,
+        "height": 320,
+        "alt": ""
+      }
+    },
+    {
+      "id": "vcs-basic",
+      "title": "BASIC on the VCS",
+      "date": "April 2026",
+      "text": "With no cartridge in, the VCS starts in BASIC. Here it has the Keyboard Helper to type on.",
+      "image": {
+        "file": "gallery/vcs-basic",
+        "widths": [
+          800,
+          1600
+        ],
+        "width": 1600,
+        "height": 1600,
+        "alt": "A VCS in front of a monitor that shows 6502 BASIC v1.0, with a black and white keyboard plugged into it"
+      },
+      "thumb": {
+        "file": "gallery/vcs-basic-thumb",
+        "widths": [
+          160,
+          320
+        ],
+        "width": 320,
+        "height": 320,
+        "alt": ""
+      }
+    },
+    {
+      "id": "vcs-desk",
+      "title": "A console with a keyboard",
+      "date": "April 2026",
+      "text": "The same VCS from the side: a monitor, three small boards and a keyboard on one cable make a whole computer.",
+      "image": {
+        "file": "gallery/vcs-desk",
+        "widths": [
+          600,
+          1200
+        ],
+        "width": 1200,
+        "height": 1600,
+        "alt": "The VCS, its keyboard and a monitor on a workbench, seen from above and to one side"
+      },
+      "thumb": {
+        "file": "gallery/vcs-desk-thumb",
+        "widths": [
+          160,
+          320
+        ],
+        "width": 320,
+        "height": 320,
+        "alt": ""
+      }
+    },
+    {
+      "id": "keyboard-helper",
+      "title": "The Keyboard Helper",
+      "date": "March 2026",
+      "text": "A 67-key keyboard for the COB and the VCS, with two joystick ports on the back.",
+      "image": {
+        "file": "gallery/keyboard-helper",
+        "widths": [
+          800,
+          1600
+        ],
+        "width": 1600,
+        "height": 1200,
+        "alt": "A black and white keyboard in a printed case with a clear top, at an angle on a wooden bench"
+      },
+      "thumb": {
+        "file": "gallery/keyboard-helper-thumb",
+        "widths": [
+          160,
+          320
+        ],
+        "width": 320,
+        "height": 320,
+        "alt": ""
+      }
+    },
+    {
+      "id": "kim-and-emulator",
+      "title": "The KIM and its emulator",
+      "date": "March 2026",
+      "text": "An early emulator on the screen, and the real KIM under it. The DEV stands behind, on the right.",
+      "image": {
+        "file": "gallery/kim-and-emulator",
+        "widths": [
+          800,
+          1600
+        ],
+        "width": 1600,
+        "height": 1200,
+        "alt": "A KIM on a desk under a monitor, where an emulator window shows the KIM's green display, with a DEV behind it"
+      },
+      "thumb": {
+        "file": "gallery/kim-and-emulator-thumb",
+        "widths": [
+          160,
+          320
+        ],
+        "width": 320,
+        "height": 320,
+        "alt": ""
+      }
+    },
+    {
+      "id": "four-machines",
+      "title": "Four of the family",
+      "date": "February 2026",
+      "text": "The COB, the VCS, the KIM and the DEV, clockwise from the top left. The DEV has a small screen board here, which it no longer uses.",
+      "image": {
+        "file": "gallery/four-machines",
+        "widths": [
+          800,
+          1600
+        ],
+        "width": 1600,
+        "height": 1123,
+        "alt": "Four machines on a wooden bench from above: the COB and the VCS at the top, the DEV and the KIM below"
+      },
+      "thumb": {
+        "file": "gallery/four-machines-thumb",
+        "widths": [
+          160,
+          320
+        ],
+        "width": 320,
+        "height": 320,
+        "alt": ""
+      }
+    },
+    {
+      "id": "assembly-day",
+      "title": "Assembly day",
+      "date": "February 2026",
+      "text": "A KIM comes together among the screws, standoffs, ribbon cable and printed corners that hold every machine together.",
+      "image": {
+        "file": "gallery/assembly-day",
+        "widths": [
+          800,
+          1600
+        ],
+        "width": 1600,
+        "height": 1200,
+        "alt": "A workbench covered in tools, bags of screws and standoffs, ribbon cable and printed corners, with a KIM in the middle"
+      },
+      "thumb": {
+        "file": "gallery/assembly-day-thumb",
+        "widths": [
+          160,
+          320
+        ],
+        "width": 320,
+        "height": 320,
+        "alt": ""
+      }
+    },
+    {
+      "id": "keypad-at-an-angle",
+      "title": "The first keypad",
+      "date": "October 2025",
+      "text": "The Keypad Helper and the Keypad LCD Helper, in a printed case with a clear top. This display is blue; later ones are green.",
+      "image": {
+        "file": "gallery/keypad-at-an-angle",
+        "widths": [
+          800,
+          1600
+        ],
+        "width": 1600,
+        "height": 1200,
+        "alt": "A keypad with black and white keys and a blue two-line display, at an angle on a cutting mat"
+      },
+      "thumb": {
+        "file": "gallery/keypad-at-an-angle-thumb",
+        "widths": [
+          160,
+          320
+        ],
+        "width": 320,
+        "height": 320,
+        "alt": ""
+      }
+    },
+    {
+      "id": "keypad-from-above",
+      "title": "Twenty-four keys",
+      "date": "October 2025",
+      "text": "Sixteen keys for the digits 0 to F, and eight to move around, edit and run.",
+      "image": {
+        "file": "gallery/keypad-from-above",
+        "widths": [
+          600,
+          1200
+        ],
+        "width": 1200,
+        "height": 1665,
+        "alt": "The keypad from straight above: a blue two-line display over 24 black and white keys"
+      },
+      "thumb": {
+        "file": "gallery/keypad-from-above-thumb",
+        "widths": [
+          160,
+          320
+        ],
+        "width": 320,
+        "height": 320,
+        "alt": ""
+      }
+    },
+    {
+      "id": "every-board",
+      "title": "Every board on the table",
+      "date": "October 2025",
+      "text": "The COB's cards and helpers, the keypad and a Main Board on a Backplane, all laid out at once.",
+      "image": {
+        "file": "gallery/every-board",
+        "widths": [
+          800,
+          1600
+        ],
+        "width": 1600,
+        "height": 1067,
+        "alt": "More than twenty black circuit boards laid out in rows on a dark cutting mat: cards, helpers, a keypad, a Backplane and a Main Board"
+      },
+      "thumb": {
+        "file": "gallery/every-board-thumb",
+        "widths": [
+          160,
+          320
+        ],
+        "width": 320,
+        "height": 320,
+        "alt": ""
+      }
+    },
+    {
+      "id": "gpio-helper",
+      "title": "The GPIO Helper",
+      "date": "September 2025",
+      "text": "A joystick in a printed case: a D-pad and four buttons, on two ribbon cables.",
+      "image": {
+        "file": "gallery/gpio-helper",
+        "widths": [
+          800,
+          1600
+        ],
+        "width": 1600,
+        "height": 1200,
+        "alt": "A gray printed game controller with a white D-pad and four round buttons, on two ribbon cables to a Backplane and a Main Board"
+      },
+      "thumb": {
+        "file": "gallery/gpio-helper-thumb",
+        "widths": [
+          160,
+          320
+        ],
+        "width": 320,
+        "height": 320,
+        "alt": ""
+      }
+    },
+    {
+      "id": "cards-on-a-datasheet",
+      "title": "Four new cards",
+      "date": "July 2024",
+      "text": "The VGA Card, the Storage Card, the Sound Card and the Video Card, on the data sheet of the processor they work with.",
+      "image": {
+        "file": "gallery/cards-on-a-datasheet",
+        "widths": [
+          600,
+          1200
+        ],
+        "width": 1200,
+        "height": 1600,
+        "alt": "Four black circuit cards labeled VGA Card, Storage Card, Sound Card and Video Card, lying on a printed W65C02S data sheet"
+      },
+      "thumb": {
+        "file": "gallery/cards-on-a-datasheet-thumb",
+        "widths": [
+          160,
+          320
+        ],
+        "width": 320,
+        "height": 320,
+        "alt": ""
+      }
+    },
+    {
+      "id": "early-boards",
+      "title": "Early boards",
+      "date": "July 2024",
+      "text": "An early DEV with a display card and a Serial Card, and a Main Board with a Serial Card Pro.",
+      "image": {
+        "file": "gallery/early-boards",
+        "widths": [
+          800,
+          1600
+        ],
+        "width": 1600,
+        "height": 1200,
+        "alt": "Two stacks of black circuit boards on a dark wooden desk, each with a card standing in its slot"
+      },
+      "thumb": {
+        "file": "gallery/early-boards-thumb",
+        "widths": [
+          160,
+          320
+        ],
+        "width": 320,
+        "height": 320,
+        "alt": ""
+      }
+    },
+    {
+      "id": "first-cob",
+      "title": "Where it began",
+      "date": "May 2021",
+      "text": "An early COB: a small backplane with a CPU Card, a Memory Card and a Prototype Card for trying out circuits.",
+      "image": {
+        "file": "gallery/first-cob",
+        "widths": [
+          800,
+          1600
+        ],
+        "width": 1600,
+        "height": 1200,
+        "alt": "Three black cards standing in a small backplane on a green cutting mat, the nearest one carrying two small breadboards"
+      },
+      "thumb": {
+        "file": "gallery/first-cob-thumb",
+        "widths": [
+          160,
+          320
+        ],
+        "width": 320,
+        "height": 320,
+        "alt": ""
+      }
+    }
+  ]
+}

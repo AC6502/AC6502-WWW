@@ -57,6 +57,7 @@ what the page says never means editing a component.
 | `data/emulators.json` | The two emulators: where each is hosted, and the parameters every frame of it gets |
 | `data/games.json` | The cards under Games and demos |
 | `data/carts.json` | The three cartridge boards at the top of Games and cartridges |
+| `data/gallery.json` | The photos in the row at the top of every build's page: see [The gallery](#the-gallery) |
 
 Some lines contain a word in braces, such as `{name}`. The page puts the
 chosen build's name there; `page.json` lists each one at the top.
@@ -72,7 +73,7 @@ folder for `[` finds every one. None is left.
 
 ## Pictures
 
-Every picture is an entry in a data file, so putting in a new photo or render is
+Every picture is an entry in a data file, so putting in a new picture is
 a change to that entry and nothing else. An entry looks like this:
 
 ```json
@@ -99,52 +100,60 @@ a change to that entry and nothing else. An entry looks like this:
 paste what it prints into the entry:
 
 ```sh
-npm run images -- ~/Pictures/ace-top.jpg photos/ace 640,1280
+npm run images -- ~/Pictures/ace-render.png builds/ace-render 640,1280
 ```
 
-That writes `public/img/photos/ace-640.webp` and `public/img/photos/ace-1280.webp`
+That writes `public/img/builds/ace-render-640.webp` and `-1280.webp`
 and prints the `file`, `widths`, `width` and `height`. Put those into the entry,
 check the `alt` still describes the picture, and delete the `placeholder` line.
 Delete the old copies under `public/img/` once nothing uses them.
 Keep your original somewhere of your own: only the web copies are tracked here.
 
-The widths to ask for: 640,1280 for the large pictures (the build photos, the
+The widths to ask for: 640,1280 for the large pictures (the builds' renders, the
 exploded view), and 450,900 for the small ones (the cartridge boards, the label
 art). The tour's pictures are made with the tour (below), at 800,1600, and
 its close-ups at 600,1200.
 
-### The build photos
+### The machines' pictures
 
 Each build's picture at the top of the page, on its card in The family, and in
-the link preview when the page is shared, is its `photo`. Until the owner
-photographs a build, its `photo` is the build's three-quarter render
-(`builds/<build>-render`, made from `work/stills/` at the top of the
-repository). A render isn't marked as a stand-in: it is an exact picture of the
-build. The photos come at their own pace, each replacing its render on the day
-it is taken:
+the link preview when the page is shared, is its `photo`: the build's
+three-quarter render (`builds/<build>-render`), made from `work/stills/` at the
+top of the repository. A render isn't marked as a stand-in: it is an exact
+picture of the build. The page shows it whole, in a 5:4 frame on black: a long
+build such as the COB has black above and below it, which runs into the frame's
+own with no edge.
+
+### The gallery
+
+The row of photos under each build's text and picture is `data/gallery.json`, in
+the order the row shows them. It is the same row for every build. A photo opens
+larger over the page, with its `title`, `date` and `text` under it; change those
+words in the file. Its `alt` describes it for someone who can't see it.
+
+To add a photo, make its pictures with the gallery script:
 
 ```sh
-npm run photo -- kim ~/Pictures/kim.jpg
+npm run gallery -- ~/Pictures/kim.jpg kim-from-above
+npm run gallery -- ~/Pictures/kim.jpg kim-from-above --thumb 65,40,80
 ```
 
-That makes `public/img/builds/kim-photo-640.webp` and `-1280.webp`, points the
-KIM's `photo` entry in `data/builds/kim.json` at them, drops any stand-in
-marking, and deletes the render's copies if nothing else shows them. It keeps
-the entry's `alt`, and prints it: check it still describes the photo. Keep the
-original somewhere of your own.
+That writes the photo at two sizes and its square thumbnail at two into
+`public/img/gallery/`, and adds the photo at the end of the file, with its words
+to write in square brackets. Move the entry to put the photo elsewhere in the
+row. Run it again with the same name to change the picture: the words and the
+place stay.
 
-The photos are taken the same way, so the five look like one set:
-- **The same camera position and zoom for all five,** straight down from a
-  fixed point above the same desk.
-- **A black background,** under the same lighting and **one white balance**.
-- **5:4, at least 2000 px wide** (2000 × 1600, as the KIM's first photo was).
-  The script notes a picture that is smaller or another shape, and makes it
-  anyway.
-- **The build centered, with similar margins** on every side.
+`--thumb` chooses the square the thumbnail is cut from: how far across and down
+the photo its center is, and how large it is, each in percent (100 is the
+largest square that fits). Without it, the thumbnail is the middle of the photo.
 
-The page shows each photo whole, in a 5:4 frame on black: a long build such as
-the COB has black above and below it, which runs into the frame's own with no
-edge.
+- **At least 1600 px on the longer side.** Keep the original somewhere of your
+  own: only the web copies are tracked here. They carry no location or camera
+  data.
+- **Look at what else is in the photo,** a computer's screen above all, before it
+  goes on the page.
+- To take a photo out, delete its entry and its four files.
 
 ### The tour
 
@@ -272,6 +281,7 @@ site/
                           apple-touch-icon.png are the Emulator's 6502 icon (AC6502-EMULATOR build/6502.png)
   scripts/
     images.mjs            makes a picture's web copies
+    gallery.mjs           puts a photo in the gallery
     releases.mjs          looks up the emulators' latest releases
   server/routes/          sitemap.xml and robots.txt
   nuxt.config.ts

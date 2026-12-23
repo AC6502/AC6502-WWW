@@ -1,9 +1,9 @@
-// The web copies of one picture, shared by images.mjs and photo.mjs: WebP files
+// The web copies of one picture, shared by images.mjs and gallery.mjs: WebP files
 // at the widths the page asks for, under public/img/, and the data entry that
 // shows them.
 import sharp from 'sharp'
-import { mkdir, readdir, unlink } from 'node:fs/promises'
-import { basename, dirname, join } from 'node:path'
+import { mkdir } from 'node:fs/promises'
+import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 /** public/img/, where every picture's copies go. */
@@ -32,15 +32,4 @@ export async function makeCopies(input, name, widths = [640, 1280], background =
     log(`wrote ${out} (${info.width}×${info.height}, ${Math.round(info.size / 1024)} KB)`)
   }
   return { file: name, widths: kept, width: kept.at(-1), height }
-}
-
-/** Deletes every public/img/<name>-<width>.webp. Returns the files removed. */
-export async function removeCopies(name) {
-  const dir = dirname(join(IMG, name))
-  const stem = basename(name)
-  let files = []
-  try { files = await readdir(dir) } catch { return [] }
-  const gone = files.filter((f) => new RegExp(`^${stem.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}-\\d+\\.webp$`).test(f))
-  for (const f of gone) await unlink(join(dir, f))
-  return gone.map((f) => join(dir, f))
 }

@@ -5,8 +5,8 @@
 //
 //   <picture>  the original: a JPEG, PNG or anything else sharp reads
 //   <name>     where the copies go, under public/img/, without a width or an
-//              extension: "photos/ace" writes public/img/photos/ace-640.webp
-//              and public/img/photos/ace-1280.webp
+//              extension: "builds/ace-render" writes public/img/builds/ace-render-640.webp
+//              and public/img/builds/ace-render-1280.webp
 //   [widths]   comma-separated pixel widths, largest last (default 640,1280).
 //              A width larger than the original is skipped, never enlarged.
 //   --background <color>
