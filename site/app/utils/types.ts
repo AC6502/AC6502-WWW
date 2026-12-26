@@ -25,6 +25,31 @@ export interface Photo {
   thumb: Picture
 }
 
+/** One piece of a story section: exactly one of `text`, `photo`, `picture` and `code`. */
+export interface StoryBlock {
+  /** A paragraph. [label](address) is a link, and *words* are in italics. */
+  text?: string
+  /** The id of a photo in data/gallery.json. */
+  photo?: string
+  picture?: Picture
+  caption?: string
+  /** Lines shown as a screen, described by `label`. */
+  code?: string[]
+  label?: string
+}
+
+/** The page at /story, from data/story.json. */
+export interface Story {
+  eyebrow: string
+  title: string
+  lede: string
+  byline: string
+  seo: { title: string; description: string }
+  preview: Picture
+  sections: { id: string; when: string; title: string; blocks: StoryBlock[] }[]
+  end: { title: string; buttons: { label: string; href?: string; link?: string }[] }
+}
+
 export interface TourStop {
   title: string
   text: string
@@ -105,6 +130,18 @@ export interface Game {
   software: string
   link: { label: string; url: string }
   art: Picture
+}
+
+/** Cuts a paragraph at its [label](address) links and *italics*. */
+export function pieces(text: string): { text: string; href?: string; em?: boolean }[] {
+  return text
+    .split(/(\[[^\]]+\]\([^)]+\)|\*[^*]+\*)/)
+    .filter(Boolean)
+    .map((part) => {
+      const link = /^\[([^\]]+)\]\(([^)]+)\)$/.exec(part)
+      if (link) return { text: link[1]!, href: link[2]! }
+      return /^\*[^*]+\*$/.test(part) ? { text: part.slice(1, -1), em: true } : { text: part }
+    })
 }
 
 /** Puts values into a line of copy: fill('Stop {n}', { n: 2 }) is 'Stop 2'. */

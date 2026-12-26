@@ -1,0 +1,253 @@
+{
+  "_about": "The page at /story. Each section is a list of blocks, shown in order: `text` is a paragraph, where [label](address) makes a link; `photo` is a photo from data/gallery.json, by its id; `picture` is a picture of the page's own, under public/img/story/; `code` is lines shown as a screen, with a `label` for someone who can't see it. A photo or picture has a `caption`, which can have links too.",
+  "eyebrow": "The story behind AC6502",
+  "title": "It started with a game",
+  "lede": "As a kid I wanted to write a real game for my Apple IIc. About forty years later I have designed five computers, and the game is next.",
+  "byline": "By A.C. Wright",
+  "seo": {
+    "title": "The story behind AC6502",
+    "description": "How a kid with an Apple IIc, a few years of tube amplifiers and a breadboard computer led to a family of five open-source 6502 computers."
+  },
+  "preview": {
+    "file": "story/ben-eater",
+    "widths": [
+      800,
+      1600
+    ],
+    "width": 1600,
+    "height": 1200,
+    "alt": "A computer on a breadboard, its display reading Hello, world!"
+  },
+  "sections": [
+    {
+      "id": "apple-iic",
+      "when": "1986",
+      "title": "The Apple IIc",
+      "blocks": [
+        {
+          "text": "My family bought an Apple IIc and a Color Monitor IIc in 1986 or 1987, when I was 10 or 11. I spent many hours playing Ultima IV and Flight Simulator on it. I still have the computer, the monitor, the accessories and the disks. I recently updated its ROM and replaced some bad RAM chips, and it runs again."
+        },
+        {
+          "picture": {
+            "file": "story/apple-iic",
+            "widths": [
+              800,
+              1600
+            ],
+            "width": 1600,
+            "height": 1200,
+            "alt": "A workbench with an Apple IIc and its color monitor at the left, two boxes of floppy disks and a joystick in the middle, and an Apple 1 replica at the right"
+          },
+          "caption": "My Apple IIc on the workbench, with its monitor, joystick, manual and disks. The green board at the right is [my Apple 1 replica](https://github.com/acwright/APL1)."
+        },
+        {
+          "text": "I learned BASIC from the manual, then from books, and I saved what I wrote. One of my disks has four programs on it: GAME, HAMBURGER, SPACESHIP and TENNIS. GAME asks your name and says hello. HAMBURGER prints a hamburger. SPACESHIP draws this, then scrolls it up the screen:"
+        },
+        {
+          "code": [
+            "WATCH THIS",
+            "                /\\",
+            "               /  \\",
+            "              /    \\",
+            "             /      \\",
+            "             I      I",
+            "             I U    I",
+            "             I      I",
+            "            /I   S  I\\",
+            "           / I      I \\",
+            "          /  I     AI  \\",
+            "         /   I      I   \\",
+            "        /    I      I    \\",
+            "        ||||||||||||||||||"
+          ],
+          "label": "The words WATCH THIS above a rocket drawn in letters and slashes, with USA down its side"
+        },
+        {
+          "picture": {
+            "file": "story/basic-disks",
+            "widths": [
+              800,
+              1600
+            ],
+            "width": 1600,
+            "height": 1200,
+            "alt": "Two floppy disks in paper sleeves. One is labeled by hand: Basic, Aaron, 1. Game, 2. hamburger, 3. spaceship, 4. Tennis"
+          },
+          "caption": "The disk at the left is the one with the spaceship."
+        },
+        {
+          "text": "What I wanted to write was a real game, and I was stuck. I didn't know any assembly language, or even that it was an option, and I had no idea that the processor inside was a kind of 6502."
+        }
+      ]
+    },
+    {
+      "id": "software-and-solder",
+      "when": "1992 to 2024",
+      "title": "Software and solder",
+      "blocks": [
+        {
+          "text": "I kept programming, off and on. I learned Pascal on classic Macs in high school, and picked up some C and C++ from books. In 1998 I made [my first website](http://web.archive.org/web/19990220083536/http://orbitpg.com/), for a business I had started, making custom guitar pickguards. Then I went to Southeast Community College for a degree in electronics servicing, which I finished in 2003. That's where I first wrote assembly language, for the Z80."
+        },
+        {
+          "text": "I repaired tube amplifiers for a local music shop, and started a business of my own, Wright Amplification, building reproductions of Fender's tweed amps from the 1950s. I built and sold around 25 of them. A few music stores carried them, and *Vintage Guitar* reviewed two in November 2005."
+        },
+        {
+          "text": "Software became my career. I taught myself PHP and then Ruby, and built websites for clients. Around 2010 I moved to Objective-C and then Swift, and made apps for the iPhone and the Mac. For close to 15 years, as [Infinite Token](https://infinitetoken.com), I worked with a client, now a friend, who owned The Gameroom, a group of used video game stores. We built the inventory and point-of-sale software that ran the stores until they were sold in 2024."
+        }
+      ]
+    },
+    {
+      "id": "breadboard",
+      "when": "Around 2021",
+      "title": "A computer on a breadboard",
+      "blocks": [
+        {
+          "text": "I never quite let go of the idea of making that game, and one day it led me to [Ben Eater's videos](https://eater.net/6502), where he builds a working computer on a breadboard around a 6502. I read up on the chip and found out that the IIc I grew up with has a version of it inside. The assembly language I hadn't known about as a kid was the same one Ben was using in his videos."
+        },
+        {
+          "text": "I ordered his kit and built it. I'd used breadboards before, so I soon wanted to design a circuit board. My first was a surface-mount version of Ben's clock module."
+        },
+        {
+          "picture": {
+            "file": "story/ben-eater",
+            "widths": [
+              800,
+              1600
+            ],
+            "width": 1600,
+            "height": 1200,
+            "alt": "A computer on two breadboards, wired in yellow, green and blue, with a display that reads Hello, world! and a small black clock board above it"
+          },
+          "caption": "The Ben Eater computer, with my clock board above it."
+        }
+      ]
+    },
+    {
+      "id": "backplane",
+      "when": "2021 to 2025",
+      "title": "The first backplane",
+      "blocks": [
+        {
+          "text": "In March 2021 I started on a computer of my own: the COB, a Computer on a Backplane, with a card for each job. I wanted to learn how circuit boards are made, and to find out whether my own small design would work. I ordered bare boards and soldered them at home in a reflow oven I had modified. I made [a video about the oven](https://youtu.be/9ohf4zbjxz8), too."
+        },
+        {
+          "photo": "first-cob",
+          "caption": "The first COB, May 2021: a CPU Card, a Memory Card and a Prototype Card."
+        },
+        {
+          "text": "Then work took over, and the COB waited until the spring of 2024. I caught up on Ben's videos and drew boards for a few months: sound, video, storage and serial cards, and the first board of what is now the DEV."
+        },
+        {
+          "photo": "cards-on-a-datasheet",
+          "caption": "Four new cards, July 2024."
+        },
+        {
+          "text": "After The Gameroom was sold I had more free time. In September 2025 I watched the videos again, went back to the COB, and have hardly stopped since."
+        }
+      ]
+    },
+    {
+      "id": "family",
+      "when": "2025 to 2026",
+      "title": "A pile of boards becomes a family",
+      "blocks": [
+        {
+          "text": "I didn't set out to make five computers. I had a lot of boards, and no system except the idea of the COB. I wasn't even sure how it would be mounted."
+        },
+        {
+          "photo": "every-board",
+          "caption": "The boards so far, October 2025."
+        },
+        {
+          "text": "The Main Board began as another way to build the COB, without a backplane, and the DEV Board came from the same idea. So I drew more boards of the same size to take the place of cards. With an Input Board on one side of the Main Board and an Output Board on the other, I had a second computer. It became [the VCS](/vcs), a game console."
+        },
+        {
+          "text": "Around that time I learned about the KIM-1, a computer from the 1970s that you programmed on a keypad. With the boards I had and a couple of new ones, I could make one of my own, and that's [the KIM](/kim). If I had to pick, it's my favorite. It makes me feel like I'm back in 1976. It's like an Arduino, but more fun, because there's no magic curtain of libraries hiding how things really work."
+        },
+        {
+          "photo": "kim-from-above",
+          "caption": "The KIM, my favorite if I had to pick."
+        },
+        {
+          "text": "Once I trusted enough of the design, I put all of it on one board with a keyboard. That's [the ACE](/ace). It's the whole computer in one piece, and I can still switch parts of it off."
+        },
+        {
+          "photo": "ace-from-above",
+          "caption": "The ACE, a whole computer on one board."
+        }
+      ]
+    },
+    {
+      "id": "bucket",
+      "when": "Along the way",
+      "title": "A bucket of failed boards",
+      "blocks": [
+        {
+          "text": "[The DEV](/dev) was the hardest. A microcontroller takes the processor's place, so you can stop the computer and step through a program. I had a lot of fun writing its firmware, and a lot of trouble getting it to talk to the cards. The level shifters between the two were unpredictable once the cables got longer. It took many months, and several expensive orders of boards that didn't work, before I changed to a different kind."
+        },
+        {
+          "picture": {
+            "file": "story/failed-boards",
+            "widths": [
+              800,
+              1600
+            ],
+            "width": 1600,
+            "height": 1200,
+            "alt": "A blue bucket on its side on a workbench, with black circuit boards in plastic bags spilling out of it"
+          },
+          "caption": "The bucket."
+        },
+        {
+          "text": "Those boards taught me a lot about timing, and about how much a bus can carry. At the start, 1 MHz was all I cared about. If I started again, I would design for higher speeds from the beginning, with more ground wires in the ribbon cables, or no ribbon cables at all. The one-board computers are my way of getting there. The designs are open, so you can start from what I learned instead of filling a bucket of your own."
+        }
+      ]
+    },
+    {
+      "id": "who-made-what",
+      "when": "Today",
+      "title": "Who made what",
+      "blocks": [
+        {
+          "text": "The circuit designs are almost entirely mine, and I laid out every board. I drew the first enclosures, wrote the first versions of most of the firmware, and wrote two early emulators. The BIOS began as assembly code I wrote to test the boards."
+        },
+        {
+          "text": "I've also had a lot of help from AI tools. They turned that test code into a proper BIOS, and they have done much of the work since on the firmware, the testing, the documentation and this website."
+        }
+      ]
+    },
+    {
+      "id": "next",
+      "when": "Next",
+      "title": "The game",
+      "blocks": [
+        {
+          "text": "I built AC6502 for myself. I could have learned assembly language on an old Apple or Commodore, but I wanted to combine electronics with programming. I didn't expect to spend more than four years mostly on hardware."
+        },
+        {
+          "text": "Along the way I decided that my first real game should be a cartridge, for a computer I designed. I've written a small one for the KIM, [Bit Rally](https://github.com/AC6502/AC6502-ASM/tree/main/BitRally), which two people play on a row of eight lights. The real one is next. On the bench, I want to finish the video side of [my Apple 1 replica](https://github.com/acwright/APL1), and then maybe put the COB and the DEV on single boards too."
+        },
+        {
+          "text": "This was never about making money. Everything is open source because I would love to see other people build these computers, change them, and write games of their own."
+        }
+      ]
+    }
+  ],
+  "end": {
+    "title": "Build one yourself",
+    "buttons": [
+      {
+        "label": "Meet the five",
+        "href": "/#family"
+      },
+      {
+        "label": "Docs",
+        "link": "docs"
+      },
+      {
+        "label": "GitHub",
+        "link": "github"
+      }
+    ]
+  }
+}

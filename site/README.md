@@ -1,7 +1,8 @@
 # The AC6502 landing page
 
 This folder is the website at `ac6502.org`: one page about the five AC6502
-machines, the ACE, the COB, the DEV, the KIM and the VCS. A menu near the top
+machines, the ACE, the COB, the DEV, the KIM and the VCS, and a page at `/story` about
+how they came to be. A menu near the top
 switches the whole page between the five builds. Each build also has its own
 address (`/ace`, `/cob`, `/dev`, `/kim`, `/vcs`), so a shared link opens on
 that build; `/` opens on the ACE.
@@ -58,6 +59,7 @@ what the page says never means editing a component.
 | `data/games.json` | The cards under Games and demos |
 | `data/carts.json` | The three cartridge boards at the top of Games and cartridges |
 | `data/gallery.json` | The photos in the row at the top of every build's page: see [The gallery](#the-gallery) |
+| `data/story.json` | The page at `/story`: its sections, each a list of paragraphs and pictures, in order. It says at the top how each kind is written. Its own pictures are in `public/img/story/`, and it can show a gallery photo by its `id` |
 
 Some lines contain a word in braces, such as `{name}`. The page puts the
 chosen build's name there; `page.json` lists each one at the top.
@@ -272,6 +274,7 @@ without adding a slash.
 site/
   app/
     pages/[[build]].vue   the page, for / and for every build's address
+    pages/story.vue       the story, at /story
     components/           one component a section
     composables/          reading data/, picture attributes, arrow-key menus
     router.options.ts     switching builds keeps the scroll position

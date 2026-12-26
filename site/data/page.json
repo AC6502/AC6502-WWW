@@ -30,6 +30,10 @@
         "href": "#family"
       },
       {
+        "label": "Story",
+        "href": "/story"
+      },
+      {
         "label": "Docs",
         "link": "docs"
       },

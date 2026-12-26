@@ -55,7 +55,7 @@ export default defineNuxtConfig({
   nitro: {
     prerender: {
       // `/` shows the home build; each build also has its own address.
-      routes: ['/', ...site.order.map((id) => `/${id}`), '/sitemap.xml', '/robots.txt'],
+      routes: ['/', ...site.order.map((id) => `/${id}`), '/story', '/sitemap.xml', '/robots.txt'],
       crawlLinks: true,
       failOnError: true,
       // /ace is written as ace.html, which GitHub Pages serves at /ace

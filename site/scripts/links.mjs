@@ -56,7 +56,7 @@ for (const f of files.filter((f) => f.endsWith('.css'))) {
 }
 const data = walk(join(site, 'data')).filter((f) => f.endsWith('.json'))
 for (const f of data) {
-  for (const m of readFileSync(f, 'utf8').matchAll(/https?:\/\/[^\s"'`,;\\]+/g)) use(external, m[0], 'data/' + f.split('/data/')[1])
+  for (const m of readFileSync(f, 'utf8').matchAll(/https?:\/\/[^\s"'`,;\\)]+/g)) use(external, m[0], 'data/' + f.split('/data/')[1])
 }
 
 const failed = []

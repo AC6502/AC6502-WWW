@@ -1,9 +1,9 @@
 import site from '../../data/site.json'
 
-// Every address the site prerenders: the home page and one per build.
+// Every address the site prerenders: the home page, one per build, and the story.
 export default defineEventHandler((event) => {
   const today = new Date().toISOString().slice(0, 10)
-  const paths = ['/', ...site.order.map((id) => `/${id}`)]
+  const paths = ['/', ...site.order.map((id) => `/${id}`), '/story']
   const urls = paths
     .map((path) => `  <url><loc>${site.url}${path}</loc><lastmod>${today}</lastmod></url>`)
     .join('\n')

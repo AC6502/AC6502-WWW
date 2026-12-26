@@ -8,6 +8,7 @@
   "home": "ace",
   "footer": {
     "credit": "Open-source hardware and software. Designed by A.C. Wright.",
+    "story": "The story behind AC6502",
     "copyright": "© {year} A.C. Wright Design"
   }
 }
