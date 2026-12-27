@@ -586,7 +586,7 @@
     "as the ACE's: the same module, adapter and holder (forge's cad/adapters.json)"
    ],
    "unknowns": [
-    "as the ACE's; the VCS Board has never been built, so no photo"
+    "as the ACE's; no photo of a built VCS Board yet"
    ],
    "model": {
     "plate": "VCS Single-Board Plate",
