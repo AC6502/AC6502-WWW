@@ -81,7 +81,7 @@ export interface Build {
   fullName: string
   line: string
   blurb: string
-  links: { repo: string; docs: string; buildGuide: string; boardFiles: string }
+  links: { repo: string; docs: string; buildGuide: string; boardFiles: string; tindie: string }
   photo: Picture
   /** From data/generated/tours.json, not the build's own file. */
   tour: Tour

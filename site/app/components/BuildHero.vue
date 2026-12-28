@@ -32,6 +32,9 @@ const fullName = computed(() => {
         <a v-if="build.links.docs" :href="build.links.docs" class="btn">{{ page.hero.docs }}</a>
         <a v-if="build.emulation.emulator" href="#emulate" class="btn">{{ page.hero.emulate }}</a>
       </div>
+      <p v-if="build.links.tindie" class="mt-[18px] text-[15px] text-neutral-600">
+        {{ page.hero.tindieLead }} <a :href="build.links.tindie" class="underline hover:text-neutral-950">{{ page.hero.tindie }}</a>.
+      </p>
     </div>
     <!-- The render's frame is 5:4 on black, the render's own background: a long build is shown whole, and its
          black runs into the frame's with no edge. -->
